@@ -365,7 +365,7 @@ async def get_audio_library_state(db) -> dict:
     }
 
 def normalize_banner_item(raw_item: dict, idx: int = 0) -> dict:
-    valid_layouts = ("classic", "media_left", "hero_bg", "editorial", "split", "centered", "badge_top", "vertical", "reverse", "spotlight")
+    valid_layouts = ("classic", "media_left", "hero_bg", "full_image", "editorial", "split", "centered", "badge_top", "vertical", "reverse", "spotlight")
     lay = str(raw_item.get("layout") or "classic").strip()
     if lay not in valid_layouts:
         lay = "classic"
@@ -374,13 +374,15 @@ def normalize_banner_item(raw_item: dict, idx: int = 0) -> dict:
     raw_img_size = str(raw_item.get("image_size") or "lg").strip()
     img_size = raw_img_size if raw_img_size in ("sm", "md", "lg", "xl") else "lg"
     raw_img = normalize_public_asset_url(str(raw_item.get("image_url") or "").strip())
+    raw_badge = raw_item.get("badge_text")
+    badge_text = "АКЦИЯ" if raw_badge is None else str(raw_badge).strip()
     return {
         "id": str(raw_item.get("id") or f"banner_{int(time.time() * 1000)}_{idx}").strip(),
         "title": str(raw_item.get("title") or "").strip(),
         "desc": str(raw_item.get("desc") or "").strip(),
         "style": str(raw_item.get("style") or "emerald").strip() or "emerald",
         "layout": lay,
-        "badge_text": str(raw_item.get("badge_text") or "АКЦИЯ").strip(),
+        "badge_text": badge_text,
         "action_mode": action_mode,
         "image_size": img_size,
         "image_url": raw_img,
