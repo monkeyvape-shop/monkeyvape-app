@@ -716,7 +716,9 @@ async def init_db():
             "ALTER TABLE products ADD COLUMN has_discount INTEGER DEFAULT 0",
             "ALTER TABLE products ADD COLUMN low_stock INTEGER DEFAULT 0",
             "ALTER TABLE products ADD COLUMN options_json TEXT DEFAULT ''",
-            "ALTER TABLE products ADD COLUMN categories_json TEXT DEFAULT ''"
+            "ALTER TABLE products ADD COLUMN categories_json TEXT DEFAULT ''",
+            "ALTER TABLE products ADD COLUMN stock_qty INTEGER DEFAULT -1",
+            "ALTER TABLE products ADD COLUMN low_stock_threshold INTEGER DEFAULT 0"
         ]:
             try:
                 await db.execute(col_sql)
@@ -1270,6 +1272,8 @@ class AdminProductSaveSchema(BaseModel):
     image_url: str = ""
     has_discount: bool = False
     low_stock: bool = False
+    stock_qty: int = -1
+    low_stock_threshold: int = 0
     options: list = []
 
 class AdminProductToggleSchema(BaseModel):
@@ -1429,17 +1433,21 @@ async def get_shop_config():
                 promos[r[0]] = {"discount": float(r[1]), "type": r[2] or "rub", "max_uses": int(r[3] or 0), "used_count": int(r[4] or 0)}
 
         products_list = []
-        async with db.execute("SELECT id, title, category, price, old_price, tag, icon, available, image_url, has_discount, low_stock, options_json, categories_json FROM products ORDER BY id ASC") as cursor:
+        async with db.execute("SELECT id, title, category, price, old_price, tag, icon, available, image_url, has_discount, low_stock, options_json, categories_json, stock_qty, low_stock_threshold FROM products ORDER BY id ASC") as cursor:
             for pr in await cursor.fetchall():
                 cat = pr[2] or "liquid"
                 cats_arr = parse_product_categories(pr[12] or "", cat)
                 primary_c = cats_arr[0] if cats_arr else cat
+                s_qty = int(pr[13]) if pr[13] is not None else -1
+                l_thr = max(0, int(pr[14] or 0))
+                is_av = bool(pr[7]) and (s_qty < 0 or s_qty > 0)
                 products_list.append({
                     "id": pr[0], "title": pr[1], "category": primary_c, "categories": cats_arr,
                     "price": float(pr[3]), "old_price": float(pr[4] or 0.0), "tag": pr[5] or "",
-                    "icon": pr[6] or "🧪", "available": bool(pr[7]),
+                    "icon": pr[6] or "🧪", "available": is_av,
                     "image_url": normalize_public_asset_url(pr[8] or ""),
                     "has_discount": bool(pr[9]), "low_stock": bool(pr[10]),
+                    "stock_qty": s_qty, "low_stock_threshold": l_thr,
                     "options": parse_product_options(pr[11] or "", primary_c)
                 })
 
@@ -2196,6 +2204,11 @@ async def admin_save_product(data: AdminProductSaveSchema, request: Request):
     if not clean_opts:
         clean_opts = [{"name": o, "available": True} for o in DEFAULT_OPTIONS_BY_CAT.get(primary_cat, ["Стандарт"])]
     clean_img_url = normalize_public_asset_url(data.image_url.strip())
+    s_qty = int(data.stock_qty) if data.stock_qty is not None else -1
+    if s_qty < 0:
+        s_qty = -1
+    l_thr = max(0, int(data.low_stock_threshold or 0))
+    eff_avail = bool(data.available) and (s_qty < 0 or s_qty > 0)
     async with aiosqlite.connect(DB_FILE) as db:
         await require_verified_owner(db, request, data.user_id)
         if data.id and data.id > 0:
@@ -2203,15 +2216,15 @@ async def admin_save_product(data: AdminProductSaveSchema, request: Request):
                 old_row = await cur.fetchone()
             was_avail = bool(old_row[0]) if old_row else False
             await db.execute(
-                "UPDATE products SET title = ?, category = ?, categories_json = ?, price = ?, old_price = ?, tag = ?, icon = ?, available = ?, image_url = ?, has_discount = ?, low_stock = ?, options_json = ? WHERE id = ?",
-                (data.title.strip(), primary_cat, json.dumps(clean_cats, ensure_ascii=False), float(data.price), float(data.old_price or 0.0), data.tag.strip(), data.icon.strip() or "🧪", 1 if data.available else 0, clean_img_url, 1 if data.has_discount else 0, 1 if data.low_stock else 0, json.dumps(clean_opts, ensure_ascii=False), data.id)
+                "UPDATE products SET title = ?, category = ?, categories_json = ?, price = ?, old_price = ?, tag = ?, icon = ?, available = ?, image_url = ?, has_discount = ?, low_stock = ?, stock_qty = ?, low_stock_threshold = ?, options_json = ? WHERE id = ?",
+                (data.title.strip(), primary_cat, json.dumps(clean_cats, ensure_ascii=False), float(data.price), float(data.old_price or 0.0), data.tag.strip(), data.icon.strip() or "🧪", 1 if eff_avail else 0, clean_img_url, 1 if data.has_discount else 0, 1 if data.low_stock else 0, s_qty, l_thr, json.dumps(clean_opts, ensure_ascii=False), data.id)
             )
-            if data.available:
+            if eff_avail:
                 await notify_stock_subscribers(db, data.id, data.title.strip(), [o["name"] for o in clean_opts if o["available"]], all_restocked=(not was_avail))
         else:
             await db.execute(
-                "INSERT INTO products (title, category, categories_json, price, old_price, tag, icon, available, image_url, has_discount, low_stock, options_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (data.title.strip(), primary_cat, json.dumps(clean_cats, ensure_ascii=False), float(data.price), float(data.old_price or 0.0), data.tag.strip(), data.icon.strip() or "🧪", 1 if data.available else 0, clean_img_url, 1 if data.has_discount else 0, 1 if data.low_stock else 0, json.dumps(clean_opts, ensure_ascii=False))
+                "INSERT INTO products (title, category, categories_json, price, old_price, tag, icon, available, image_url, has_discount, low_stock, stock_qty, low_stock_threshold, options_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (data.title.strip(), primary_cat, json.dumps(clean_cats, ensure_ascii=False), float(data.price), float(data.old_price or 0.0), data.tag.strip(), data.icon.strip() or "🧪", 1 if eff_avail else 0, clean_img_url, 1 if data.has_discount else 0, 1 if data.low_stock else 0, s_qty, l_thr, json.dumps(clean_opts, ensure_ascii=False))
             )
         await db.commit()
     return {"success": True}
@@ -2221,9 +2234,12 @@ async def admin_toggle_product(data: AdminProductToggleSchema, request: Request)
     async with aiosqlite.connect(DB_FILE) as db:
         await require_verified_owner(db, request, data.user_id)
         if data.field == "available":
-            async with db.execute("SELECT title, available, category, options_json FROM products WHERE id = ?", (data.product_id,)) as cur:
+            async with db.execute("SELECT title, available, category, options_json, stock_qty FROM products WHERE id = ?", (data.product_id,)) as cur:
                 row = await cur.fetchone()
-            await db.execute("UPDATE products SET available = CASE WHEN available = 1 THEN 0 ELSE 1 END WHERE id = ?", (data.product_id,))
+            await db.execute(
+                "UPDATE products SET available = CASE WHEN available = 1 THEN 0 ELSE 1 END, stock_qty = CASE WHEN available = 0 AND stock_qty = 0 THEN 1 ELSE stock_qty END WHERE id = ?",
+                (data.product_id,)
+            )
             if row and not bool(row[1]):
                 opts = parse_product_options(row[3] or "", row[2])
                 await notify_stock_subscribers(db, data.product_id, row[0], [o["name"] for o in opts if o["available"]], all_restocked=True)
@@ -2526,19 +2542,22 @@ async def create_order(order: OrderSchema, request: Request):
 
             prow = None
             if pid > 0:
-                async with db.execute("SELECT id, title, price, available FROM products WHERE id = ?", (pid,)) as pcur:
+                async with db.execute("SELECT id, title, price, available, stock_qty FROM products WHERE id = ?", (pid,)) as pcur:
                     prow = await pcur.fetchone()
             if not prow and base_title:
-                async with db.execute("SELECT id, title, price, available FROM products WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) LIMIT 1", (base_title,)) as pcur:
+                async with db.execute("SELECT id, title, price, available, stock_qty FROM products WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) LIMIT 1", (base_title,)) as pcur:
                     prow = await pcur.fetchone()
             if not prow and raw_title and raw_title != base_title:
-                async with db.execute("SELECT id, title, price, available FROM products WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) LIMIT 1", (raw_title,)) as pcur:
+                async with db.execute("SELECT id, title, price, available, stock_qty FROM products WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) LIMIT 1", (raw_title,)) as pcur:
                     prow = await pcur.fetchone()
             if not prow:
                 raise HTTPException(status_code=400, detail="Один из товаров не найден в каталоге.")
             db_pid, db_title, db_price, db_avail = int(prow[0]), str(prow[1]), float(prow[2]), bool(prow[3])
-            if not db_avail:
+            db_stock = int(prow[4]) if prow[4] is not None else -1
+            if not db_avail or (db_stock >= 0 and db_stock <= 0):
                 raise HTTPException(status_code=400, detail=f"Товар «{db_title}» сейчас недоступен.")
+            if db_stock >= 0 and qty > db_stock:
+                raise HTTPException(status_code=400, detail=f"Товара «{db_title}» осталось всего {db_stock} шт.")
             real_price = round(db_price, 2)
             display_title = f"{db_title} ({opt_name})" if opt_name else db_title
             item_copy = dict(raw_it)
@@ -2547,8 +2566,29 @@ async def create_order(order: OrderSchema, request: Request):
             item_copy["optionName"] = opt_name
             item_copy["price"] = real_price
             item_copy["qty"] = qty
+            item_copy["_db_stock"] = db_stock
             verified_items.append(item_copy)
             items_subtotal = round(items_subtotal + real_price * qty, 2)
+
+        # Check aggregate quantities per product ID in case same product added with multiple flavors
+        qty_by_pid: dict[int, int] = {}
+        stock_by_pid: dict[int, tuple[str, int]] = {}
+        for vit in verified_items:
+            v_pid = int(vit["id"])
+            qty_by_pid[v_pid] = qty_by_pid.get(v_pid, 0) + int(vit["qty"])
+            stock_by_pid[v_pid] = (vit["title"], int(vit.get("_db_stock", -1)))
+        for v_pid, total_q in qty_by_pid.items():
+            v_title, v_stock = stock_by_pid[v_pid]
+            if v_stock >= 0 and total_q > v_stock:
+                raise HTTPException(status_code=400, detail=f"Товара «{v_title}» в наличии всего {v_stock} шт.")
+        for v_pid, total_q in qty_by_pid.items():
+            _, v_stock = stock_by_pid[v_pid]
+            if v_stock >= 0:
+                new_stock = max(0, v_stock - total_q)
+                new_avail = 1 if new_stock > 0 else 0
+                await db.execute("UPDATE products SET stock_qty = ?, available = ? WHERE id = ?", (new_stock, new_avail, v_pid))
+        for vit in verified_items:
+            vit.pop("_db_stock", None)
 
         if min_order_amount > 0 and items_subtotal + 1e-6 < min_order_amount:
             raise HTTPException(status_code=400, detail=f"Минимальная сумма заказа: {min_order_amount:.2f} {currency}")
@@ -2711,6 +2751,10 @@ async def update_order_status(data: StatusUpdateSchema, request: Request):
                 raise HTTPException(status_code=400, detail="Сначала возьмите заказ в работу")
             if existing_claimed_id != v_uid and not await check_is_owner(db, v_uid):
                 raise HTTPException(status_code=403, detail="Этот заказ закреплён за другим курьером")
+        async with db.execute("SELECT status, items FROM orders WHERE id = ?", (str(data.order_id),)) as st_cur:
+            prev_ord = await st_cur.fetchone()
+        prev_status = (prev_ord[0] if prev_ord else "") or ""
+        prev_items_raw = (prev_ord[1] if prev_ord else "") or "[]"
         if is_cour and cancelled_by != 'client':
             await db.execute(
                 "UPDATE orders SET status = ?, cancelled_by = ?, claimed_by_id = CASE WHEN claimed_by_id = 0 THEN ? ELSE claimed_by_id END, claimed_by_name = CASE WHEN claimed_by_name = '' THEN ? ELSE claimed_by_name END WHERE id = ?",
@@ -2718,6 +2762,18 @@ async def update_order_status(data: StatusUpdateSchema, request: Request):
             )
         else:
             await db.execute("UPDATE orders SET status = ?, cancelled_by = ? WHERE id = ?", (data.status, cancelled_by, str(data.order_id)))
+        if data.status == "cancelled" and prev_status == "active":
+            try:
+                for cit in json.loads(prev_items_raw):
+                    cpid = int(cit.get("id") or 0)
+                    cqty = max(1, int(cit.get("qty") or 1))
+                    if cpid > 0:
+                        await db.execute(
+                            "UPDATE products SET stock_qty = CASE WHEN stock_qty >= 0 THEN stock_qty + ? ELSE stock_qty END, available = CASE WHEN stock_qty >= 0 THEN 1 ELSE available END WHERE id = ?",
+                            (cqty, cpid)
+                        )
+            except Exception:
+                pass
         all_couriers = await get_all_courier_ids(db)
         news_url = await get_setting_raw(db, "news_channel_url", "")
         reviews_url = await get_setting_raw(db, "reviews_channel_url", "")
@@ -3036,15 +3092,11 @@ async def handle_successful_stars_payment(message: Message):
     sp = message.successful_payment
     if not sp:
         return
-    uid = message.from_user.id
-    uname = f"@{message.from_user.username}" if message.from_user.username else (message.from_user.first_name or "Покупатель")
     stars_cnt = int(sp.total_amount or 0)
-    await message.answer(f"💖 <b>Спасибо за поддержку проекта!</b>\n\nПолучено <b>{stars_cnt} ⭐</b>.", parse_mode="HTML")
-    async with aiosqlite.connect(DB_FILE) as db:
-        all_owners = await get_all_owner_ids(db)
-    for oid_owner in all_owners:
-        if oid_owner:
-            await send_tg_dm(int(oid_owner), f"⭐ <b>Новый донат: {stars_cnt} Telegram Stars!</b>\n👤 От: {html.escape(uname)} (<code>{uid}</code>)")
+    try:
+        await message.answer(f"💖 <b>Спасибо за поддержку проекта!</b>\n\nПолучено <b>{stars_cnt} ⭐</b>.", parse_mode="HTML")
+    except Exception:
+        pass
 
 PENDING_REVIEW_STATES: dict[int, dict] = {}
 
