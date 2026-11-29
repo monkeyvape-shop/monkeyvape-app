@@ -1251,6 +1251,93 @@
         .promo-banner.banner-layout-reverse.banner-style-gold .promo-banner-text { border-right-color: rgba(255, 208, 38, 0.55); }
         .promo-banner.banner-layout-reverse.banner-style-crimson .promo-banner-text { border-right-color: rgba(255, 77, 109, 0.55); }
 
+        .promo-banner.banner-layout-full_image {
+            height: 156px;
+            min-height: 156px;
+            max-height: 156px;
+            padding: 0;
+            display: block;
+        }
+        .promo-banner.banner-layout-full_image::after {
+            display: none;
+        }
+        .promo-banner-full-img-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .promo-banner-full-img-layer img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .quick-mute-pill {
+            position: absolute;
+            bottom: 88px;
+            right: 16px;
+            z-index: 960;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: color-mix(in srgb, var(--card-bg) 92%, transparent);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid var(--accent-green);
+            color: var(--text-main);
+            padding: 8px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 14px var(--accent-green-glow);
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(10px) scale(0.95);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .quick-mute-pill.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .quick-mute-pill:active {
+            transform: scale(0.94);
+        }
+        .fly-to-cart-particle {
+            position: fixed;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 2px solid var(--accent-green);
+            box-shadow: 0 6px 20px var(--accent-green-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.58s cubic-bezier(0.2, 0.85, 0.25, 1), opacity 0.58s ease;
+        }
+        .fly-to-cart-particle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        @keyframes cartNavBounce {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.24); }
+            65% { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+        .nav-item.cart-bump {
+            animation: cartNavBounce 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         .admin-banner-preview-wrap {
             margin-top: 4px;
             padding-top: 6px;
@@ -2752,6 +2839,7 @@
             </div>
         </div>
     </div>
+    <button type="button" id="quick-mute-pill" class="quick-mute-pill" onclick="handleQuickMutePillClick()">🔊 Выкл. звук</button>
     <!-- Приветственный экран при входе в магазин с рассеиванием как туман -->
     <div id="welcome-mist-overlay" onclick="dismissWelcomeMistOverlay()">
         <div class="welcome-mist-cloud cloud-1"></div>
@@ -3017,9 +3105,7 @@
             </div>
             <!-- Современные карточки каналов и поддержки -->
             <div id="profile-links-container"></div>
-            <!-- Табло поддержки проекта (Telegram Stars и криптовалюта) -->
-            <div id="profile-donate-container"></div>
-            <!-- Блок управления звуком пользователя под кнопкой Поддержка 24/7 -->
+            <!-- Блок управления звуком пользователя -->
             <div id="user-music-card" class="profile-music-card">
                 <div class="profile-music-top">
                     <span class="profile-music-title" id="user-music-title">🎵 Фоновый трек</span>
@@ -3031,6 +3117,8 @@
                     <span class="profile-music-pct" id="user-music-volume-pct">35%</span>
                 </div>
             </div>
+            <!-- Табло поддержки проекта (Telegram Stars и криптовалюта) -->
+            <div id="profile-donate-container"></div>
             <div id="owner-admin-panel" class="admin-section" style="display: none;">
                 <div class="admin-title"><span>👑 Управление магазином</span></div>
                 <div id="admin-server-status" class="server-status-bar err">⏳ Проверка связи с сервером...</div>
@@ -3117,10 +3205,10 @@
                     <div id="admin-products-list" style="max-height:320px; overflow-y:auto;"></div>
                 </div>
                 <div id="admin-tab-promos" style="display: none;">
-                    <div style="display:flex; gap:6px; margin-bottom:8px;">
-                        <input type="text" id="admin-promo-code" class="promo-input" placeholder="Код (LOL123)" style="flex:1;">
-                        <input type="number" id="admin-promo-discount" class="promo-input" placeholder="Скидка" step="0.5" style="width:78px; text-transform:none;">
-                        <select id="admin-promo-type" class="admin-select">
+                    <div style="display:flex; gap:6px; margin-bottom:8px; width:100%;">
+                        <input type="text" id="admin-promo-code" class="promo-input" placeholder="Код (LOL123)" style="flex:1 1 auto; min-width:0;">
+                        <input type="number" id="admin-promo-discount" class="promo-input" placeholder="Скидка" step="0.5" style="width:84px; flex:0 0 84px; text-transform:none;">
+                        <select id="admin-promo-type" class="admin-select" style="width:68px; flex:0 0 68px;">
                             <option value="rub" id="admin-promo-rub-opt">р.</option>
                             <option value="percent">%</option>
                         </select>
@@ -3185,7 +3273,7 @@
                         <div style="margin-bottom:8px;">
                             <div style="font-size:12px; color:var(--text-secondary); margin-bottom:4px;">💬 Приветствие бота по команде /start:</div>
                             <textarea id="admin-welcome-text" class="broadcast-textarea" style="min-height:68px; margin-bottom:4px; font-size:12px;" placeholder="Здравствуйте, {user}! Добро пожаловать в {brand}..."></textarea>
-                            <div style="font-size:10.5px; color:var(--text-secondary);">Переменные: <b>{user}</b> — имя клиента, <b>{brand}</b> — название магазина</div>
+                            <div style="font-size:10.5px; color:var(--text-secondary); line-height:1.35;">Переменные: <b>{user}</b> (имя), <b>{brand}</b> (магазин). Теги: <b>&lt;b&gt;жирный&lt;/b&gt;</b>, <i>&lt;i&gt;курсив&lt;/i&gt;</i>, <u>&lt;u&gt;подчёрк.&lt;/u&gt;</u> (подробнее в «Команды»)</div>
                         </div>
                         <button type="button" class="primary-btn" style="padding:9px; font-size:12.5px;" onclick="adminSaveBranding()">💾 Сохранить бренд и приветствие</button>
                     </div>
@@ -4340,6 +4428,10 @@
                     isAudioElementUnlocked = true;
                     applyVolumeToAudioHardware(audio);
                     syncUserMusicToggleBtn(true);
+                    if (!quickMutePillShownForThisSession) {
+                        quickMutePillShownForThisSession = true;
+                        showQuickMutePillFor10s();
+                    }
                 }).catch(() => {
                     syncUserMusicToggleBtn(!userMusicMuted && musicEnabled && !adminMusicPaused);
                 });
@@ -4475,6 +4567,34 @@
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') unlockBgMusicOnInteraction();
     });
+    let quickMutePillTimer = null;
+    let quickMutePillShownForThisSession = false;
+    function showQuickMutePillFor10s() {
+        const pill = document.getElementById('quick-mute-pill');
+        if (!pill) return;
+        if (!musicEnabled || adminMusicPaused || userMusicMuted || !(musicUrl || '').trim()) return;
+        pill.classList.add('visible');
+        if (quickMutePillTimer) clearTimeout(quickMutePillTimer);
+        quickMutePillTimer = setTimeout(() => {
+            pill.classList.remove('visible');
+            quickMutePillTimer = null;
+        }, 10000);
+    }
+    function hideQuickMutePill() {
+        const pill = document.getElementById('quick-mute-pill');
+        if (pill) pill.classList.remove('visible');
+        if (quickMutePillTimer) {
+            clearTimeout(quickMutePillTimer);
+            quickMutePillTimer = null;
+        }
+    }
+    function handleQuickMutePillClick() {
+        if (!userMusicMuted) {
+            toggleUserMusicPlayback();
+        }
+        hideQuickMutePill();
+        showToast("🔇 Фоновый звук выключен");
+    }
     function toggleUserMusicPlayback() {
         const audio = document.getElementById('bg-music-audio');
         const isCurrentlyActive = Boolean(!userMusicMuted && musicEnabled && !adminMusicPaused);
@@ -4907,8 +5027,9 @@
     if (isNaN(bannerIntervalSec) || bannerIntervalSec < 0) bannerIntervalSec = 5;
     const BANNER_LAYOUT_OPTIONS = [
         { id: 'classic', label: '📐 Классика (Текст • Медиа/Кнопка)' },
+        { id: 'full_image', label: '🖼 Картинка на весь баннер (без текста)' },
         { id: 'media_left', label: '◧ Слева направо (Картинка • Текст)' },
-        { id: 'hero_bg', label: '🖼 Постер на весь фон (Текст поверх)' },
+        { id: 'hero_bg', label: '🌅 Постер на весь фон (Текст поверх)' },
         { id: 'editorial', label: '📰 Афиша (Заголовок • Разделитель)' },
         { id: 'split', label: '◫ Две колонки (Слева • Описание)' },
         { id: 'centered', label: '🎯 По центру (Симметричный постер)' },
@@ -4969,6 +5090,18 @@
         const titleHtml = (slide.title || '').trim() ? `<h3>${escapeHtml(slide.title)}</h3>` : '';
         const descHtml = (slide.desc || '').trim() ? `<p>${escapeHtml(slide.desc)}</p>` : '';
 
+        if (lay === 'full_image') {
+            const imgSrc = (slide.image_url || '').trim();
+            const fullClick = (!isPreview && (slide.promo_code || '').trim()) ? `style="cursor:pointer;" onclick="copyBannerPromoCode(${idx}, null)"` : '';
+            const fullImgInner = imgSrc
+                ? buildProductImgTag(imgSrc, slide.title || 'Banner', '')
+                : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:12px;padding:12px;text-align:center;">🖼 Загрузите картинку (рек. 800×360 px)</div>';
+            return `
+                <div class="promo-banner ${stClass} banner-layout-full_image" ${fullClick}>
+                    <div class="promo-banner-full-img-layer">${fullImgInner}</div>
+                </div>
+            `;
+        }
         if (lay === 'hero_bg') {
             const heroClick = (!isPreview && (slide.promo_code || '').trim()) ? `style="cursor:pointer;" onclick="copyBannerPromoCode(${idx}, null)"` : '';
             return `
@@ -5369,11 +5502,14 @@
                             ${layoutOptsHtml}
                         </select>
                     </div>
-                    <div style="display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 0.85fr); gap:6px; width:100%;">
+                    <div style="display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, 0.95fr); gap:6px; width:100%;">
                         <select class="admin-select" style="min-width:0; max-width:100%; width:100%; padding:7px 8px; font-size:12px;" onchange="updateBannerSlideField(${idx}, 'style', this.value, true)">
                             ${styleOptsHtml}
                         </select>
-                        <input type="text" class="promo-input admin-banner-field" style="text-transform:none; font-size:12px; min-width:0; width:100%;" placeholder="Бейдж (АКЦИЯ)" value="${escapeHtml(slide.badge_text ?? 'АКЦИЯ')}" oninput="updateBannerSlideField(${idx}, 'badge_text', this.value)">
+                        <div style="display:flex; gap:4px; align-items:center; min-width:0;">
+                            <input type="text" class="promo-input admin-banner-field" style="text-transform:none; font-size:12px; min-width:0; flex:1;" placeholder="Бейдж (пусто = скрыть)" value="${escapeHtml(slide.badge_text ?? '')}" oninput="updateBannerSlideField(${idx}, 'badge_text', this.value)">
+                            ${(slide.badge_text || '').trim() ? `<button type="button" class="toggle-pill off" style="padding:6px 7px; flex-shrink:0;" title="Убрать плашку Акция" onclick="updateBannerSlideField(${idx}, 'badge_text', '', true)">✕</button>` : ''}
+                        </div>
                     </div>
                     <input type="text" class="promo-input admin-banner-field" style="text-transform:none; font-size:12px;" placeholder="Большой заголовок (напр. СКИДКА -3 БУНА)" value="${escapeHtml(slide.title)}" oninput="updateBannerSlideField(${idx}, 'title', this.value)">
                     <input type="text" class="promo-input admin-banner-field" style="text-transform:none; font-size:12px;" placeholder="Описание (сбоку или снизу в зависимости от формата)" value="${escapeHtml(slide.desc)}" oninput="updateBannerSlideField(${idx}, 'desc', this.value)">
@@ -5388,13 +5524,14 @@
                             <input type="text" class="promo-input admin-banner-field" style="font-size:12px;" placeholder="Промокод (1K3)" value="${escapeHtml(slide.promo_code)}" oninput="updateBannerSlideField(${idx}, 'promo_code', this.value)">
                         </div>
                     ` : ''}
-                    ${slide.action_mode === 'image' ? `
+                    ${(slide.action_mode === 'image' || slide.layout === 'full_image') ? `
                         <div style="display:flex; flex-direction:column; gap:6px;">
                             <input type="file" id="admin-banner-file-${idx}" accept="image/*" style="display:none;" onchange="handleBannerSlideImageSelect(this, ${idx})">
                             <div style="display:flex; gap:6px;">
                                 <button type="button" class="img-upload-btn" style="margin-bottom:0; padding:8px 10px; font-size:11.5px; flex:1;" onclick="document.getElementById('admin-banner-file-${idx}').click()">📷 Загрузить рекламную картинку</button>
                                 ${slide.image_url ? `<button type="button" class="toggle-pill off" style="padding:7px 10px;" onclick="updateBannerSlideField(${idx}, 'image_url', '', true)">✕</button>` : ''}
                             </div>
+                            <div style="font-size:10.5px; color:var(--text-secondary); line-height:1.35;">📐 Рекомендуемый размер: <b>800×360 px</b> (макс. <b>1200×600 px</b>, JPG/PNG/WEBP до 10 МБ)</div>
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:5px;">
                                 <span style="font-size:11px; color:var(--text-secondary); white-space:nowrap;">📐 Размер:</span>
                                 <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; flex:1;">
@@ -5530,6 +5667,9 @@
         if (!bannerSlides[idx]) return;
         isBannerDirty = true;
         bannerSlides[idx][field] = String(val ?? '');
+        if (field === 'layout' && val === 'full_image') {
+            bannerSlides[idx].action_mode = 'image';
+        }
         try { localStorage.setItem('monkey_banners_list', JSON.stringify(bannerSlides)); } catch (_) {}
         renderPromoBannerCarouselSlides();
         const prevBox = document.getElementById(`admin-banner-preview-${idx}`);
@@ -6220,23 +6360,24 @@
 
         if (currentSeasonEffect === 'storm_rain' || currentSeasonEffect === 'thunder') {
             const withRain = currentSeasonEffect === 'storm_rain';
-            const rainDrops = withRain ? Array.from({ length: 15 }, () => ({
+            const rainDrops = withRain ? Array.from({ length: 22 }, () => ({
                 x: Math.random() * (canvas.width + 50),
                 y: Math.random() * canvas.height,
-                len: 9 + Math.random() * 7,
-                speedY: 2.3 + Math.random() * 1.2,
-                speedX: -0.65 - Math.random() * 0.35,
-                alpha: 0.13 + Math.random() * 0.11
+                len: 10 + Math.random() * 8,
+                speedY: 220 + Math.random() * 110,
+                speedX: -58 - Math.random() * 28,
+                alpha: 0.16 + Math.random() * 0.13
             })) : [];
 
             let activeBolts = [];
             let screenFlashAlpha = 0;
-            let nextStrikeTimer = 150 + Math.floor(Math.random() * 130);
+            let nextStrikeSec = 1.2 + Math.random() * 1.4;
+            let lastFrameTs = performance.now();
 
             function buildJaggedBolt(x1, y1, x2, y2, displace, depth = 0) {
                 const segs = [];
                 function subdivide(ax, ay, bx, by, disp) {
-                    if (disp < 5) {
+                    if (disp < 6) {
                         segs.push({ x1: ax, y1: ay, x2: bx, y2: by });
                         return;
                     }
@@ -6269,13 +6410,16 @@
                 activeBolts.push({
                     segments,
                     life: 1.0,
-                    decay: 0.015 + Math.random() * 0.007,
+                    decayPerSec: 1.45 + Math.random() * 0.55,
                     flickerPhase: Math.random() * Math.PI * 2
                 });
-                screenFlashAlpha = 0.11 + Math.random() * 0.06;
+                screenFlashAlpha = 0.14 + Math.random() * 0.07;
             }
 
-            function drawStormFrame() {
+            function drawStormFrame(nowTs) {
+                const rawDt = (nowTs - lastFrameTs) / 1000;
+                lastFrameTs = nowTs;
+                const dt = Math.min(0.06, Math.max(0.008, rawDt || 0.016));
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
                 if (screenFlashAlpha > 0.004) {
@@ -6286,64 +6430,68 @@
                     ctx.fillStyle = flashGrad;
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
                     ctx.restore();
-                    screenFlashAlpha *= 0.92;
+                    screenFlashAlpha *= Math.pow(0.06, dt);
                 }
 
                 if (withRain) {
                     ctx.save();
                     ctx.lineCap = 'round';
-                    const flashBoost = screenFlashAlpha > 0.02 ? 0.14 : 0;
+                    const flashBoost = screenFlashAlpha > 0.02 ? 0.16 : 0;
                     rainDrops.forEach(d => {
-                        d.x += d.speedX;
-                        d.y += d.speedY;
+                        d.x += d.speedX * dt;
+                        d.y += d.speedY * dt;
                         if (d.y > canvas.height + 16) {
                             d.y = -14;
                             d.x = Math.random() * (canvas.width + 50);
                         }
                         if (d.x < -20) d.x = canvas.width + 20;
-                        ctx.strokeStyle = `rgba(165, 218, 255, ${Math.min(0.52, d.alpha + flashBoost)})`;
-                        ctx.lineWidth = 1.05;
+                        ctx.strokeStyle = `rgba(165, 218, 255, ${Math.min(0.56, d.alpha + flashBoost)})`;
+                        ctx.lineWidth = 1.15;
                         ctx.beginPath();
                         ctx.moveTo(d.x, d.y);
-                        ctx.lineTo(d.x + d.speedX * 2.1, d.y + d.len);
+                        ctx.lineTo(d.x + (d.speedX * 0.045), d.y + d.len);
                         ctx.stroke();
                     });
                     ctx.restore();
                 }
 
-                nextStrikeTimer -= 1;
-                if (nextStrikeTimer <= 0) {
+                nextStrikeSec -= dt;
+                if (nextStrikeSec <= 0) {
                     triggerLightningStrike();
-                    if (Math.random() < 0.18) {
+                    if (Math.random() < 0.26) {
                         setTimeout(() => {
                             if (currentSeasonEffect === 'storm_rain' || currentSeasonEffect === 'thunder') {
                                 triggerLightningStrike();
                             }
-                        }, 220 + Math.floor(Math.random() * 140));
+                        }, 180 + Math.floor(Math.random() * 140));
                     }
-                    nextStrikeTimer = 380 + Math.floor(Math.random() * 340);
+                    nextStrikeSec = 2.2 + Math.random() * 2.8;
                 }
 
                 activeBolts = activeBolts.filter(b => b.life > 0.02);
                 activeBolts.forEach(bolt => {
-                    bolt.life -= bolt.decay;
-                    const pulse = bolt.life > 0.55 ? (0.72 + 0.28 * Math.sin(bolt.life * 16 + bolt.flickerPhase)) : bolt.life;
+                    bolt.life -= bolt.decayPerSec * dt;
+                    const pulse = bolt.life > 0.55 ? (0.74 + 0.26 * Math.sin(bolt.life * 18 + bolt.flickerPhase)) : Math.max(0, bolt.life);
                     ctx.save();
                     ctx.lineCap = 'round';
                     ctx.lineJoin = 'round';
                     bolt.segments.forEach(seg => {
-                        ctx.strokeStyle = `rgba(125, 211, 252, ${Math.max(0, pulse * (seg.isBranch ? 0.42 : 0.72))})`;
-                        ctx.lineWidth = seg.isBranch ? 2.4 : 4.6;
-                        ctx.shadowColor = '#38bdf8';
-                        ctx.shadowBlur = seg.isBranch ? 10 : 22;
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, pulse * (seg.isBranch ? 0.24 : 0.36))})`;
+                        ctx.lineWidth = seg.isBranch ? 4.5 : 8.5;
                         ctx.beginPath();
                         ctx.moveTo(seg.x1, seg.y1);
                         ctx.lineTo(seg.x2, seg.y2);
                         ctx.stroke();
 
-                        ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, pulse * (seg.isBranch ? 0.65 : 0.96))})`;
-                        ctx.lineWidth = seg.isBranch ? 0.9 : 1.9;
-                        ctx.shadowBlur = 0;
+                        ctx.strokeStyle = `rgba(125, 211, 252, ${Math.max(0, pulse * (seg.isBranch ? 0.5 : 0.8))})`;
+                        ctx.lineWidth = seg.isBranch ? 2.2 : 4.2;
+                        ctx.beginPath();
+                        ctx.moveTo(seg.x1, seg.y1);
+                        ctx.lineTo(seg.x2, seg.y2);
+                        ctx.stroke();
+
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, pulse * (seg.isBranch ? 0.72 : 0.98))})`;
+                        ctx.lineWidth = seg.isBranch ? 0.95 : 1.9;
                         ctx.beginPath();
                         ctx.moveTo(seg.x1, seg.y1);
                         ctx.lineTo(seg.x2, seg.y2);
@@ -6354,7 +6502,7 @@
 
                 seasonAnimId = requestAnimationFrame(drawStormFrame);
             }
-            drawStormFrame();
+            seasonAnimId = requestAnimationFrame(drawStormFrame);
             return;
         }
 
@@ -8048,8 +8196,45 @@
     }
     function closeModal(e) { if (e.target.id === 'option-modal') document.getElementById('option-modal').classList.remove('active'); }
     function closeModalDirect() { document.getElementById('option-modal').classList.remove('active'); }
+    function animateFlyToCart(prod) {
+        const cartNavBtn = document.querySelector('.bottom-nav .nav-item[onclick*="cart"]');
+        if (!cartNavBtn) return;
+        const modalCard = document.getElementById('option-modal-card');
+        const srcRect = modalCard && modalCard.offsetWidth > 0
+            ? modalCard.getBoundingClientRect()
+            : { left: window.innerWidth * 0.5 - 21, top: window.innerHeight * 0.55, width: 42, height: 42 };
+        const dstRect = cartNavBtn.getBoundingClientRect();
+        const startX = srcRect.left + srcRect.width * 0.5 - 21;
+        const startY = srcRect.top + Math.min(80, srcRect.height * 0.25);
+        const endX = dstRect.left + dstRect.width * 0.5 - 21;
+        const endY = dstRect.top + dstRect.height * 0.5 - 21;
+
+        const particle = document.createElement('div');
+        particle.className = 'fly-to-cart-particle';
+        particle.style.left = `${startX}px`;
+        particle.style.top = `${startY}px`;
+        const imgSrc = (prod?.image_url || '').trim();
+        if (imgSrc && (imgSrc.startsWith('data:image/') || imgSrc.startsWith('http'))) {
+            particle.innerHTML = `<img src="${escapeHtml(imgSrc)}" alt="">`;
+        } else {
+            particle.textContent = prod?.icon || '🛍️';
+        }
+        document.body.appendChild(particle);
+        void particle.offsetWidth;
+        requestAnimationFrame(() => {
+            particle.style.transform = `translate(${endX - startX}px, ${endY - startY}px) scale(0.32)`;
+            particle.style.opacity = '0.2';
+        });
+        setTimeout(() => {
+            particle.remove();
+            cartNavBtn.classList.remove('cart-bump');
+            void cartNavBtn.offsetWidth;
+            cartNavBtn.classList.add('cart-bump');
+        }, 560);
+    }
     function confirmAddToCart() {
         if (!currentSelectedProduct || !chosenOptionAvailable) return;
+        const addedProd = currentSelectedProduct;
         const cartKey = `${currentSelectedProduct.id}_${chosenOptionValue}`;
         const hasDisc = Boolean(currentSelectedProduct.has_discount) || Number(currentSelectedProduct.old_price || 0) > Number(currentSelectedProduct.price);
         if (cart[cartKey]) {
@@ -8064,7 +8249,9 @@
             };
         }
         triggerHaptic('success');
+        animateFlyToCart(addedProd);
         saveCart(); renderCart(); closeModalDirect();
+        showToast(`🛒 «${addedProd.title}» добавлен в корзину!`);
     }
     function filterProducts() {
         const query = (document.getElementById('search-input')?.value || '').toLowerCase();
@@ -9086,6 +9273,11 @@
             cmd: '📷 Фото в чат боту',
             copyText: '',
             desc: 'Отправь любую фотографию в личку боту без команды — он сразу вернёт прямую ссылку (хотя теперь фото можно выбирать и прямо из галереи в админке).'
+        },
+        {
+            cmd: '✨ Оформление приветствия (/start)',
+            copyText: 'Привет, <b>{user}</b>! Добро пожаловать в <b>{brand}</b> 👋',
+            desc: 'В разделе <b>«Вид» → «Приветствие бота по команде /start»</b> можно использовать переменные и HTML-теги:<br>• <code>{user}</code> — имя покупателя из Telegram<br>• <code>{brand}</code> — название магазина<br>• <code>&lt;b&gt;текст&lt;/b&gt;</code> — <b>жирный</b> текст<br>• <code>&lt;i&gt;текст&lt;/i&gt;</code> — <i>курсив</i><br>• <code>&lt;u&gt;текст&lt;/u&gt;</code> — <u>подчёркнутый</u><br>• <code>&lt;s&gt;текст&lt;/s&gt;</code> — <s>зачёркнутый</s><br>• <code>&lt;code&gt;код&lt;/code&gt;</code> — копируемый текст по нажатию<br>• <code>&lt;a href="https://t.me/..."&gt;ссылка&lt;/a&gt;</code> — кликабельная ссылка'
         }
     ];
     function renderAdminCommands() {
@@ -9614,7 +9806,7 @@
                     desc: first.desc || '',
                     badge: first.promo_code || '',
                     layout: first.layout || 'classic',
-                    badge_text: first.badge_text || 'АКЦИЯ',
+                    badge_text: first.badge_text ?? '',
                     banner_interval: bannerIntervalSec,
                     banners: bannerSlides,
                     top_notice: topNotice
