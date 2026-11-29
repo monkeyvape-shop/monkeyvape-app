@@ -2991,9 +2991,8 @@
                         <div style="font-size:11px; color:var(--text-secondary); margin-bottom:3px;">📦 В наличии (пусто = ∞):</div>
                         <input type="number" id="edit-prod-stock-qty" class="promo-input" style="text-transform:none; width:100%;" placeholder="Безлимит (пусто)" min="0" step="1">
                     </div>
-                    <div>
-                        <div style="font-size:11px; color:var(--text-secondary); margin-bottom:3px;">⚡ Надпись «Осталось N» от:</div>
-                        <input type="number" id="edit-prod-low-thr" class="promo-input" style="text-transform:none; width:100%;" placeholder="Напр. 9 (0 = выкл.)" min="0" step="1">
+                    <div style="display:flex; align-items:center; font-size:11px; color:var(--text-secondary); padding-top:14px;">
+                        Кнопка «⚡ Мало» в списке товаров включает плашку вручную
                     </div>
                 </div>
                 <!-- Прямой выбор фото с устройства без ссылок -->
@@ -3217,7 +3216,7 @@
                         </div>
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
                             <input type="number" id="admin-prod-stock-qty" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Кол-во в наличии (пусто = ∞)" min="0" step="1">
-                            <input type="number" id="admin-prod-low-thr" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Порог «Осталось N» (напр. 9)" min="0" step="1">
+                            <div style="display:flex; align-items:center; font-size:11px; color:var(--text-secondary); padding:0 4px;">«Мало» — кнопкой в списке</div>
                         </div>
                         <button class="primary-btn" style="padding:9px; font-size:12.5px;" onclick="adminAddProduct()">Добавить в каталог</button>
                     </div>
@@ -8031,14 +8030,12 @@
     }
     function createProductCardElement(p) {
         const stockQty = (p.stock_qty !== undefined && p.stock_qty !== null) ? Number(p.stock_qty) : -1;
-        const lowThr = Math.max(0, Number(p.low_stock_threshold || 0));
         const isAvail = (p.available !== false) && (stockQty < 0 || stockQty > 0);
         const isHit = p.tag === 'хит';
         const oldPrice = Number(p.old_price || 0);
         const hasDisc = Boolean(p.has_discount) || oldPrice > Number(p.price);
-        const isLowByThreshold = (stockQty > 0 && lowThr > 0 && stockQty <= lowThr);
-        const isLow = Boolean(p.low_stock) || isLowByThreshold;
-        const lowLabelText = (stockQty > 0 && isLow) ? `⚡ Осталось ${stockQty} шт.` : '⚡ Мало';
+        const isLow = Boolean(p.low_stock);
+        const lowLabelText = '⚡ Мало';
         const card = document.createElement('div');
         card.className = `product-card ${!isAvail ? 'out-of-stock' : ''}`;
         card.onclick = () => { if (isAvail) openProductModal(p.id); };
@@ -10155,7 +10152,6 @@
         const catNameMap = Object.fromEntries(shopCategories.map(c => [c.id, c.name]));
         container.innerHTML = products.map(p => {
             const stockQty = (p.stock_qty !== undefined && p.stock_qty !== null) ? Number(p.stock_qty) : -1;
-            const lowThr = Math.max(0, Number(p.low_stock_threshold || 0));
             const isAvail = (p.available !== false) && (stockQty < 0 || stockQty > 0), isHit = p.tag === 'хит', isLow = Boolean(p.low_stock);
             const oldP = Number(p.old_price || 0);
             const hasDisc = Boolean(p.has_discount) || oldP > Number(p.price);
@@ -10164,8 +10160,8 @@
                 : `${formatMoney(p.price)}`;
             const assignedNames = getProductCategories(p).map(cid => catNameMap[cid]).filter(Boolean);
             const stockInfoTxt = stockQty >= 0
-                ? `📦 Остаток: <b>${stockQty} шт.</b>${lowThr > 0 ? ` (надпись от ≤${lowThr})` : ''}`
-                : `📦 Остаток: <b>∞</b>${lowThr > 0 ? ` (надпись от ≤${lowThr})` : ''}`;
+                ? `📦 Остаток: <b>${stockQty} шт.</b>`
+                : `📦 Остаток: <b>∞</b>`;
             const catsBadgeHtml = `<div style="font-size:10.5px; color:var(--text-secondary); display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;"><span>${assignedNames.length ? '📂 ' + escapeHtml(assignedNames.join(' • ')) : ''}</span><span>${stockInfoTxt}</span></div>`;
             return `
                 <div class="admin-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
