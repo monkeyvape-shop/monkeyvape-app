@@ -2525,14 +2525,28 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            font-size: 11px;
+            gap: 3px;
+            font-size: 10px;
             font-weight: 600;
             cursor: pointer;
             position: relative;
-            padding: 6px 10px;
-            border-radius: 14px;
+            padding: 6px 4px;
+            min-width: 0;
+            flex: 1 1 0;
+            border-radius: 13px;
             transition: transform 0.15s ease, color 0.2s ease, background-color 0.2s ease;
+        }
+        .coupon-card {
+            background: linear-gradient(150deg, color-mix(in srgb, var(--card-bg) 88%, transparent) 0%, color-mix(in srgb, var(--banner-bg) 75%, var(--card-bg)) 100%);
+            border: 1.5px solid color-mix(in srgb, var(--accent-green) 48%, var(--border-color));
+            box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+            border-radius: 18px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+        }
+        .coupon-card.activated {
+            border-color: var(--accent-green);
+            box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 18px var(--accent-green-glow);
         }
         .nav-item:active { transform: scale(0.92); }
         .nav-item.active {
@@ -3134,6 +3148,21 @@
             <button onclick="closeAdminEditProductModal()" style="background:none; border:none; color:var(--text-secondary); width:100%; margin-top:12px; font-size:13px; cursor:pointer;">Отмена</button>
         </div>
     </div>
+    <!-- Выбор приза и активация личного купона -->
+    <div class="modal-overlay" id="coupon-prize-modal" onclick="if(event.target.id==='coupon-prize-modal') closeCouponPrizeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="modal-title" id="coupon-prize-modal-title">🎁 Выбор подарка по купону</div>
+            <div class="modal-subtitle" id="coupon-prize-modal-sub">Выберите товар и вкус/цвет, затем нажмите «Активировать купон»</div>
+            <div id="coupon-prize-products-list" style="max-height:210px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; margin-bottom:12px;"></div>
+            <div id="coupon-prize-options-wrap" style="display:none; margin-bottom:14px;">
+                <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:7px;">Выберите вкус / вариант:</div>
+                <div class="options-grid" id="coupon-prize-options-grid" style="margin-bottom:0;"></div>
+            </div>
+            <button type="button" class="primary-btn" id="coupon-prize-confirm-btn" onclick="confirmActivateUserCoupon()">✅ Активировать купон</button>
+            <button type="button" onclick="closeCouponPrizeModal()" style="background:none; border:none; color:var(--text-secondary); width:100%; margin-top:12px; font-size:13px; cursor:pointer;">Отмена</button>
+        </div>
+    </div>
     <!-- Изменение времени встречи покупателем -->
     <div class="modal-overlay" id="time-modal" onclick="closeTimeModal(event)">
         <div class="modal-card" onclick="event.stopPropagation()">
@@ -3220,6 +3249,18 @@
                 </button>
             </div>
             <div id="orders-list"></div>
+        </div>
+        <div id="screen-promos" class="screen">
+            <div class="section-title">Акции и купоны</div>
+            <div class="orders-tabs">
+                <button class="orders-tab-btn active" id="promos-subtab-store" onclick="switchPromosSubTab('store')">
+                    🔥 Акции магазина
+                </button>
+                <button class="orders-tab-btn" id="promos-subtab-coupons" onclick="switchPromosSubTab('coupons')">
+                    🎟 Личные купоны <span class="tab-count-badge" id="my-coupons-count">0</span>
+                </button>
+            </div>
+            <div id="promos-screen-content"></div>
         </div>
         <div id="screen-profile" class="screen">
             <div class="section-title">Профиль</div>
@@ -3320,7 +3361,15 @@
                             <button type="button" class="toggle-pill off" onclick="clearProductImage('add')">✕ Убрать</button>
                         </div>
                         <input type="text" id="admin-prod-img" class="promo-input" style="text-transform:none; width:100%; margin-bottom:6px; font-size:12px;" placeholder="Или вставьте ссылку на картинку (необязательно)" oninput="syncImagePreviewFromInput('add')">
-                        <input type="text" id="admin-prod-opts" class="promo-input" style="text-transform:none; width:100%; margin-bottom:6px;" placeholder="Вкусы / варианты через запятую (необязательно)">
+                        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:11px; padding:8px; margin-bottom:6px;">
+                            <div style="font-size:11.5px; font-weight:700; color:var(--text-main); margin-bottom:5px;">🍓 Вкусы / цвета и их остатки (необязательно):</div>
+                            <div style="display:flex; gap:5px; margin-bottom:6px;">
+                                <input type="text" id="admin-prod-opts" class="promo-input" style="text-transform:none; font-size:12px; flex:1;" placeholder="Название (или через запятую: Кола, Манго)" onkeydown="if(event.key==='Enter'){event.preventDefault(); adminAddDraftNewProductOption();}">
+                                <input type="number" id="admin-prod-opt-qty" class="promo-input" style="text-transform:none; font-size:12px; width:64px; flex:0 0 64px; text-align:center;" placeholder="∞ шт" min="0" step="1">
+                                <button type="button" class="promo-apply-btn" style="padding:8px 11px;" onclick="adminAddDraftNewProductOption()">+</button>
+                            </div>
+                            <div id="admin-add-prod-options-list" style="max-height:130px; overflow-y:auto;"></div>
+                        </div>
                         <div style="margin-bottom:6px;">
                             <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:5px;">📂 Вкладки каталога (можно выбрать несколько):</div>
                             <div id="admin-prod-cats-picker" class="multi-cats-picker"></div>
@@ -3338,34 +3387,60 @@
                     <div id="admin-products-list" style="max-height:320px; overflow-y:auto;"></div>
                 </div>
                 <div id="admin-tab-promos" style="display: none;">
-                    <div style="display:flex; gap:6px; margin-bottom:8px; width:100%;">
-                        <input type="text" id="admin-promo-code" class="promo-input" placeholder="Код (LOL123)" style="flex:1 1 auto; min-width:0;">
-                        <input type="number" id="admin-promo-discount" class="promo-input" placeholder="Скидка" step="0.5" style="width:84px; flex:0 0 84px; text-transform:none;">
-                        <select id="admin-promo-type" class="admin-select" style="width:68px; flex:0 0 68px;">
-                            <option value="rub" id="admin-promo-rub-opt">р.</option>
-                            <option value="percent">%</option>
-                        </select>
+                    <div class="shop-master-box">
+                        <div style="font-size:12.5px; font-weight:700; color:var(--accent-green); margin-bottom:7px;">🎟 Промокоды на скидку</div>
+                        <div style="display:flex; gap:6px; margin-bottom:8px; width:100%;">
+                            <input type="text" id="admin-promo-code" class="promo-input" placeholder="Код (LOL123)" style="flex:1 1 auto; min-width:0;">
+                            <input type="number" id="admin-promo-discount" class="promo-input" placeholder="Скидка" step="0.5" style="width:84px; flex:0 0 84px; text-transform:none;">
+                            <select id="admin-promo-type" class="admin-select" style="width:68px; flex:0 0 68px;">
+                                <option value="rub" id="admin-promo-rub-opt">р.</option>
+                                <option value="percent">%</option>
+                            </select>
+                        </div>
+                        <div style="display:flex; gap:6px; margin-bottom:10px; align-items:center;">
+                            <input type="number" id="admin-promo-limit" class="promo-input" placeholder="Лимит активаций (0 = безлимит)" style="text-transform:none; font-size:12px;">
+                        </div>
+                        <button class="primary-btn" style="padding:10px; font-size:13px; margin-bottom:10px;" onclick="adminSavePromo()">Сохранить промокод</button>
+                        <div id="admin-promos-list"></div>
                     </div>
-                    <div style="display:flex; gap:6px; margin-bottom:10px; align-items:center;">
-                        <input type="number" id="admin-promo-limit" class="promo-input" placeholder="Лимит активаций (0 = безлимит)" style="text-transform:none; font-size:12px;">
+                    <div class="shop-master-box">
+                        <div style="font-size:12.5px; font-weight:700; color:var(--accent-green); margin-bottom:7px;">🎁 Выдать личный купон клиенту</div>
+                        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+                            <input type="number" id="admin-issue-cpn-uid" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Telegram ID клиента (напр. 123456789)">
+                            <input type="text" id="admin-issue-cpn-title" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Название приза (напр. Бесплатная жижа)">
+                            <select id="admin-issue-cpn-cat" class="admin-select" style="font-size:12px;"></select>
+                            <input type="text" id="admin-issue-cpn-desc" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Комментарий (напр. Компенсация от магазина)">
+                        </div>
+                        <button type="button" class="primary-btn" style="padding:10px; font-size:12.5px;" onclick="adminIssuePersonalCoupon()">🎁 Выдать личный купон</button>
                     </div>
-                    <button class="primary-btn" style="padding:10px; font-size:13px; margin-bottom:12px;" onclick="adminSavePromo()">Сохранить промокод</button>
-                    <div id="admin-promos-list"></div>
+                    <div class="shop-master-box">
+                        <div style="font-size:12.5px; font-weight:700; color:var(--accent-green); margin-bottom:7px;">🔥 Акции магазина (для вкладки «Акции»)</div>
+                        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+                            <input type="text" id="admin-spromo-title" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Заголовок акции (напр. 2+1 на жидкости)">
+                            <input type="text" id="admin-spromo-desc" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Описание акции...">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                                <input type="text" id="admin-spromo-badge" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Бейдж (АКЦИЯ)">
+                                <input type="text" id="admin-spromo-code" class="promo-input" style="font-size:12px;" placeholder="Промокод (необяз.)">
+                            </div>
+                        </div>
+                        <button type="button" class="primary-btn" style="padding:10px; font-size:12.5px; margin-bottom:8px;" onclick="adminAddStorePromo()">➕ Добавить акцию</button>
+                        <div id="admin-store-promos-list"></div>
+                    </div>
                 </div>
                 <div id="admin-tab-appearance" style="display: none;">
                     <div class="shop-master-box">
                         <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">🏷 Логотип, загрузка и старт бота:</div>
                         <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:4px;">⬆️ Название логотипа в верхней шапке магазина:</div>
                         <div style="display:flex; gap:6px; margin-bottom:8px;">
-                            <input type="text" id="admin-logo-part1" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Часть 1 (напр. MONKEY)" oninput="isLogoTextDirty=true">
-                            <input type="text" id="admin-logo-part2" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Часть 2 (напр. VAPE)" oninput="isLogoTextDirty=true">
+                            <input type="text" id="admin-logo-part1" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Часть 1 (напр. MONKEY)" oninput="handleAdminLogoTextLiveInput()">
+                            <input type="text" id="admin-logo-part2" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Часть 2 (напр. VAPE)" oninput="handleAdminLogoTextLiveInput()">
                         </div>
                         <div style="margin-bottom:8px;">
                             <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:5px;">📐 Вид логотипа в верхней шапке:</div>
                             <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; margin-bottom:7px;">
-                                <button type="button" class="toggle-pill on" id="logo-mode-btn-both" style="font-size:10.5px; padding:6px 4px;" onclick="selectLogoDisplayMode('both')">🖼+📝 Фото+Текст</button>
-                                <button type="button" class="toggle-pill off" id="logo-mode-btn-image_only" style="font-size:10.5px; padding:6px 4px;" onclick="selectLogoDisplayMode('image_only')">🖼 Только фото</button>
-                                <button type="button" class="toggle-pill off" id="logo-mode-btn-text" style="font-size:10.5px; padding:6px 4px;" onclick="selectLogoDisplayMode('text')">📝 Только текст</button>
+                                <button type="button" class="toggle-pill on" id="logo-mode-btn-both" style="font-size:10px; padding:7px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="selectLogoDisplayMode('both')">🖼 Фото+Текст</button>
+                                <button type="button" class="toggle-pill off" id="logo-mode-btn-image_only" style="font-size:10px; padding:7px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="selectLogoDisplayMode('image_only')">🖼 Только фото</button>
+                                <button type="button" class="toggle-pill off" id="logo-mode-btn-text" style="font-size:10px; padding:7px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="selectLogoDisplayMode('text')">📝 Только текст</button>
                             </div>
                             <input type="file" id="admin-logo-img-file" accept="image/*" style="display:none;" onchange="handleLogoImageFileSelect(this)">
                             <input type="hidden" id="admin-logo-image">
@@ -3383,8 +3458,8 @@
                         <div style="margin-bottom:8px;">
                             <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:4px;">🚀 Название при загрузке (если пусто — как в шапке):</div>
                             <div style="display:flex; gap:6px;">
-                                <input type="text" id="admin-splash-title1" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Загрузка: часть 1 (напр. MONKEY)" oninput="isLogoTextDirty=true">
-                                <input type="text" id="admin-splash-title2" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Загрузка: часть 2 (напр. SHOP)" oninput="isLogoTextDirty=true">
+                                <input type="text" id="admin-splash-title1" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Загрузка: часть 1 (напр. MONKEY)" oninput="handleAdminLogoTextLiveInput()">
+                                <input type="text" id="admin-splash-title2" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Загрузка: часть 2 (напр. SHOP)" oninput="handleAdminLogoTextLiveInput()">
                             </div>
                         </div>
                         <div style="margin-bottom:8px;">
@@ -3638,21 +3713,16 @@
                         <button type="button" class="primary-btn" style="padding:10px; font-size:12.5px;" onclick="adminSaveDeliveryPricing()">💾 Сохранить тарифы доставки</button>
                     </div>
                     <div class="shop-master-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-                            <span style="font-size:12.5px; font-weight:700;">📊 Умный прогресс-бар в корзине:</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                            <span style="font-size:12.5px; font-weight:700;">📊 Последовательный прогресс-бар наград:</span>
                             <button type="button" id="admin-smart-bar-toggle-btn" class="toggle-pill on" onclick="adminToggleSmartBarEnabled()">🟢 Включён</button>
                         </div>
-                        <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:10px;">
-                            <div>
-                                <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:3px;">Сумма цели (0 = порог бесплатной доставки):</div>
-                                <input type="number" id="admin-smart-bar-target-input" class="promo-input" style="text-transform:none; width:100%; font-size:12.5px;" min="0" step="0.5" placeholder="Напр. 50" oninput="isRegionSettingsDirty=true">
-                            </div>
-                            <div>
-                                <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:3px;">Текст награды при достижении:</div>
-                                <input type="text" id="admin-smart-bar-reward-input" class="promo-input" style="text-transform:none; width:100%; font-size:12.5px;" placeholder="Напр. Бесплатная доставка или Подарок 🎁" oninput="isRegionSettingsDirty=true">
-                            </div>
+                        <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px; line-height:1.35;">
+                            Этапы идут по очереди: при достижении суммы покупателю начисляется личный купон во вкладку «Акции → Личные купоны», а прогресс переходит на следующий этап.
                         </div>
-                        <button type="button" class="primary-btn" style="padding:10px; font-size:12.5px;" onclick="adminSaveSmartBar()">💾 Сохранить прогресс-бар</button>
+                        <div id="admin-smart-bar-stages-list" style="margin-bottom:8px;"></div>
+                        <button type="button" class="toggle-pill on" style="width:100%; padding:8px; font-size:12px; margin-bottom:8px;" onclick="adminAddSmartBarStage()">➕ Добавить этап награды</button>
+                        <button type="button" class="primary-btn" style="padding:10px; font-size:12.5px;" onclick="adminSaveSmartBar()">💾 Сохранить этапы прогресс-бара</button>
                     </div>
                 </div>
                 <!-- Вкладка управления Telegram-каналами (Новости, Отзывы, Поддержка) -->
@@ -3904,6 +3974,19 @@
                 </svg>
             </span>
             <span>Заказы</span>
+        </button>
+        <button class="nav-item" onclick="switchScreen('promos')">
+            <span class="nav-icon">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                    <rect x="2" y="7" width="20" height="5"></rect>
+                    <line x1="12" y1="22" x2="12" y2="7"></line>
+                    <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+                    <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+                </svg>
+            </span>
+            <span>Акции</span>
+            <div class="cart-badge" id="promos-badge" style="display: none;">0</div>
         </button>
         <button class="nav-item" onclick="switchScreen('profile')">
             <span class="nav-icon">
@@ -4373,17 +4456,50 @@
             if (typeof window.setSplashRingProgress === 'function') window.setSplashRingProgress(pVal, 'preview-ring-fill');
         }, 280);
     }
+    function handleAdminLogoTextLiveInput() {
+        isLogoTextDirty = true;
+        const i1 = document.getElementById('admin-logo-part1');
+        const i2 = document.getElementById('admin-logo-part2');
+        const s1 = document.getElementById('admin-splash-title1');
+        const s2 = document.getElementById('admin-splash-title2');
+        if (i1) logoPart1 = i1.value;
+        if (i2) logoPart2 = i2.value;
+        if (s1) splashTitle1 = s1.value;
+        if (s2) splashTitle2 = s2.value;
+        applyLogoBranding();
+    }
     async function handleLogoImageFileSelect(inputEl) {
         const file = inputEl.files && inputEl.files[0];
         if (!file) return;
         try {
-            const dataUrl = await compressSplashLogoToDataUrl(file, 220);
+            const dataUrl = await compressSplashLogoToDataUrl(file, 512);
             isLogoImageDirty = true;
             logoImage = dataUrl;
             localStorage.setItem('monkey_logo_image', logoImage);
             syncLogoImagePreview(dataUrl);
             applyLogoBranding();
-            showToast("🖼 Логотип выбран! Нажмите «Сохранить бренд»");
+            showToast("⏳ Загружаем логотип на сервер...");
+            try {
+                const res = await apiFetch('/api/admin/upload_image', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: Number(currentUserId),
+                        filename: file.name || 'logo.png',
+                        data_base64: dataUrl
+                    })
+                });
+                const upData = await res.json();
+                const savedPath = (upData?.image_url || '').trim();
+                if (savedPath) {
+                    logoImage = savedPath;
+                    localStorage.setItem('monkey_logo_image', logoImage);
+                    syncLogoImagePreview(savedPath);
+                    applyLogoBranding();
+                    showToast("✅ Логотип загружен! Нажмите «Сохранить бренд»");
+                }
+            } catch (_) {
+                showToast("🖼 Логотип выбран! Нажмите «Сохранить бренд»");
+            }
         } catch (e) {
             showToast("Не удалось загрузить логотип", true);
         }
@@ -4407,18 +4523,19 @@
         const p1 = (logoPart1 || '').trim();
         const p2 = (logoPart2 || '').trim();
         const lImg = (logoImage || '').trim();
+        const normLImg = normalizeBackendImageUrl(lImg);
         const mode = ['both', 'image_only', 'text'].includes(logoDisplayMode) ? logoDisplayMode : 'both';
         const sp1 = (splashTitle1 || '').trim() || p1;
         const sp2 = ((splashTitle1 || '').trim() || (splashTitle2 || '').trim()) ? (splashTitle2 || '').trim() : p2;
         const em = (splashEmoji || '🐵').trim() || '🐵';
-        const imgSrc = (splashImage || '').trim();
+        const imgSrc = normalizeBackendImageUrl((splashImage || '').trim());
         const textPart = `${escapeHtml(p1)}${p2 ? ` <span>${escapeHtml(p2)}</span>` : ''}`;
         const splashTextPart = `${escapeHtml(sp1)}${sp2 ? ` <span>${escapeHtml(sp2)}</span>` : ''}`;
         let htmlLogo = textPart || 'MONKEY <span>VAPE</span>';
-        if (lImg && mode === 'image_only') {
-            htmlLogo = `<span style="display:inline-flex; align-items:center; max-width:100%;"><img src="${escapeHtml(lImg)}" alt="Logo" style="height:28px; width:auto; max-width:155px; object-fit:contain; border-radius:7px; display:block;"></span>`;
-        } else if (lImg && mode === 'both') {
-            htmlLogo = `<span style="display:inline-flex; align-items:center; gap:7px; max-width:100%;"><img src="${escapeHtml(lImg)}" alt="Logo" style="height:24px; width:auto; max-width:92px; object-fit:contain; border-radius:6px; flex-shrink:0;">${textPart ? `<span style="overflow:hidden; text-overflow:ellipsis;">${textPart}</span>` : ''}</span>`;
+        if (normLImg && mode === 'image_only') {
+            htmlLogo = `<span style="display:inline-flex; align-items:center; max-width:100%;"><img src="${escapeHtml(normLImg)}" alt="Logo" style="height:38px; width:auto; max-width:210px; object-fit:contain; border-radius:8px; display:block;"></span>`;
+        } else if (normLImg && mode === 'both') {
+            htmlLogo = `<span style="display:inline-flex; align-items:center; gap:8px; max-width:100%;"><img src="${escapeHtml(normLImg)}" alt="Logo" style="height:30px; width:auto; max-width:110px; object-fit:contain; border-radius:7px; flex-shrink:0;">${textPart ? `<span style="overflow:hidden; text-overflow:ellipsis;">${textPart}</span>` : ''}</span>`;
         }
         const splashLogoHtml = splashTextPart || 'MONKEY <span>VAPE</span>';
         const topEl = document.getElementById('brand-title');
@@ -6999,8 +7116,24 @@
     let freeDeliveryThreshold = Number(localStorage.getItem('monkey_free_delivery_threshold') || 0);
     let freeAddressDraft = localStorage.getItem('monkey_free_address_draft') || '';
     let smartBarEnabled = localStorage.getItem('monkey_smart_bar_enabled') !== '0';
-    let smartBarTarget = Number(localStorage.getItem('monkey_smart_bar_target') || 0);
-    let smartBarReward = localStorage.getItem('monkey_smart_bar_reward') || 'Бесплатная доставка';
+    let smartBarTarget = Number(localStorage.getItem('monkey_smart_bar_target') || 100);
+    let smartBarReward = localStorage.getItem('monkey_smart_bar_reward') || 'Бесплатная жижа';
+    let smartBarStages = (() => {
+        try {
+            const arr = JSON.parse(localStorage.getItem('monkey_smart_bar_stages') || 'null');
+            if (Array.isArray(arr) && arr.length > 0) return arr;
+        } catch (_) {}
+        return [{ id: 'st_1', target: smartBarTarget > 0 ? smartBarTarget : 100, reward_title: smartBarReward || 'Бесплатная жижа', reward_category: 'liquid' }];
+    })();
+    let storePromos = (() => {
+        try {
+            const arr = JSON.parse(localStorage.getItem('monkey_store_promos') || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+    })();
+    let userPersonalCoupons = [];
+    let userProgressState = { current_spent: 0, stage_index: 0 };
+    let currentPromosSubTab = 'store';
     let isRegionSettingsDirty = false;
     function getActiveModeLocationsList(mode = deliveryMode) {
         if (mode === 'districts') return districtLocations;
@@ -8204,12 +8337,20 @@
                     if (cfg.smart_bar && typeof cfg.smart_bar === 'object') {
                         smartBarEnabled = cfg.smart_bar.enabled !== false;
                         smartBarTarget = Number(cfg.smart_bar.target || 0);
-                        smartBarReward = String(cfg.smart_bar.reward || 'Бесплатная доставка');
+                        smartBarReward = String(cfg.smart_bar.reward || 'Бесплатная жижа');
+                        if (Array.isArray(cfg.smart_bar.stages) && cfg.smart_bar.stages.length > 0) {
+                            smartBarStages = cfg.smart_bar.stages;
+                            try { localStorage.setItem('monkey_smart_bar_stages', JSON.stringify(smartBarStages)); } catch (_) {}
+                        }
                         try {
                             localStorage.setItem('monkey_smart_bar_enabled', smartBarEnabled ? '1' : '0');
                             localStorage.setItem('monkey_smart_bar_target', String(smartBarTarget));
                             localStorage.setItem('monkey_smart_bar_reward', smartBarReward);
                         } catch (_) {}
+                    }
+                    if (Array.isArray(cfg.store_promos)) {
+                        storePromos = cfg.store_promos;
+                        try { localStorage.setItem('monkey_store_promos', JSON.stringify(storePromos)); } catch (_) {}
                     }
                     const isRegionTabOpen = document.getElementById('screen-profile')?.classList.contains('active')
                         && document.getElementById('admin-tab-region')?.style.display !== 'none';
@@ -8429,7 +8570,7 @@
             let subHint = '';
             if (!isOptAvail) {
                 subHint = `<span style="font-size:10px; color:#ffaa00;">нет в наличии</span>`;
-            } else if (osq > 0) {
+            } else if (optObj.show_stock === true && osq > 0) {
                 subHint = `<span style="font-size:10px; color:var(--text-secondary);">осталось ${osq} шт.</span>`;
             }
             btn.innerHTML = `<span>${escapeHtml(optObj.name)}</span>${subHint}`;
@@ -8738,15 +8879,21 @@
         else if (!isShopOpen) checkoutActionHtml = `<div class="closed-shop-banner" style="text-align:center;">🔴 ${escapeHtml(shopClosedMessage)}<br><button type="button" onclick="subscribeShopOpenNotify()" style="margin-top:9px; background:var(--accent-green-glow); border:1px solid var(--accent-green); color:var(--accent-green); padding:8px 14px; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer;">🔔 Уведомить, когда магазин откроется</button></div>`;
         let smartProgressBarHtml = '';
         if (smartBarEnabled) {
-            const effTarget = smartBarTarget > 0
-                ? smartBarTarget
-                : (freeDeliveryThreshold > 0 ? freeDeliveryThreshold : 50);
-            const effReward = (smartBarReward || '').trim() || 'Бесплатная доставка';
-            const pctFill = effTarget > 0 ? Math.min(100, Math.round((subtotal / effTarget) * 100)) : 100;
-            const remaining = Math.max(0, effTarget - subtotal);
+            const stages = (Array.isArray(smartBarStages) && smartBarStages.length > 0)
+                ? smartBarStages
+                : [{ target: smartBarTarget > 0 ? smartBarTarget : 100, reward_title: smartBarReward || 'Бесплатная жижа' }];
+            const stIdx = Math.max(0, Number(userProgressState?.stage_index || 0)) % stages.length;
+            const curStage = stages[stIdx];
+            const effTarget = Number(curStage.target || 100);
+            const effReward = (curStage.reward_title || curStage.reward || 'Подарок').trim();
+            const savedSpent = Math.max(0, Number(userProgressState?.current_spent || 0));
+            const combinedProgress = savedSpent + subtotal;
+            const pctFill = effTarget > 0 ? Math.min(100, Math.round((combinedProgress / effTarget) * 100)) : 100;
+            const remaining = Math.max(0, effTarget - combinedProgress);
+            const stageTag = stages.length > 1 ? `Этап ${stIdx + 1}/${stages.length} • ` : '';
             const barTitleHtml = remaining <= 1e-6
-                ? `🎉 <span>Активировано: <b style="color:var(--accent-green);">${escapeHtml(effReward)}</b></span>`
-                : `🚀 <span>Добавьте ещё на <b style="color:var(--accent-green);">${formatMoney(remaining)}</b> — ${escapeHtml(effReward)}</span>`;
+                ? `🎉 <span>${stageTag}Цель выполнена! После выдачи заказа откроется купон: <b style="color:var(--accent-green);">${escapeHtml(effReward)}</b></span>`
+                : `🚀 <span>${stageTag}До купона «<b style="color:var(--accent-green);">${escapeHtml(effReward)}</b>» осталось <b>${formatMoney(remaining)}</b></span>`;
             smartProgressBarHtml = `
                 <div class="smart-cart-progress-box">
                     <div class="smart-cart-progress-top">
@@ -8758,6 +8905,19 @@
                     </div>
                 </div>
             `;
+        }
+        const activeGiftsInCart = userPersonalCoupons.filter(c => c.status === 'activated' && c.selected_product_id > 0);
+        if (activeGiftsInCart.length > 0) {
+            smartProgressBarHtml += activeGiftsInCart.map(c => `
+                <div class="smart-cart-progress-box" style="border-color:var(--accent-green); margin-bottom:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <div style="font-size:12px; font-weight:700; color:var(--text-main);">
+                            🎁 Подарок по купону: <span style="color:var(--accent-green);">${escapeHtml(c.selected_product_title)}${c.selected_option ? ` (${escapeHtml(c.selected_option)})` : ''}</span>
+                        </div>
+                        <span style="font-size:11.5px; font-weight:800; color:var(--accent-green); white-space:nowrap;">0.00 ${escapeHtml(shopCurrency)}</span>
+                    </div>
+                </div>
+            `).join('');
         }
         const modeSummaryRowHtml = enabledDeliveryModes.length > 1
             ? `<div class="summary-row" style="gap:10px;"><span style="flex-shrink:0;">Формат получения:</span><span style="color:var(--text-main); font-weight:700; text-align:right;">${escapeHtml(meta.modeName)}</span></div>`
@@ -9185,7 +9345,7 @@
             }
         } catch (e) {}
     }
-    setInterval(syncClientOrdersStatus, 3500);
+    setInterval(() => { syncClientOrdersStatus(); syncUserRewards(); }, 4500);
     async function checkUserRole() {
         showRoleTabsIfAllowed();
         try {
@@ -9340,12 +9500,32 @@
         const file = inputEl.files && inputEl.files[0];
         if (!file) return;
         try {
-            const pngDataUrl = await compressSplashLogoToDataUrl(file, 256);
+            const pngDataUrl = await compressSplashLogoToDataUrl(file, 420);
             isSplashImageDirty = true;
             splashImage = pngDataUrl;
             localStorage.setItem('monkey_splash_image', splashImage);
             syncSplashImagePreview(pngDataUrl);
-            showToast("🖼 Картинка выбрана! Нажмите «Сохранить бренд»");
+            showToast("⏳ Загружаем картинку загрузки...");
+            try {
+                const res = await apiFetch('/api/admin/upload_image', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: Number(currentUserId),
+                        filename: file.name || 'splash.png',
+                        data_base64: pngDataUrl
+                    })
+                });
+                const upData = await res.json();
+                const savedPath = (upData?.image_url || '').trim();
+                if (savedPath) {
+                    splashImage = savedPath;
+                    localStorage.setItem('monkey_splash_image', splashImage);
+                    syncSplashImagePreview(savedPath);
+                    showToast("✅ Картинка загрузки готова! Нажмите «Сохранить бренд»");
+                }
+            } catch (_) {
+                showToast("🖼 Картинка выбрана! Нажмите «Сохранить бренд»");
+            }
         } catch (e) {
             showToast("Не удалось загрузить картинку", true);
         }
@@ -9845,14 +10025,65 @@
         if (feeInp && document.activeElement !== feeInp) feeInp.value = deliveryFee || 0;
         if (freeInp && document.activeElement !== freeInp) freeInp.value = freeDeliveryThreshold || 0;
         const sbBtn = document.getElementById('admin-smart-bar-toggle-btn');
-        const sbTargetInp = document.getElementById('admin-smart-bar-target-input');
-        const sbRewardInp = document.getElementById('admin-smart-bar-reward-input');
         if (sbBtn) {
             sbBtn.className = `toggle-pill ${smartBarEnabled ? 'on' : 'off'}`;
             sbBtn.innerText = smartBarEnabled ? '🟢 Включён' : '⚪ Выключен';
         }
-        if (sbTargetInp && document.activeElement !== sbTargetInp) sbTargetInp.value = smartBarTarget || 0;
-        if (sbRewardInp && document.activeElement !== sbRewardInp) sbRewardInp.value = smartBarReward || 'Бесплатная доставка';
+        renderAdminSmartBarStagesList();
+    }
+    function renderAdminSmartBarStagesList() {
+        const box = document.getElementById('admin-smart-bar-stages-list');
+        if (!box) return;
+        const stages = Array.isArray(smartBarStages) ? smartBarStages : [];
+        if (!stages.length) {
+            box.innerHTML = '<div style="font-size:11.5px; color:var(--text-secondary);">Этапы не заданы — нажмите «Добавить этап награды»</div>';
+            return;
+        }
+        const catOptsHtml = (selCat) => {
+            const allCats = [{ id: 'all', name: 'Любой товар из каталога' }, ...(shopCategories || [])];
+            return allCats.map(c => `<option value="${escapeHtml(c.id)}" ${selCat === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+        };
+        box.innerHTML = stages.map((st, idx) => `
+            <div class="admin-banner-slide-card" style="margin-bottom:7px; padding:9px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span style="font-size:11.5px; font-weight:800; color:var(--accent-green);">Этап #${idx + 1}</span>
+                    ${stages.length > 1 ? `<button type="button" class="toggle-pill off" style="padding:3px 7px;" onclick="adminDeleteSmartBarStage(${idx})">✕</button>` : ''}
+                </div>
+                <div style="display:grid; grid-template-columns:95px 1fr; gap:6px;">
+                    <input type="number" min="1" step="1" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Сумма" value="${escapeHtml(String(st.target || 100))}" oninput="adminUpdateSmartBarStage(${idx}, 'target', this.value)">
+                    <input type="text" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Награда (напр. Бесплатная жижа)" value="${escapeHtml(st.reward_title || '')}" oninput="adminUpdateSmartBarStage(${idx}, 'reward_title', this.value)">
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:11px; color:var(--text-secondary); white-space:nowrap;">🎁 Категория приза:</span>
+                    <select class="admin-select" style="flex:1; padding:6px 8px; font-size:11.5px;" onchange="adminUpdateSmartBarStage(${idx}, 'reward_category', this.value)">
+                        ${catOptsHtml(st.reward_category || 'all')}
+                    </select>
+                </div>
+            </div>
+        `).join('');
+    }
+    function adminUpdateSmartBarStage(idx, field, val) {
+        if (!smartBarStages[idx]) return;
+        isRegionSettingsDirty = true;
+        if (field === 'target') smartBarStages[idx].target = Math.max(0, parseFloat(val) || 0);
+        else smartBarStages[idx][field] = String(val ?? '');
+    }
+    function adminAddSmartBarStage() {
+        isRegionSettingsDirty = true;
+        if (!Array.isArray(smartBarStages)) smartBarStages = [];
+        smartBarStages.push({
+            id: `st_${Date.now()}_${smartBarStages.length}`,
+            target: 100,
+            reward_title: smartBarStages.length === 0 ? 'Бесплатная жижа' : 'Бесплатный под',
+            reward_category: smartBarStages.length === 0 ? 'liquid' : (shopCategories[1]?.id || 'all')
+        });
+        renderAdminSmartBarStagesList();
+    }
+    function adminDeleteSmartBarStage(idx) {
+        if (!smartBarStages) return;
+        isRegionSettingsDirty = true;
+        smartBarStages.splice(idx, 1);
+        renderAdminSmartBarStagesList();
     }
     async function adminToggleSmartBarEnabled() {
         isRegionSettingsDirty = true;
@@ -9864,12 +10095,13 @@
     }
     async function adminSaveSmartBar(silent = false) {
         document.activeElement?.blur();
-        const tVal = Math.max(0, parseFloat(document.getElementById('admin-smart-bar-target-input')?.value ?? String(smartBarTarget)) || 0);
-        const rVal = (document.getElementById('admin-smart-bar-reward-input')?.value ?? smartBarReward).trim() || 'Бесплатная доставка';
-        smartBarTarget = tVal;
-        smartBarReward = rVal;
+        const validStages = (smartBarStages || []).filter(s => Number(s.target) > 0 && String(s.reward_title || '').trim());
+        smartBarStages = validStages;
+        smartBarTarget = validStages[0]?.target || 0;
+        smartBarReward = validStages[0]?.reward_title || 'Бесплатная жижа';
         try {
             localStorage.setItem('monkey_smart_bar_enabled', smartBarEnabled ? '1' : '0');
+            localStorage.setItem('monkey_smart_bar_stages', JSON.stringify(smartBarStages));
             localStorage.setItem('monkey_smart_bar_target', String(smartBarTarget));
             localStorage.setItem('monkey_smart_bar_reward', smartBarReward);
         } catch (_) {}
@@ -9882,11 +10114,12 @@
                     user_id: Number(currentUserId),
                     enabled: Boolean(smartBarEnabled),
                     target: smartBarTarget,
-                    reward: smartBarReward
+                    reward: smartBarReward,
+                    stages: smartBarStages
                 })
             });
             isRegionSettingsDirty = false;
-            if (!silent) showToast("✅ Настройки прогресс-бара сохранены!");
+            if (!silent) showToast("✅ Этапы прогресс-бара сохранены!");
         } catch (e) {
             if (!silent) showToast("Ошибка сохранения прогресс-бара на сервере", true);
         }
@@ -10083,7 +10316,7 @@
         localStorage.setItem('monkey_welcome_text', welcomeText);
         applyLogoBranding();
         try {
-            await apiFetch(`/api/admin/branding`, {
+            const res = await apiFetch(`/api/admin/branding`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     user_id: Number(currentUserId),
@@ -10099,12 +10332,24 @@
                     welcome_text: wText
                 })
             });
+            const savedB = await res.json();
+            if (savedB?.logo_image !== undefined) {
+                logoImage = savedB.logo_image;
+                localStorage.setItem('monkey_logo_image', logoImage);
+            }
+            if (savedB?.splash_image !== undefined) {
+                splashImage = savedB.splash_image;
+                localStorage.setItem('monkey_splash_image', splashImage);
+            }
             isLogoTextDirty = false;
             isLogoImageDirty = false;
             isSplashStyleDirty = false;
             isSplashImageDirty = false;
+            applyLogoBranding();
             showToast("✅ Логотип, загрузка и приветствие обновлены!");
-        } catch (e) { showToast("Ошибка сохранения настроек на сервере", true); }
+        } catch (e) {
+            showToast(e?.detail ? `⚠️ ${e.detail}` : "Ошибка сохранения настроек на сервере", true);
+        }
     }
     async function adminToggleBannerEnabled() {
         document.activeElement?.blur();
@@ -10516,11 +10761,64 @@
             showToast("✅ Скидка применена!");
         } catch (e) { showToast("Ошибка применения скидки", true); }
     }
+    let draftNewProductOptions = [];
+    function renderDraftNewProductOptionsList() {
+        const box = document.getElementById('admin-add-prod-options-list');
+        if (!box) return;
+        if (!draftNewProductOptions.length) {
+            box.innerHTML = '<div style="font-size:11px; color:var(--text-secondary);">Если список пуст — подставятся стандартные варианты категории</div>';
+            return;
+        }
+        box.innerHTML = draftNewProductOptions.map((opt, idx) => {
+            const osq = (opt.stock_qty !== undefined && opt.stock_qty !== null && Number(opt.stock_qty) >= 0) ? String(opt.stock_qty) : '';
+            const isShow = opt.show_stock === true;
+            return `
+                <div class="admin-toggle-row" style="gap:4px; padding:6px 8px; margin-bottom:5px;">
+                    <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px;">${escapeHtml(opt.name)}</span>
+                    <input type="number" min="0" step="1" value="${escapeHtml(osq)}" placeholder="∞ шт" style="width:52px; padding:4px; border-radius:7px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--text-main); font-size:11px; text-align:center;" oninput="adminUpdateDraftNewOptStock(${idx}, this.value)">
+                    <button type="button" class="toggle-pill ${isShow ? 'on' : 'off'}" style="padding:4px 6px; font-size:10px;" onclick="adminToggleDraftNewOptShow(${idx})">${isShow ? '👁 Счёт' : '🙈 Скрыт'}</button>
+                    <button type="button" class="toggle-pill off" style="padding:4px 6px; font-size:10px;" onclick="adminRemoveDraftNewOpt(${idx})">✕</button>
+                </div>
+            `;
+        }).join('');
+    }
+    function adminAddDraftNewProductOption() {
+        const inp = document.getElementById('admin-prod-opts');
+        const qtyInp = document.getElementById('admin-prod-opt-qty');
+        const raw = (inp?.value || '').trim();
+        if (!raw) return;
+        const rawQ = (qtyInp?.value ?? '').trim();
+        const sq = rawQ === '' ? -1 : Math.max(0, parseInt(rawQ, 10) || 0);
+        raw.split(',').map(s => s.trim()).filter(Boolean).forEach(name => {
+            draftNewProductOptions.push({ name, available: sq !== 0, stock_qty: sq, show_stock: false });
+        });
+        if (inp) inp.value = '';
+        if (qtyInp) qtyInp.value = '';
+        renderDraftNewProductOptionsList();
+    }
+    function adminUpdateDraftNewOptStock(idx, val) {
+        if (!draftNewProductOptions[idx]) return;
+        const clean = String(val ?? '').trim();
+        const sq = clean === '' ? -1 : Math.max(0, parseInt(clean, 10) || 0);
+        draftNewProductOptions[idx].stock_qty = sq;
+        draftNewProductOptions[idx].available = sq !== 0;
+    }
+    function adminToggleDraftNewOptShow(idx) {
+        if (draftNewProductOptions[idx]) {
+            draftNewProductOptions[idx].show_stock = !(draftNewProductOptions[idx].show_stock === true);
+            renderDraftNewProductOptionsList();
+        }
+    }
+    function adminRemoveDraftNewOpt(idx) {
+        draftNewProductOptions.splice(idx, 1);
+        renderDraftNewProductOptionsList();
+    }
     async function adminAddProduct() {
         document.activeElement?.blur();
         const title = document.getElementById('admin-prod-title').value.trim();
         const image_url = (pendingAddProductImage || document.getElementById('admin-prod-img').value || '').trim();
         const optsRaw = document.getElementById('admin-prod-opts').value.trim();
+        if (optsRaw) adminAddDraftNewProductOption();
         const cleanCats = selectedAddProductCats.length > 0 ? [...selectedAddProductCats] : [shopCategories[0]?.id || 'liquid'];
         const category = cleanCats[0];
         const price = parseFloat(document.getElementById('admin-prod-price').value);
@@ -10529,9 +10827,7 @@
         const stock_qty = rawStockStr === '' ? -1 : Math.max(0, parseInt(rawStockStr, 10) || 0);
         const low_stock_threshold = Math.max(0, parseInt(document.getElementById('admin-prod-low-thr')?.value || '0', 10) || 0);
         if (!title || isNaN(price) || price <= 0) { showToast("Введите название и корректную цену", true); return; }
-        const options = optsRaw
-            ? optsRaw.split(',').map(s => s.trim()).filter(Boolean).map(name => ({ name, available: true }))
-            : [];
+        const options = draftNewProductOptions.length > 0 ? [...draftNewProductOptions] : [];
         try {
             await apiFetch(`/api/admin/save_product`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -10542,10 +10838,13 @@
                 })
             });
             pendingAddProductImage = '';
+            draftNewProductOptions = [];
+            renderDraftNewProductOptionsList();
             document.getElementById('admin-prod-title').value = '';
             document.getElementById('admin-prod-img').value = '';
             syncImagePreviewFromInput('add', '');
             document.getElementById('admin-prod-opts').value = '';
+            if (document.getElementById('admin-prod-opt-qty')) document.getElementById('admin-prod-opt-qty').value = '';
             document.getElementById('admin-prod-price').value = '';
             if (document.getElementById('admin-prod-stock-qty')) document.getElementById('admin-prod-stock-qty').value = '';
             if (document.getElementById('admin-prod-low-thr')) document.getElementById('admin-prod-low-thr').value = '';
@@ -10596,12 +10895,14 @@
         box.innerHTML = editingProductOptions.map((opt, idx) => {
             const osq = (opt.stock_qty !== undefined && opt.stock_qty !== null && Number(opt.stock_qty) >= 0) ? String(opt.stock_qty) : '';
             const isAv = opt.available !== false && (osq === '' || Number(osq) > 0);
+            const isShow = opt.show_stock === true;
             return `
-                <div class="admin-toggle-row" style="gap:5px;">
-                    <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; ${!isAv ? 'text-decoration:line-through; color:var(--text-secondary);' : ''}">${escapeHtml(opt.name)}</span>
-                    <input type="number" min="0" step="1" value="${escapeHtml(osq)}" placeholder="∞ шт" title="Остаток этого варианта (пусто = безлимит)" style="width:58px; padding:4px 6px; border-radius:8px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-main); font-size:11.5px; text-align:center;" oninput="adminUpdateEditOptStock(${idx}, this.value)">
-                    <button type="button" class="toggle-pill ${isAv ? 'on' : 'off'}" onclick="adminToggleEditOptAvail(${idx})">${isAv ? 'Есть' : 'Нет'}</button>
-                    <button type="button" class="toggle-pill off" onclick="adminRemoveEditOpt(${idx})">✕</button>
+                <div class="admin-toggle-row" style="gap:4px; padding:7px 8px;">
+                    <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; ${!isAv ? 'text-decoration:line-through; color:var(--text-secondary);' : ''}">${escapeHtml(opt.name)}</span>
+                    <input type="number" min="0" step="1" value="${escapeHtml(osq)}" placeholder="∞ шт" title="Остаток (пусто = безлимит)" style="width:50px; padding:4px 4px; border-radius:7px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-main); font-size:11px; text-align:center;" oninput="adminUpdateEditOptStock(${idx}, this.value)">
+                    <button type="button" class="toggle-pill ${isShow ? 'on' : 'off'}" style="padding:4px 6px; font-size:10px;" title="Показывать клиенту сколько осталось" onclick="adminToggleEditOptShowStock(${idx})">${isShow ? '👁 Счёт' : '🙈 Скрыт'}</button>
+                    <button type="button" class="toggle-pill ${isAv ? 'on' : 'off'}" style="padding:4px 6px; font-size:10px;" onclick="adminToggleEditOptAvail(${idx})">${isAv ? 'Есть' : 'Нет'}</button>
+                    <button type="button" class="toggle-pill off" style="padding:4px 6px; font-size:10px;" onclick="adminRemoveEditOpt(${idx})">✕</button>
                 </div>
             `;
         }).join('');
@@ -10614,11 +10915,17 @@
         if (sq === 0) editingProductOptions[idx].available = false;
         else if (sq > 0) editingProductOptions[idx].available = true;
     }
+    function adminToggleEditOptShowStock(idx) {
+        if (editingProductOptions[idx]) {
+            editingProductOptions[idx].show_stock = !(editingProductOptions[idx].show_stock === true);
+            renderEditProductOptionsList();
+        }
+    }
     function adminAddOptionToEditModal() {
         const input = document.getElementById('edit-prod-new-opt');
         const val = (input?.value || '').trim();
         if (!val) return;
-        editingProductOptions.push({ name: val, available: true, stock_qty: -1 });
+        editingProductOptions.push({ name: val, available: true, stock_qty: -1, show_stock: false });
         input.value = '';
         renderEditProductOptionsList();
     }
@@ -10995,17 +11302,17 @@
         const isMeAnon = courierAnonIds.includes(Number(currentUserId));
         bar.style.display = 'block';
         bar.innerHTML = `
-            <div class="shop-master-box" style="margin-bottom:0; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                <div style="min-width:0;">
-                    <div style="font-size:12.5px; font-weight:700; color:var(--text-main);">
-                        ${isMeAnon ? '🎭 Режим анонимности активен' : '👤 Покупатели видят ваш @username'}
+            <div class="shop-master-box" style="margin-bottom:0; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px;">
+                <div style="min-width:0; flex:1;">
+                    <div style="font-size:12.5px; font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        ${isMeAnon ? '🎭 Анонимный режим' : '👤 Открытый профиль'}
                     </div>
-                    <div style="font-size:11px; color:var(--text-secondary);">
-                        ${isMeAnon ? 'Клиенты видят: «Анонимный курьер»' : `Клиенты видят: ${escapeHtml(currentUserName)}`}
+                    <div style="font-size:11px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
+                        ${isMeAnon ? 'Для клиента: Анонимный курьер' : `Для клиента: ${escapeHtml(currentUserName)}`}
                     </div>
                 </div>
-                <button type="button" class="toggle-pill ${isMeAnon ? 'on' : 'off'}" style="padding:8px 11px; font-size:11.5px;" onclick="toggleMyCourierAnonymity()">
-                    ${isMeAnon ? '👤 Показывать юз' : '🎭 Стать анонимным'}
+                <button type="button" class="toggle-pill ${isMeAnon ? 'on' : 'off'}" style="padding:7px 11px; font-size:11px; flex-shrink:0;" onclick="toggleMyCourierAnonymity()">
+                    ${isMeAnon ? '👤 Показать юз' : '🎭 Скрыть юз'}
                 </button>
             </div>
         `;
@@ -11160,20 +11467,346 @@
         loadCourierOrders();
     }
     setInterval(() => { if (document.getElementById('screen-courier').classList.contains('active')) loadCourierOrders(); }, 3500);
+    async function syncUserRewards() {
+        if (!currentUserId) return;
+        try {
+            const res = await apiFetch(`/api/user_rewards/${currentUserId}`);
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data?.coupons)) userPersonalCoupons = data.coupons;
+                if (data?.progress && typeof data.progress === 'object') userProgressState = data.progress;
+                if (Array.isArray(data?.stages) && data.stages.length > 0) smartBarStages = data.stages;
+                updatePromosNavBadge();
+                if (document.getElementById('screen-promos')?.classList.contains('active')) renderPromosScreen();
+                if (document.getElementById('screen-cart')?.classList.contains('active')) renderCart();
+            }
+        } catch (_) {}
+    }
+    function updatePromosNavBadge() {
+        const badge = document.getElementById('promos-badge');
+        const cntEl = document.getElementById('my-coupons-count');
+        const cnt = Array.isArray(userPersonalCoupons) ? userPersonalCoupons.length : 0;
+        if (cntEl) cntEl.innerText = cnt;
+        if (badge) {
+            badge.style.display = cnt > 0 ? 'flex' : 'none';
+            if (cnt > 0) badge.innerText = cnt;
+        }
+    }
+    function switchPromosSubTab(tabName) {
+        currentPromosSubTab = tabName === 'coupons' ? 'coupons' : 'store';
+        document.getElementById('promos-subtab-store')?.classList.toggle('active', currentPromosSubTab === 'store');
+        document.getElementById('promos-subtab-coupons')?.classList.toggle('active', currentPromosSubTab === 'coupons');
+        renderPromosScreen();
+    }
+    function renderPromosScreen() {
+        const box = document.getElementById('promos-screen-content');
+        if (!box) return;
+        updatePromosNavBadge();
+        if (currentPromosSubTab === 'store') {
+            let html = '';
+            if (Array.isArray(storePromos) && storePromos.length > 0) {
+                html += storePromos.map(sp => {
+                    const codeBtn = sp.promo_code
+                        ? `<button type="button" class="promo-copy-btn" style="padding:7px 11px; font-size:11.5px;" onclick="copyTextToClipboardSafe('${escapeHtml(sp.promo_code)}'); showToast('🎟 Промокод ${escapeHtml(sp.promo_code)} скопирован!');">🎟 ${escapeHtml(sp.promo_code)}</button>`
+                        : '';
+                    return `
+                        <div class="coupon-card">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+                                <span class="promo-banner-tag-pill" style="margin-bottom:0;">${escapeHtml(sp.badge || 'АКЦИЯ')}</span>
+                                ${codeBtn}
+                            </div>
+                            <div style="font-size:15px; font-weight:800; color:var(--text-main); margin-bottom:4px;">${escapeHtml(sp.title)}</div>
+                            ${sp.desc ? `<div style="font-size:12.5px; color:var(--text-secondary); line-height:1.4;">${escapeHtml(sp.desc)}</div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+            const discountedProds = products.filter(p => p.available !== false && (Boolean(p.has_discount) || Number(p.old_price || 0) > Number(p.price)));
+            if (discountedProds.length > 0) {
+                html += `<div style="font-size:13px; font-weight:800; color:var(--accent-green); margin:12px 0 8px 0;">🔥 Товары по акции и со скидкой</div>`;
+                html += `<div class="products-grid">` + discountedProds.map(p => {
+                    const oldP = Number(p.old_price || 0);
+                    const thumb = buildProductImgTag(p.image_url, p.title, `<span>${escapeHtml(p.icon || '🧪')}</span>`);
+                    return `
+                        <div class="product-card" onclick="openProductModal(${p.id})">
+                            <div class="product-img-container">${thumb}</div>
+                            <div class="product-title">${escapeHtml(p.title)}</div>
+                            <div class="product-sub-badges"><span class="discount-tag-under">СКИДКА</span></div>
+                            <div class="product-footer">
+                                <div class="price-block">
+                                    ${oldP > Number(p.price) ? `<span class="product-old-price">${formatMoney(oldP)}</span>` : ''}
+                                    <span class="product-price">${formatMoney(p.price)}</span>
+                                </div>
+                                <button type="button" class="add-btn" onclick="event.stopPropagation(); openProductModal(${p.id})">+</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('') + `</div>`;
+            }
+            if (!html) {
+                html = `<div class="cart-empty"><div class="cart-empty-icon">🔥</div><p>Активных акций магазина сейчас нет</p></div>`;
+            }
+            box.innerHTML = html;
+            hydrateProtectedImages();
+            return;
+        }
+
+        let cpnHtml = '';
+        if (smartBarEnabled && Array.isArray(smartBarStages) && smartBarStages.length > 0) {
+            const stIdx = Math.max(0, Number(userProgressState?.stage_index || 0)) % smartBarStages.length;
+            const curSt = smartBarStages[stIdx];
+            const tgt = Number(curSt.target || 100);
+            const curSp = Math.max(0, Number(userProgressState?.current_spent || 0));
+            const pct = tgt > 0 ? Math.min(100, Math.round((curSp / tgt) * 100)) : 100;
+            cpnHtml += `
+                <div class="smart-cart-progress-box">
+                    <div class="smart-cart-progress-top">
+                        <div>🎯 Этап ${stIdx + 1}/${smartBarStages.length}: <b style="color:var(--accent-green);">${escapeHtml(curSt.reward_title)}</b><br><span style="font-size:11px; color:var(--text-secondary);">Накоплено: ${formatMoney(curSp)} из ${formatMoney(tgt)}</span></div>
+                        <span class="smart-cart-progress-pct">${pct}%</span>
+                    </div>
+                    <div class="smart-cart-track"><div class="smart-cart-fill" style="width:${pct}%;"></div></div>
+                </div>
+            `;
+        }
+        if (!Array.isArray(userPersonalCoupons) || userPersonalCoupons.length === 0) {
+            cpnHtml += `<div class="cart-empty"><div class="cart-empty-icon">🎟</div><p>У вас пока нет личных купонов.<br>Совершайте заказы по прогресс-бару, чтобы получать бесплатные подарки!</p></div>`;
+            box.innerHTML = cpnHtml;
+            return;
+        }
+        cpnHtml += userPersonalCoupons.map(cpn => {
+            const isActivated = cpn.status === 'activated';
+            const catObj = shopCategories.find(c => c.id === cpn.reward_category);
+            const catLabel = cpn.reward_category === 'all' ? 'Любой товар из каталога' : (catObj ? catObj.name : cpn.reward_category);
+            const chosenInfo = (isActivated && cpn.selected_product_title)
+                ? `<div style="background:var(--accent-green-glow); border:1px solid var(--accent-green); border-radius:11px; padding:8px 10px; margin:8px 0; font-size:12px; color:var(--text-main);">✅ <b>Активирован!</b> Выбран приз: <b style="color:var(--accent-green);">${escapeHtml(cpn.selected_product_title)}${cpn.selected_option ? ` (${escapeHtml(cpn.selected_option)})` : ''}</b><br><span style="font-size:11px; color:var(--text-secondary);">Курьер привезёт его бесплатно вместе с вашим следующим заказом.</span></div>`
+                : `<div style="font-size:11.5px; color:var(--accent-green); margin:6px 0;">📂 Доступная категория: <b>${escapeHtml(catLabel)}</b></div>`;
+            const btnsHtml = isActivated
+                ? `<div style="display:flex; gap:7px; margin-top:8px;">
+                    <button type="button" class="order-btn-secondary" style="border-color:var(--accent-green); color:var(--accent-green);" onclick="openCouponPrizeModal('${escapeHtml(cpn.id)}')">✏️ Изменить приз</button>
+                    <button type="button" class="order-btn-danger" onclick="deactivateUserCoupon('${escapeHtml(cpn.id)}')">Отключить</button>
+                   </div>`
+                : `<button type="button" class="primary-btn" style="padding:10px 12px; font-size:12.5px; margin-top:8px;" onclick="openCouponPrizeModal('${escapeHtml(cpn.id)}')">🎁 Выбрать приз и активировать</button>`;
+            return `
+                <div class="coupon-card ${isActivated ? 'activated' : ''}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                        <span style="font-size:14.5px; font-weight:800; color:var(--text-main);">🎟 ${escapeHtml(cpn.title)}</span>
+                        <span class="order-status-pill ${isActivated ? 'active' : 'completed'}">${isActivated ? 'Активен' : 'Доступен'}</span>
+                    </div>
+                    ${cpn.description ? `<div style="font-size:12px; color:var(--text-secondary); line-height:1.4;">${escapeHtml(cpn.description)}</div>` : ''}
+                    ${chosenInfo}
+                    ${btnsHtml}
+                </div>
+            `;
+        }).join('');
+        box.innerHTML = cpnHtml;
+    }
+
+    let activeCouponIdForPrize = '';
+    let selectedCouponPrizeProductId = 0;
+    let selectedCouponPrizeOption = '';
+    function openCouponPrizeModal(couponId) {
+        const cpn = userPersonalCoupons.find(c => c.id === couponId);
+        if (!cpn) return;
+        activeCouponIdForPrize = cpn.id;
+        selectedCouponPrizeProductId = 0;
+        selectedCouponPrizeOption = '';
+        const reqCat = (cpn.reward_category || 'all').trim();
+        const eligibleProds = products.filter(p => {
+            if (p.available === false) return false;
+            const sq = (p.stock_qty !== undefined && p.stock_qty !== null) ? Number(p.stock_qty) : -1;
+            if (sq === 0) return false;
+            if (!reqCat || reqCat === 'all') return true;
+            return getProductCategories(p).includes(reqCat);
+        });
+        document.getElementById('coupon-prize-modal-title').innerText = `🎁 ${cpn.title}`;
+        const listEl = document.getElementById('coupon-prize-products-list');
+        const optsWrap = document.getElementById('coupon-prize-options-wrap');
+        if (optsWrap) optsWrap.style.display = 'none';
+        if (!eligibleProds.length) {
+            listEl.innerHTML = '<div style="font-size:12.5px; color:var(--text-secondary); padding:10px 0;">В этой категории сейчас нет доступных товаров</div>';
+        } else {
+            listEl.innerHTML = eligibleProds.map(p => `
+                <div class="admin-toggle-row" id="cpn-prod-row-${p.id}" style="cursor:pointer; margin-bottom:0;" onclick="selectCouponPrizeProduct(${p.id})">
+                    <span style="font-weight:700; font-size:12.5px;">${escapeHtml(p.icon || '🎁')} ${escapeHtml(p.title)}</span>
+                    <span style="font-size:11px; color:var(--accent-green); font-weight:700;">Выбрать ▸</span>
+                </div>
+            `).join('');
+            selectCouponPrizeProduct(eligibleProds[0].id);
+        }
+        document.getElementById('coupon-prize-modal')?.classList.add('active');
+    }
+    function closeCouponPrizeModal() {
+        document.getElementById('coupon-prize-modal')?.classList.remove('active');
+    }
+    function selectCouponPrizeProduct(productId) {
+        const prod = products.find(p => Number(p.id) === Number(productId));
+        if (!prod) return;
+        selectedCouponPrizeProductId = prod.id;
+        document.querySelectorAll('#coupon-prize-products-list .admin-toggle-row').forEach(el => {
+            el.style.borderColor = el.id === `cpn-prod-row-${prod.id}` ? 'var(--accent-green)' : 'var(--border-color)';
+            el.style.background = el.id === `cpn-prod-row-${prod.id}` ? 'var(--accent-green-glow)' : '';
+        });
+        const opts = (Array.isArray(prod.options) && prod.options.length > 0)
+            ? prod.options.filter(o => o.available !== false && (o.stock_qty === undefined || o.stock_qty === null || Number(o.stock_qty) !== 0))
+            : [{ name: 'Стандарт', available: true }];
+        const optsWrap = document.getElementById('coupon-prize-options-wrap');
+        const optsGrid = document.getElementById('coupon-prize-options-grid');
+        if (!opts.length) {
+            selectedCouponPrizeOption = '';
+            if (optsWrap) optsWrap.style.display = 'none';
+            return;
+        }
+        selectedCouponPrizeOption = opts[0].name;
+        if (optsWrap) optsWrap.style.display = 'block';
+        if (optsGrid) {
+            optsGrid.innerHTML = opts.map((o, i) => `
+                <div class="option-btn ${i === 0 ? 'selected' : ''}" onclick="document.querySelectorAll('#coupon-prize-options-grid .option-btn').forEach(b=>b.classList.remove('selected')); this.classList.add('selected'); selectedCouponPrizeOption='${escapeHtml(o.name).replace(/'/g, "\'")}';">
+                    <span>${escapeHtml(o.name)}</span>
+                </div>
+            `).join('');
+        }
+    }
+    async function confirmActivateUserCoupon() {
+        if (!activeCouponIdForPrize || !selectedCouponPrizeProductId) {
+            showToast("Выберите товар для купона", true);
+            return;
+        }
+        try {
+            const res = await apiFetch('/api/coupons/activate', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: Number(currentUserId),
+                    coupon_id: activeCouponIdForPrize,
+                    product_id: Number(selectedCouponPrizeProductId),
+                    option_name: selectedCouponPrizeOption
+                })
+            });
+            const data = await res.json();
+            if (Array.isArray(data?.coupons)) userPersonalCoupons = data.coupons;
+            closeCouponPrizeModal();
+            renderPromosScreen();
+            renderCart();
+            triggerHaptic('success');
+            showToast("✅ Купон активирован! Подарок добавится к следующему заказу.");
+        } catch (e) {
+            showToast(e?.detail ? `⚠️ ${e.detail}` : "Не удалось активировать купон", true);
+        }
+    }
+    async function deactivateUserCoupon(couponId) {
+        try {
+            const res = await apiFetch('/api/coupons/deactivate', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: Number(currentUserId), coupon_id: couponId })
+            });
+            const data = await res.json();
+            if (Array.isArray(data?.coupons)) userPersonalCoupons = data.coupons;
+            renderPromosScreen();
+            renderCart();
+            showToast("Купон переведён в режим ожидания");
+        } catch (e) {}
+    }
+
+    function renderAdminStorePromosAndCouponSelect() {
+        const catSel = document.getElementById('admin-issue-cpn-cat');
+        if (catSel) {
+            const curVal = catSel.value;
+            const opts = [{ id: 'all', name: '🎁 Любой товар из каталога' }, ...(shopCategories || []).map(c => ({ id: c.id, name: `📂 ${c.name}` }))];
+            catSel.innerHTML = opts.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)}</option>`).join('');
+            if (curVal && opts.some(o => o.id === curVal)) catSel.value = curVal;
+        }
+        const spList = document.getElementById('admin-store-promos-list');
+        if (spList) {
+            if (!Array.isArray(storePromos) || storePromos.length === 0) {
+                spList.innerHTML = '<div style="font-size:11.5px; color:var(--text-secondary);">Акций пока нет</div>';
+            } else {
+                spList.innerHTML = storePromos.map((sp, idx) => `
+                    <div class="admin-toggle-row">
+                        <span style="flex:1; font-size:12px;">🔥 <b>${escapeHtml(sp.title)}</b>${sp.promo_code ? ` (${escapeHtml(sp.promo_code)})` : ''}</span>
+                        <button type="button" class="toggle-pill off" onclick="adminDeleteStorePromo(${idx})">✕</button>
+                    </div>
+                `).join('');
+            }
+        }
+    }
+    async function adminIssuePersonalCoupon() {
+        document.activeElement?.blur();
+        const target_user_id = parseInt(document.getElementById('admin-issue-cpn-uid')?.value || '0', 10);
+        const title = (document.getElementById('admin-issue-cpn-title')?.value || '').trim();
+        const reward_category = document.getElementById('admin-issue-cpn-cat')?.value || 'all';
+        const description = (document.getElementById('admin-issue-cpn-desc')?.value || '').trim();
+        if (!target_user_id || target_user_id <= 0 || !title) {
+            showToast("Укажите Telegram ID клиента и название купона", true);
+            return;
+        }
+        try {
+            await apiFetch('/api/admin/issue_coupon', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: Number(currentUserId), target_user_id, title, description, reward_category })
+            });
+            document.getElementById('admin-issue-cpn-uid').value = '';
+            document.getElementById('admin-issue-cpn-title').value = '';
+            document.getElementById('admin-issue-cpn-desc').value = '';
+            if (Number(target_user_id) === Number(currentUserId)) await syncUserRewards();
+            showToast("🎁 Личный купон выдан клиенту!");
+        } catch (e) {
+            showToast(e?.detail ? `⚠️ ${e.detail}` : "Ошибка выдачи купона", true);
+        }
+    }
+    async function adminAddStorePromo() {
+        document.activeElement?.blur();
+        const title = (document.getElementById('admin-spromo-title')?.value || '').trim();
+        const desc = (document.getElementById('admin-spromo-desc')?.value || '').trim();
+        const badge = (document.getElementById('admin-spromo-badge')?.value || '').trim() || 'АКЦИЯ';
+        const promo_code = (document.getElementById('admin-spromo-code')?.value || '').trim().toUpperCase();
+        if (!title) { showToast("Введите заголовок акции", true); return; }
+        storePromos.push({ id: `sp_${Date.now()}`, title, desc, badge, promo_code, image_url: '' });
+        document.getElementById('admin-spromo-title').value = '';
+        document.getElementById('admin-spromo-desc').value = '';
+        document.getElementById('admin-spromo-badge').value = '';
+        document.getElementById('admin-spromo-code').value = '';
+        renderAdminStorePromosAndCouponSelect();
+        renderPromosScreen();
+        try {
+            await apiFetch('/api/admin/store_promos', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: Number(currentUserId), store_promos: storePromos })
+            });
+            showToast("✅ Акция добавлена!");
+        } catch (e) { showToast("Ошибка сохранения акции", true); }
+    }
+    async function adminDeleteStorePromo(idx) {
+        storePromos.splice(idx, 1);
+        renderAdminStorePromosAndCouponSelect();
+        renderPromosScreen();
+        try {
+            await apiFetch('/api/admin/store_promos', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: Number(currentUserId), store_promos: storePromos })
+            });
+            showToast("🗑 Акция удалена");
+        } catch (e) {}
+    }
+
     function switchScreen(screenName) {
         triggerHaptic('selection');
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
         document.getElementById(`screen-${screenName}`)?.classList.add('active');
         const navItems = document.querySelectorAll('.nav-item');
-        const mapIdx = { catalog: 0, cart: 1, orders: 2, profile: 3, courier: 4 };
+        const mapIdx = { catalog: 0, cart: 1, orders: 2, promos: 3, profile: 4, courier: 5 };
         if (navItems[mapIdx[screenName]]) navItems[mapIdx[screenName]].classList.add('active');
         syncShopConfig();
         if (screenName === 'orders') { syncClientOrdersStatus(); renderOrders(); }
+        if (screenName === 'promos') { syncUserRewards(); renderPromosScreen(); }
+        if (screenName === 'cart') { syncUserRewards(); renderCart(); }
         if (screenName === 'profile') {
             updateProfileAvatarUI();
             renderProfileLinks();
-            if (isCurrentUserOwner()) { loadAdminStats(); loadBroadcastHistory(); }
+            if (isCurrentUserOwner()) {
+                loadAdminStats();
+                loadBroadcastHistory();
+                renderAdminStorePromosAndCouponSelect();
+            }
         }
         if (screenName === 'courier') loadCourierOrders();
     }
@@ -11188,6 +11821,10 @@
     saveCart();
     renderCart();
     renderOrders();
+    renderPromosScreen();
+    renderDraftNewProductOptionsList();
+    renderAdminStorePromosAndCouponSelect();
+    setTimeout(syncUserRewards, 600);
 </script>
 </body>
 </html>
