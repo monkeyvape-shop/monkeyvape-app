@@ -689,12 +689,13 @@ def parse_product_options(raw_json: str, category: str) -> list:
                     if sq < 0:
                         sq = -1
                     avail = bool(x.get("available", True)) and (sq < 0 or sq > 0)
-                    res.append({"name": str(x.get("name", "")), "available": avail, "stock_qty": sq})
+                    show_sq = bool(x.get("show_stock", False))
+                    res.append({"name": str(x.get("name", "")), "available": avail, "stock_qty": sq, "show_stock": show_sq})
                 if res:
                     return res
         except Exception:
             pass
-    return [{"name": o, "available": True, "stock_qty": -1} for o in DEFAULT_OPTIONS_BY_CAT.get(category, ["Стандарт"])]
+    return [{"name": o, "available": True, "stock_qty": -1, "show_stock": False} for o in DEFAULT_OPTIONS_BY_CAT.get(category, ["Стандарт"])]
 
 def parse_product_categories(raw_json: str, primary_cat: str) -> list[str]:
     res: list[str] = []
@@ -741,6 +742,19 @@ async def init_db():
         await db.execute("CREATE TABLE IF NOT EXISTS broadcasts (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, text TEXT, sent INTEGER DEFAULT 0, failed INTEGER DEFAULT 0, total INTEGER DEFAULT 0)")
         await db.execute("CREATE TABLE IF NOT EXISTS stock_notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, product_id INTEGER, option_name TEXT DEFAULT '')")
         await db.execute("CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT, user_id INTEGER, user_name TEXT DEFAULT '', stars INTEGER DEFAULT 5, comment TEXT DEFAULT '', items_summary TEXT DEFAULT '', created_at TEXT DEFAULT '')")
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS user_coupons (
+                id TEXT PRIMARY KEY, user_id INTEGER, title TEXT, description TEXT DEFAULT '',
+                reward_category TEXT DEFAULT 'all', selected_product_id INTEGER DEFAULT 0,
+                selected_product_title TEXT DEFAULT '', selected_option TEXT DEFAULT '',
+                status TEXT DEFAULT 'available', order_id TEXT DEFAULT '', created_at TEXT DEFAULT ''
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS user_progress (
+                user_id INTEGER PRIMARY KEY, current_spent REAL DEFAULT 0.0, stage_index INTEGER DEFAULT 0
+            )
+        """)
         await db.execute("""
             CREATE TABLE IF NOT EXISTS products (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, category TEXT, price REAL, old_price REAL DEFAULT 0,
@@ -819,7 +833,9 @@ async def init_db():
             ("banner_interval", "5"), ("saved_ui_themes", "[]"),
             ("age_check_enabled", "1"), ("age_min_years", "18"), ("age_modal_bg", "#131b14"), ("age_modal_opacity", "95"),
             ("welcome_overlay_enabled", "1"), ("welcome_overlay_text", "Вас приветствует Monkey Shop"), ("welcome_overlay_bg", "#0b0f0c"), ("welcome_overlay_opacity", "40"),
-            ("smart_bar_enabled", "1"), ("smart_bar_target", "0"), ("smart_bar_reward", "Бесплатная доставка"),
+            ("smart_bar_enabled", "1"), ("smart_bar_target", "100"), ("smart_bar_reward", "Бесплатная жижа"),
+            ("smart_bar_stages", json.dumps([{"id": "st_1", "target": 100.0, "reward_title": "Бесплатная жижа", "reward_category": "liquid"}], ensure_ascii=False)),
+            ("store_promos", "[]"),
             ("donate_config", json.dumps({
                 "enabled": True,
                 "title": "Поддержать проект",
@@ -1111,7 +1127,7 @@ class AdminTopNoticeSchema(BaseModel):
 
 class AdminBrandingSchema(BaseModel):
     user_id: int
-    logo_part1: str
+    logo_part1: str = ""
     logo_part2: str = ""
     logo_image: str | None = None
     logo_display_mode: str | None = None
@@ -1121,6 +1137,31 @@ class AdminBrandingSchema(BaseModel):
     splash_image: str | None = None
     splash_style: str | None = None
     welcome_text: str = ""
+
+class CouponActivateSchema(BaseModel):
+    user_id: int
+    coupon_id: str
+    product_id: int
+    option_name: str = ""
+
+class CouponDeactivateSchema(BaseModel):
+    user_id: int
+    coupon_id: str
+
+class AdminIssueCouponSchema(BaseModel):
+    user_id: int
+    target_user_id: int
+    title: str
+    description: str = ""
+    reward_category: str = "all"
+
+class AdminDeleteCouponSchema(BaseModel):
+    user_id: int
+    coupon_id: str
+
+class AdminStorePromosSchema(BaseModel):
+    user_id: int
+    store_promos: list = []
 
 class AdminCourierAnonymitySchema(BaseModel):
     user_id: int
@@ -1188,7 +1229,8 @@ class AdminSmartBarSchema(BaseModel):
     user_id: int
     enabled: bool = True
     target: float = 0.0
-    reward: str = "Бесплатная доставка"
+    reward: str = "Бесплатная жижа"
+    stages: list | None = None
 
 class AdminUiThemeSchema(BaseModel):
     user_id: int
@@ -1397,6 +1439,103 @@ async def get_tg_audio(file_id: str):
     except Exception:
         raise HTTPException(status_code=404, detail="Audio not found")
 
+
+def normalize_smart_bar_stage(raw_s: dict, idx: int = 0) -> dict | None:
+    if not isinstance(raw_s, dict):
+        return None
+    try:
+        target = max(0.0, round(float(raw_s.get("target") or 0), 2))
+    except Exception:
+        target = 0.0
+    title = str(raw_s.get("reward_title") or raw_s.get("reward") or "").strip() or f"Награда #{idx + 1}"
+    cat = str(raw_s.get("reward_category") or "all").strip() or "all"
+    sid = str(raw_s.get("id") or f"st_{int(time.time() * 1000)}_{idx}").strip()
+    return {"id": sid, "target": target, "reward_title": title, "reward_category": cat}
+
+async def get_smart_bar_stages(db) -> list[dict]:
+    raw = await get_setting_raw(db, "smart_bar_stages", "")
+    stages: list[dict] = []
+    if raw:
+        try:
+            parsed = json.loads(raw)
+            if isinstance(parsed, list):
+                for i, item in enumerate(parsed):
+                    ns = normalize_smart_bar_stage(item, i)
+                    if ns and ns["target"] > 0:
+                        stages.append(ns)
+        except Exception:
+            pass
+    if not stages:
+        leg_t = float(await get_setting_raw(db, "smart_bar_target", "100") or 100)
+        leg_r = (await get_setting_raw(db, "smart_bar_reward", "Бесплатная жижа")).strip() or "Бесплатная жижа"
+        if leg_t > 0:
+            stages = [{"id": "st_1", "target": round(leg_t, 2), "reward_title": leg_r, "reward_category": "liquid"}]
+    return stages
+
+def normalize_store_promo_item(raw_p: dict, idx: int = 0) -> dict | None:
+    if not isinstance(raw_p, dict):
+        return None
+    title = str(raw_p.get("title") or "").strip()
+    if not title:
+        return None
+    return {
+        "id": str(raw_p.get("id") or f"sp_{int(time.time() * 1000)}_{idx}").strip(),
+        "title": title,
+        "desc": str(raw_p.get("desc") or "").strip(),
+        "badge": str(raw_p.get("badge") or "АКЦИЯ").strip(),
+        "promo_code": str(raw_p.get("promo_code") or "").strip().upper(),
+        "image_url": normalize_public_asset_url(str(raw_p.get("image_url") or "").strip())
+    }
+
+async def get_store_promos_list(db) -> list[dict]:
+    raw = await get_setting_raw(db, "store_promos", "[]")
+    res: list[dict] = []
+    try:
+        parsed = json.loads(raw) if raw else []
+        if isinstance(parsed, list):
+            for i, item in enumerate(parsed):
+                np = normalize_store_promo_item(item, i)
+                if np:
+                    res.append(np)
+    except Exception:
+        pass
+    return res
+
+async def get_user_rewards_state(db, user_id: int) -> dict:
+    uid = int(user_id or 0)
+    stages = await get_smart_bar_stages(db)
+    cur_spent = 0.0
+    stage_idx = 0
+    if uid > 0:
+        async with db.execute("SELECT current_spent, stage_index FROM user_progress WHERE user_id = ?", (uid,)) as cur:
+            prow = await cur.fetchone()
+            if prow:
+                cur_spent = round(float(prow[0] or 0.0), 2)
+                stage_idx = max(0, int(prow[1] or 0))
+    if stages:
+        stage_idx = stage_idx % len(stages)
+    else:
+        stage_idx = 0
+    coupons: list[dict] = []
+    if uid > 0:
+        async with db.execute(
+            "SELECT id, title, description, reward_category, selected_product_id, selected_product_title, selected_option, status, order_id, created_at FROM user_coupons WHERE user_id = ? AND status IN ('available', 'activated') ORDER BY rowid DESC",
+            (uid,)
+        ) as ccur:
+            for r in await ccur.fetchall():
+                coupons.append({
+                    "id": str(r[0]), "title": str(r[1] or ""), "description": str(r[2] or ""),
+                    "reward_category": str(r[3] or "all"), "selected_product_id": int(r[4] or 0),
+                    "selected_product_title": str(r[5] or ""), "selected_option": str(r[6] or ""),
+                    "status": str(r[7] or "available"), "order_id": str(r[8] or ""),
+                    "created_at": str(r[9] or "")
+                })
+    return {
+        "coupons": coupons,
+        "progress": {"current_spent": cur_spent, "stage_index": stage_idx},
+        "stages": stages
+    }
+
 @app.get("/api/shop_config")
 async def get_shop_config():
     async with aiosqlite.connect(DB_FILE) as db:
@@ -1514,7 +1653,8 @@ async def get_shop_config():
             "ui_theme": ui_theme, "saved_ui_themes": saved_ui_themes,
             "age_settings": {"enabled": age_check_enabled, "min_years": age_min_years, "bg_color": age_modal_bg, "opacity": age_modal_opacity},
             "welcome_overlay": {"enabled": welcome_ov_enabled, "text": welcome_ov_text, "bg_color": welcome_ov_bg, "opacity": welcome_ov_opacity},
-            "smart_bar": {"enabled": smart_bar_enabled, "target": smart_bar_target, "reward": smart_bar_reward},
+            "smart_bar": {"enabled": smart_bar_enabled, "target": smart_bar_target, "reward": smart_bar_reward, "stages": await get_smart_bar_stages(db)},
+            "store_promos": await get_store_promos_list(db),
             "logo_part1": logo_part1, "logo_part2": logo_part2, "logo_image": logo_image,
             "logo_display_mode": logo_display_mode, "splash_title_1": splash_title_1, "splash_title_2": splash_title_2,
             "splash_style": splash_style,
@@ -1704,8 +1844,19 @@ async def update_admin_branding(data: AdminBrandingSchema, request: Request):
         if data.welcome_text is not None:
             w_clean = data.welcome_text.strip()
             await set_setting_raw(db, "welcome_text", w_clean if w_clean else DEFAULT_WELCOME_TEXT)
+        saved_l_img = await get_setting_raw(db, "logo_image", "")
+        saved_l_mode = await get_setting_raw(db, "logo_display_mode", "both")
+        saved_sp1 = await get_setting_raw(db, "splash_title_1", "")
+        saved_sp2 = await get_setting_raw(db, "splash_title_2", "")
+        saved_sp_img = await get_setting_raw(db, "splash_image", "")
+        saved_sp_st = await get_setting_raw(db, "splash_style", "energy")
+        saved_wel = await get_setting_raw(db, "welcome_text", DEFAULT_WELCOME_TEXT)
         await db.commit()
-    return {"success": True}
+    return {
+        "success": True, "logo_part1": p1, "logo_part2": p2, "logo_image": saved_l_img,
+        "logo_display_mode": saved_l_mode, "splash_title_1": saved_sp1, "splash_title_2": saved_sp2,
+        "splash_image": saved_sp_img, "splash_style": saved_sp_st, "welcome_text": saved_wel
+    }
 
 def _detect_audio_media_type(filename: str) -> str:
     ext = os.path.splitext((filename or "").lower())[1]
@@ -1984,13 +2135,134 @@ async def update_admin_delivery_pricing(data: AdminDeliveryPricingSchema, reques
 async def update_admin_smart_bar(data: AdminSmartBarSchema, request: Request):
     async with aiosqlite.connect(DB_FILE) as db:
         await require_verified_owner(db, request, data.user_id)
-        sb_target = max(0.0, round(float(data.target or 0.0), 2))
-        sb_reward = (data.reward or "").strip() or "Бесплатная доставка"
+        clean_stages: list[dict] = []
+        if data.stages is not None:
+            for i, st in enumerate(data.stages):
+                ns = normalize_smart_bar_stage(st, i)
+                if ns and ns["target"] > 0:
+                    clean_stages.append(ns)
+        else:
+            sb_t = max(0.0, round(float(data.target or 0.0), 2))
+            sb_r = (data.reward or "").strip() or "Бесплатная жижа"
+            if sb_t > 0:
+                clean_stages = [{"id": "st_1", "target": sb_t, "reward_title": sb_r, "reward_category": "liquid"}]
+        first_t = clean_stages[0]["target"] if clean_stages else max(0.0, round(float(data.target or 0.0), 2))
+        first_r = clean_stages[0]["reward_title"] if clean_stages else ((data.reward or "").strip() or "Бесплатная жижа")
         await set_setting_raw(db, "smart_bar_enabled", "1" if data.enabled else "0")
-        await set_setting_raw(db, "smart_bar_target", str(sb_target))
-        await set_setting_raw(db, "smart_bar_reward", sb_reward)
+        await set_setting_raw(db, "smart_bar_target", str(first_t))
+        await set_setting_raw(db, "smart_bar_reward", first_r)
+        await set_setting_raw(db, "smart_bar_stages", json.dumps(clean_stages, ensure_ascii=False))
         await db.commit()
-    return {"success": True, "smart_bar": {"enabled": bool(data.enabled), "target": sb_target, "reward": sb_reward}}
+    return {"success": True, "smart_bar": {"enabled": bool(data.enabled), "target": first_t, "reward": first_r, "stages": clean_stages}}
+
+@app.post("/api/admin/store_promos")
+async def update_admin_store_promos(data: AdminStorePromosSchema, request: Request):
+    async with aiosqlite.connect(DB_FILE) as db:
+        await require_verified_owner(db, request, data.user_id)
+        clean_promos = [np for i, item in enumerate(data.store_promos or []) if (np := normalize_store_promo_item(item, i))]
+        await set_setting_raw(db, "store_promos", json.dumps(clean_promos, ensure_ascii=False))
+        await db.commit()
+    return {"success": True, "store_promos": clean_promos}
+
+@app.get("/api/user_rewards/{user_id}")
+async def api_get_user_rewards(user_id: int, request: Request):
+    v_uid, _ = resolve_request_telegram_user(request, user_id)
+    target_uid = v_uid if v_uid > 0 else int(user_id or 0)
+    async with aiosqlite.connect(DB_FILE) as db:
+        state = await get_user_rewards_state(db, target_uid)
+    return state
+
+@app.post("/api/coupons/activate")
+async def api_activate_user_coupon(data: CouponActivateSchema, request: Request):
+    v_uid, _ = resolve_request_telegram_user(request, data.user_id)
+    uid = v_uid if v_uid > 0 else int(data.user_id or 0)
+    if uid <= 0:
+        raise HTTPException(status_code=401, detail="Требуется вход через Telegram")
+    cid = (data.coupon_id or "").strip()
+    pid = int(data.product_id or 0)
+    opt_name = (data.option_name or "").strip()
+    async with aiosqlite.connect(DB_FILE) as db:
+        async with db.execute("SELECT id, title, reward_category, status FROM user_coupons WHERE id = ? AND user_id = ?", (cid, uid)) as cur:
+            crow = await cur.fetchone()
+        if not crow:
+            raise HTTPException(status_code=404, detail="Купон не найден")
+        if crow[3] not in ("available", "activated"):
+            raise HTTPException(status_code=400, detail="Этот купон уже использован")
+        req_cat = (crow[2] or "all").strip()
+        async with db.execute("SELECT id, title, category, categories_json, available, stock_qty, options_json FROM products WHERE id = ?", (pid,)) as pcur:
+            prow = await pcur.fetchone()
+        if not prow:
+            raise HTTPException(status_code=404, detail="Выбранный товар не найден")
+        p_title = str(prow[1])
+        p_cats = parse_product_categories(prow[3] or "", prow[2] or "liquid")
+        if req_cat and req_cat != "all" and req_cat not in p_cats:
+            raise HTTPException(status_code=400, detail="Этот товар не подходит под категорию купона")
+        p_avail = bool(prow[4])
+        p_stock = int(prow[5]) if prow[5] is not None else -1
+        if not p_avail or (p_stock >= 0 and p_stock <= 0):
+            raise HTTPException(status_code=400, detail=f"Товар «{p_title}» сейчас недоступен")
+        p_opts = parse_product_options(prow[6] or "", prow[2] or "liquid")
+        chosen_opt = opt_name
+        if p_opts:
+            matched = next((o for o in p_opts if o["name"].strip().lower() == chosen_opt.lower()), None) if chosen_opt else next((o for o in p_opts if o.get("available", True)), p_opts[0])
+            if not matched:
+                raise HTTPException(status_code=400, detail="Выбранный вариант не найден")
+            osq = int(matched.get("stock_qty", -1))
+            if not matched.get("available", True) or (osq >= 0 and osq <= 0):
+                raise HTTPException(status_code=400, detail=f"Вариант «{matched['name']}» сейчас недоступен")
+            chosen_opt = matched["name"]
+        await db.execute(
+            "UPDATE user_coupons SET selected_product_id = ?, selected_product_title = ?, selected_option = ?, status = 'activated' WHERE id = ? AND user_id = ?",
+            (pid, p_title, chosen_opt, cid, uid)
+        )
+        await db.commit()
+        state = await get_user_rewards_state(db, uid)
+    return {"success": True, **state}
+
+@app.post("/api/coupons/deactivate")
+async def api_deactivate_user_coupon(data: CouponDeactivateSchema, request: Request):
+    v_uid, _ = resolve_request_telegram_user(request, data.user_id)
+    uid = v_uid if v_uid > 0 else int(data.user_id or 0)
+    if uid <= 0:
+        raise HTTPException(status_code=401, detail="Требуется вход через Telegram")
+    cid = (data.coupon_id or "").strip()
+    async with aiosqlite.connect(DB_FILE) as db:
+        await db.execute(
+            "UPDATE user_coupons SET status = 'available' WHERE id = ? AND user_id = ? AND status = 'activated'",
+            (cid, uid)
+        )
+        await db.commit()
+        state = await get_user_rewards_state(db, uid)
+    return {"success": True, **state}
+
+@app.post("/api/admin/issue_coupon")
+async def api_admin_issue_coupon(data: AdminIssueCouponSchema, request: Request):
+    async with aiosqlite.connect(DB_FILE) as db:
+        await require_verified_owner(db, request, data.user_id)
+        target_uid = int(data.target_user_id or 0)
+        if target_uid <= 0:
+            raise HTTPException(status_code=400, detail="Укажите корректный Telegram ID пользователя")
+        title = (data.title or "").strip() or "Подарок от магазина"
+        desc = (data.description or "").strip() or "Личный купон от администрации! Выберите приз и активируйте перед следующим заказом."
+        rcat = (data.reward_category or "all").strip() or "all"
+        cpn_id = f"CPN-{int(time.time() * 1000)}-{os.urandom(2).hex().upper()}"
+        now_str = datetime.now().strftime("%d.%m.%Y, %H:%M")
+        await db.execute(
+            "INSERT INTO user_coupons (id, user_id, title, description, reward_category, status, created_at) VALUES (?, ?, ?, ?, ?, 'available', ?)",
+            (cpn_id, target_uid, title, desc, rcat, now_str)
+        )
+        brand_name = await get_shop_brand_name(db)
+        await db.commit()
+    await send_tg_dm(target_uid, f"🎁 <b>Вам выдан личный купон в {html.escape(brand_name)}!</b>\n\n🎟 <b>{html.escape(title)}</b>\n{html.escape(desc)}\n\nОткройте вкладку <b>«Акции» → «Личные купоны»</b>, чтобы выбрать подарок и активировать его к следующему заказу!")
+    return {"success": True, "coupon_id": cpn_id}
+
+@app.post("/api/admin/delete_coupon")
+async def api_admin_delete_coupon(data: AdminDeleteCouponSchema, request: Request):
+    async with aiosqlite.connect(DB_FILE) as db:
+        await require_verified_owner(db, request, data.user_id)
+        await db.execute("DELETE FROM user_coupons WHERE id = ?", ((data.coupon_id or "").strip(),))
+        await db.commit()
+    return {"success": True}
 
 @app.post("/api/admin/channels")
 async def update_admin_channels(data: AdminChannelsSchema, request: Request):
@@ -2279,9 +2551,10 @@ async def admin_save_product(data: AdminProductSaveSchema, request: Request):
         if osq < 0:
             osq = -1
         oavail = bool(o.get("available", True)) and (osq < 0 or osq > 0)
-        clean_opts.append({"name": oname, "available": oavail, "stock_qty": osq})
+        oshow = bool(o.get("show_stock", False))
+        clean_opts.append({"name": oname, "available": oavail, "stock_qty": osq, "show_stock": oshow})
     if not clean_opts:
-        clean_opts = [{"name": o, "available": True, "stock_qty": -1} for o in DEFAULT_OPTIONS_BY_CAT.get(primary_cat, ["Стандарт"])]
+        clean_opts = [{"name": o, "available": True, "stock_qty": -1, "show_stock": False} for o in DEFAULT_OPTIONS_BY_CAT.get(primary_cat, ["Стандарт"])]
     clean_img_url = normalize_public_asset_url(data.image_url.strip())
     s_qty = int(data.stock_qty) if data.stock_qty is not None else -1
     if s_qty < 0:
@@ -2739,6 +3012,51 @@ async def create_order(order: OrderSchema, request: Request):
             vit.pop("_db_stock", None)
             vit.pop("_db_opts", None)
 
+        activated_coupon_ids: list[str] = []
+        async with db.execute(
+            "SELECT id, title, selected_product_id, selected_product_title, selected_option FROM user_coupons WHERE user_id = ? AND status = 'activated' ORDER BY rowid ASC",
+            (int(order.user_id),)
+        ) as ccur:
+            act_coupons = await ccur.fetchall()
+        for c_id, c_title, c_pid, c_ptitle, c_opt in act_coupons:
+            c_pid_int = int(c_pid or 0)
+            if c_pid_int <= 0:
+                continue
+            async with db.execute("SELECT id, title, available, stock_qty, options_json, category FROM products WHERE id = ?", (c_pid_int,)) as cpcur:
+                cprow = await cpcur.fetchone()
+            if not cprow:
+                continue
+            cp_avail = bool(cprow[2])
+            cp_stock = int(cprow[3]) if cprow[3] is not None else -1
+            cp_opts = parse_product_options(cprow[4] or "", cprow[5] or "liquid")
+            if not cp_avail or (cp_stock >= 0 and cp_stock <= 0):
+                raise HTTPException(status_code=400, detail=f"Подарок по купону «{cprow[1]}» закончился — выберите другой вариант во вкладке «Акции».")
+            c_opt_clean = (c_opt or "").strip()
+            cp_opts_changed = False
+            if c_opt_clean:
+                m_copt = next((o for o in cp_opts if o["name"].strip().lower() == c_opt_clean.lower()), None)
+                if m_copt:
+                    osq = int(m_copt.get("stock_qty", -1))
+                    if not m_copt.get("available", True) or (osq >= 0 and osq <= 0):
+                        raise HTTPException(status_code=400, detail=f"Вариант «{c_opt_clean}» по купону закончился — выберите другой во вкладке «Акции».")
+                    if osq >= 0:
+                        m_copt["stock_qty"] = max(0, osq - 1)
+                        m_copt["available"] = m_copt["stock_qty"] > 0
+                        cp_opts_changed = True
+            new_cp_stock = max(0, cp_stock - 1) if cp_stock >= 0 else -1
+            any_cp_opt_avail = any(o.get("available", True) for o in cp_opts) if cp_opts else True
+            new_cp_avail = 1 if ((new_cp_stock < 0 or new_cp_stock > 0) and any_cp_opt_avail) else 0
+            if cp_opts_changed:
+                await db.execute("UPDATE products SET stock_qty = ?, available = ?, options_json = ? WHERE id = ?", (new_cp_stock, new_cp_avail, json.dumps(cp_opts, ensure_ascii=False), c_pid_int))
+            elif cp_stock >= 0:
+                await db.execute("UPDATE products SET stock_qty = ?, available = ? WHERE id = ?", (new_cp_stock, new_cp_avail, c_pid_int))
+            gift_disp = f"🎁 [КУПОН] {cprow[1]} ({c_opt_clean})" if c_opt_clean else f"🎁 [КУПОН] {cprow[1]}"
+            verified_items.append({
+                "id": c_pid_int, "title": gift_disp, "optionName": c_opt_clean,
+                "price": 0.0, "qty": 1, "is_coupon_gift": True, "coupon_id": str(c_id)
+            })
+            activated_coupon_ids.append(str(c_id))
+
         if min_order_amount > 0 and items_subtotal + 1e-6 < min_order_amount:
             raise HTTPException(status_code=400, detail=f"Минимальная сумма заказа: {min_order_amount:.2f} {currency}")
         applied_delivery_fee = 0.0 if (configured_delivery_fee <= 0 or (free_delivery_threshold > 0 and items_subtotal >= free_delivery_threshold)) else round(configured_delivery_fee, 2)
@@ -2762,6 +3080,8 @@ async def create_order(order: OrderSchema, request: Request):
             "INSERT OR REPLACE INTO orders (id, user_id, user_name, station, time, total, items, status, time_changed, hidden_by_courier, promo_code, discount, delivery_fee, created_at, cancelled_by, claimed_by_id, claimed_by_name, delivery_mode) VALUES (?, ?, ?, ?, ?, ?, ?, 'active', 0, 0, ?, ?, ?, ?, '', 0, '', ?)",
             (order_id, order.user_id, order.user_name, station_clean, order.time, final_total, json.dumps(verified_items), order.promo_code, applied_discount, applied_delivery_fee, created_at, delivery_mode)
         )
+        for used_cid in activated_coupon_ids:
+            await db.execute("UPDATE user_coupons SET status = 'used_pending', order_id = ? WHERE id = ?", (order_id, used_cid))
         all_couriers = await get_all_courier_ids(db)
         all_owners = await get_all_owner_ids(db)
         await db.commit()
@@ -2960,6 +3280,49 @@ async def update_order_status(data: StatusUpdateSchema, request: Request):
                                 )
             except Exception:
                 pass
+        progress_reward_notices: list[str] = []
+        if data.status == "cancelled" and prev_status == "active":
+            await db.execute(
+                "UPDATE user_coupons SET status = 'activated', order_id = '' WHERE order_id = ? AND status = 'used_pending'",
+                (str(data.order_id),)
+            )
+        elif data.status == "completed" and prev_status == "active":
+            await db.execute(
+                "UPDATE user_coupons SET status = 'consumed' WHERE order_id = ? AND status = 'used_pending'",
+                (str(data.order_id),)
+            )
+            if user_id and (await get_setting_raw(db, "smart_bar_enabled", "1")) == "1":
+                stages = await get_smart_bar_stages(db)
+                if stages:
+                    async with db.execute("SELECT total FROM orders WHERE id = ?", (str(data.order_id),)) as tcur:
+                        trow = await tcur.fetchone()
+                    ord_tot = float(trow[0] or 0.0) if trow else 0.0
+                    if ord_tot > 0:
+                        currency_lbl = await get_setting_raw(db, "currency", "р.")
+                        async with db.execute("SELECT current_spent, stage_index FROM user_progress WHERE user_id = ?", (int(user_id),)) as pcur:
+                            prow = await pcur.fetchone()
+                        cur_sp = float(prow[0] or 0.0) if prow else 0.0
+                        st_idx = int(prow[1] or 0) if prow else 0
+                        st_idx = st_idx % len(stages)
+                        cur_sp = round(cur_sp + ord_tot, 2)
+                        guard = 0
+                        while guard < 10 and stages[st_idx]["target"] > 0 and cur_sp + 1e-6 >= stages[st_idx]["target"]:
+                            guard += 1
+                            st_obj = stages[st_idx]
+                            cur_sp = round(max(0.0, cur_sp - st_obj["target"]), 2)
+                            new_cpn_id = f"CPN-{int(time.time() * 1000)}-{os.urandom(2).hex().upper()}"
+                            now_cpn_str = datetime.now().strftime("%d.%m.%Y, %H:%M")
+                            cpn_desc = f"Награда за выполнение цели прогресс-бара ({st_obj['target']:.0f} {currency_lbl})! Выберите приз и активируйте перед следующим заказом."
+                            await db.execute(
+                                "INSERT INTO user_coupons (id, user_id, title, description, reward_category, status, created_at) VALUES (?, ?, ?, ?, ?, 'available', ?)",
+                                (new_cpn_id, int(user_id), st_obj["reward_title"], cpn_desc, st_obj["reward_category"], now_cpn_str)
+                            )
+                            progress_reward_notices.append(st_obj["reward_title"])
+                            st_idx = (st_idx + 1) % len(stages)
+                        await db.execute(
+                            "INSERT OR REPLACE INTO user_progress (user_id, current_spent, stage_index) VALUES (?, ?, ?)",
+                            (int(user_id), cur_sp, st_idx)
+                        )
         all_couriers = await get_all_courier_ids(db)
         news_url = await get_setting_raw(db, "news_channel_url", "")
         reviews_url = await get_setting_raw(db, "reviews_channel_url", "")
@@ -2988,6 +3351,8 @@ async def update_order_status(data: StatusUpdateSchema, request: Request):
                 if clean_news_url.startswith(("http://", "https://")):
                     kb_rows.append([InlineKeyboardButton(text="✈️ Канал с новостями", url=clean_news_url)])
                 await send_tg_dm(int(user_id), completed_msg, reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows))
+                for r_title in progress_reward_notices:
+                    await send_tg_dm(int(user_id), f"🎁 <b>Поздравляем! Цель прогресс-бара достигнута!</b>\n\nВам начислен личный купон: <b>{html.escape(r_title)}</b>.\nОткройте в магазине вкладку <b>«Акции» → «Личные купоны»</b>, выберите приз и активируйте купон к следующему заказу!")
             for oid_owner in all_owners:
                 if oid_owner and int(oid_owner) != int(user_id or 0):
                     await send_tg_dm(int(oid_owner), f"✅ <b>Заказ #{html.escape(str(data.order_id))} успешно выдан!</b>\n👤 Покупатель: {safe_user} • 📍 {loc_value}")
