@@ -624,6 +624,30 @@ async def check_is_owner(db, uid: int) -> bool:
 async def check_is_courier(db, uid: int) -> bool:
     return int(uid) in await get_all_courier_ids(db)
 
+async def get_courier_anon_ids(db) -> list[int]:
+    raw_map = await get_setting_raw(db, "courier_anon_map", "{}")
+    try:
+        anon_map = json.loads(raw_map) if raw_map else {}
+    except Exception:
+        anon_map = {}
+    if not isinstance(anon_map, dict):
+        return []
+    res = []
+    for k, v in anon_map.items():
+        if v and str(k).isdigit():
+            res.append(int(k))
+    return res
+
+async def resolve_courier_public_label(db, courier_id: int, real_name: str) -> str:
+    cid_int = int(courier_id or 0)
+    if cid_int <= 0:
+        return real_name or ""
+    if (await get_setting_raw(db, "courier_anonymity_enabled", "0")) == "1":
+        anon_ids = await get_courier_anon_ids(db)
+        if cid_int in anon_ids:
+            return "🎭 Анонимный курьер"
+    return real_name or f"Курьер {cid_int}" 
+
 def sign_webapp_uid(uid: int) -> str:
     if not TOKEN or TOKEN == FALLBACK_TOKEN or int(uid or 0) <= 0:
         return ""
@@ -653,10 +677,24 @@ def parse_product_options(raw_json: str, category: str) -> list:
         try:
             parsed = json.loads(raw_json)
             if isinstance(parsed, list) and len(parsed) > 0:
-                return [{"name": str(x.get("name", "")), "available": bool(x.get("available", True))} for x in parsed if x.get("name")]
+                res = []
+                for x in parsed:
+                    if not isinstance(x, dict) or not x.get("name"):
+                        continue
+                    raw_sq = x.get("stock_qty", -1)
+                    try:
+                        sq = int(raw_sq) if raw_sq is not None and str(raw_sq).strip() != "" else -1
+                    except Exception:
+                        sq = -1
+                    if sq < 0:
+                        sq = -1
+                    avail = bool(x.get("available", True)) and (sq < 0 or sq > 0)
+                    res.append({"name": str(x.get("name", "")), "available": avail, "stock_qty": sq})
+                if res:
+                    return res
         except Exception:
             pass
-    return [{"name": o, "available": True} for o in DEFAULT_OPTIONS_BY_CAT.get(category, ["Стандарт"])]
+    return [{"name": o, "available": True, "stock_qty": -1} for o in DEFAULT_OPTIONS_BY_CAT.get(category, ["Стандарт"])]
 
 def parse_product_categories(raw_json: str, primary_cat: str) -> list[str]:
     res: list[str] = []
@@ -771,7 +809,8 @@ async def init_db():
             ("splash_emoji", "🐵"), ("splash_image", ""), ("welcome_text", DEFAULT_WELCOME_TEXT),
             ("min_order_amount", "0"), ("delivery_fee", "0"), ("free_delivery_threshold", "0"),
             ("auto_schedule_enabled", "0"), ("open_time", "10:00"), ("close_time", "22:00"),
-            ("logo_image", ""), ("splash_style", "energy"),
+            ("logo_image", ""), ("logo_display_mode", "both"), ("splash_title_1", ""), ("splash_title_2", ""), ("splash_style", "energy"),
+            ("courier_anonymity_enabled", "0"), ("courier_anon_map", "{}"),
             ("music_enabled", "0"), ("music_paused", "0"), ("music_url", ""), ("music_title", "Фоновый трек"),
             ("music_volume", "0.35"), ("audio_tracks", "[]"), ("audio_loop_mode", "sequence"),
             ("audio_active_track_id", ""), ("audio_default_volume", "35"),
@@ -1075,10 +1114,21 @@ class AdminBrandingSchema(BaseModel):
     logo_part1: str
     logo_part2: str = ""
     logo_image: str | None = None
+    logo_display_mode: str | None = None
+    splash_title_1: str | None = None
+    splash_title_2: str | None = None
     splash_emoji: str = ""
     splash_image: str | None = None
     splash_style: str | None = None
     welcome_text: str = ""
+
+class AdminCourierAnonymitySchema(BaseModel):
+    user_id: int
+    enabled: bool = False
+
+class CourierToggleAnonymitySchema(BaseModel):
+    courier_id: int
+    anonymous: bool | None = None
 
 class AdminMusicSchema(BaseModel):
     user_id: int
@@ -1363,7 +1413,14 @@ async def get_shop_config():
         logo_part1 = await get_setting_raw(db, "logo_part1", "MONKEY")
         logo_part2 = await get_setting_raw(db, "logo_part2", "VAPE")
         logo_image = normalize_public_asset_url((await get_setting_raw(db, "logo_image", "")).strip())
+        logo_display_mode = (await get_setting_raw(db, "logo_display_mode", "both")).strip() or "both"
+        if logo_display_mode not in ("both", "image_only", "text"):
+            logo_display_mode = "both"
+        splash_title_1 = await get_setting_raw(db, "splash_title_1", "")
+        splash_title_2 = await get_setting_raw(db, "splash_title_2", "")
         splash_style = (await get_setting_raw(db, "splash_style", "energy")).strip() or "energy"
+        courier_anonymity_enabled = (await get_setting_raw(db, "courier_anonymity_enabled", "0")) == "1"
+        courier_anon_ids = await get_courier_anon_ids(db)
         music_enabled = (await get_setting_raw(db, "music_enabled", "0")) == "1"
         music_paused = (await get_setting_raw(db, "music_paused", "0")) == "1"
 
@@ -1458,7 +1515,10 @@ async def get_shop_config():
             "age_settings": {"enabled": age_check_enabled, "min_years": age_min_years, "bg_color": age_modal_bg, "opacity": age_modal_opacity},
             "welcome_overlay": {"enabled": welcome_ov_enabled, "text": welcome_ov_text, "bg_color": welcome_ov_bg, "opacity": welcome_ov_opacity},
             "smart_bar": {"enabled": smart_bar_enabled, "target": smart_bar_target, "reward": smart_bar_reward},
-            "logo_part1": logo_part1, "logo_part2": logo_part2, "logo_image": logo_image, "splash_style": splash_style,
+            "logo_part1": logo_part1, "logo_part2": logo_part2, "logo_image": logo_image,
+            "logo_display_mode": logo_display_mode, "splash_title_1": splash_title_1, "splash_title_2": splash_title_2,
+            "splash_style": splash_style,
+            "courier_anonymity_enabled": courier_anonymity_enabled, "courier_anon_ids": courier_anon_ids,
             "music_enabled": music_enabled, "music_paused": music_paused,
             "music_url": audio_state["music_url"], "music_title": audio_state["music_title"], "music_volume": audio_state["music_volume"],
             "audio_tracks": audio_state["audio_tracks"], "audio_loop_mode": audio_state["audio_loop_mode"],
@@ -1629,6 +1689,12 @@ async def update_admin_branding(data: AdminBrandingSchema, request: Request):
         await set_setting_raw(db, "logo_part2", p2)
         if data.logo_image is not None:
             await set_setting_raw(db, "logo_image", normalize_public_asset_url(data.logo_image.strip()))
+        if data.logo_display_mode is not None and data.logo_display_mode.strip() in ("both", "image_only", "text"):
+            await set_setting_raw(db, "logo_display_mode", data.logo_display_mode.strip())
+        if data.splash_title_1 is not None:
+            await set_setting_raw(db, "splash_title_1", data.splash_title_1.strip())
+        if data.splash_title_2 is not None:
+            await set_setting_raw(db, "splash_title_2", data.splash_title_2.strip())
         if data.splash_emoji.strip():
             await set_setting_raw(db, "splash_emoji", data.splash_emoji.strip())
         if data.splash_image is not None:
@@ -2200,15 +2266,29 @@ async def admin_save_product(data: AdminProductSaveSchema, request: Request):
     if not clean_cats:
         clean_cats = ["liquid"]
     primary_cat = clean_cats[0]
-    clean_opts = [{"name": str(o.get("name", "")).strip(), "available": bool(o.get("available", True))} for o in (data.options or []) if str(o.get("name", "")).strip()]
+    clean_opts = []
+    for o in (data.options or []):
+        oname = str(o.get("name", "")).strip()
+        if not oname:
+            continue
+        raw_osq = o.get("stock_qty", -1)
+        try:
+            osq = int(raw_osq) if raw_osq is not None and str(raw_osq).strip() != "" else -1
+        except Exception:
+            osq = -1
+        if osq < 0:
+            osq = -1
+        oavail = bool(o.get("available", True)) and (osq < 0 or osq > 0)
+        clean_opts.append({"name": oname, "available": oavail, "stock_qty": osq})
     if not clean_opts:
-        clean_opts = [{"name": o, "available": True} for o in DEFAULT_OPTIONS_BY_CAT.get(primary_cat, ["Стандарт"])]
+        clean_opts = [{"name": o, "available": True, "stock_qty": -1} for o in DEFAULT_OPTIONS_BY_CAT.get(primary_cat, ["Стандарт"])]
     clean_img_url = normalize_public_asset_url(data.image_url.strip())
     s_qty = int(data.stock_qty) if data.stock_qty is not None else -1
     if s_qty < 0:
         s_qty = -1
     l_thr = max(0, int(data.low_stock_threshold or 0))
-    eff_avail = bool(data.available) and (s_qty < 0 or s_qty > 0)
+    any_opt_avail = any(o["available"] for o in clean_opts)
+    eff_avail = bool(data.available) and (s_qty < 0 or s_qty > 0) and any_opt_avail
     async with aiosqlite.connect(DB_FILE) as db:
         await require_verified_owner(db, request, data.user_id)
         if data.id and data.id > 0:
@@ -2452,6 +2532,35 @@ async def admin_broadcast_history(user_id: int, request: Request):
                 history.append({"id": r[0], "created_at": r[1], "text": r[2], "sent": r[3], "failed": r[4], "total": r[5]})
     return {"subscribers_count": subscribers_count, "history": history}
 
+@app.post("/api/admin/courier_anonymity")
+async def admin_set_courier_anonymity(data: AdminCourierAnonymitySchema, request: Request):
+    async with aiosqlite.connect(DB_FILE) as db:
+        await require_verified_owner(db, request, data.user_id)
+        await set_setting_raw(db, "courier_anonymity_enabled", "1" if data.enabled else "0")
+        await db.commit()
+    return {"success": True, "courier_anonymity_enabled": bool(data.enabled)}
+
+@app.post("/api/courier/toggle_anonymity")
+async def courier_toggle_anonymity(data: CourierToggleAnonymitySchema, request: Request):
+    async with aiosqlite.connect(DB_FILE) as db:
+        v_uid = await require_verified_courier(db, request, data.courier_id)
+        if (await get_setting_raw(db, "courier_anonymity_enabled", "0")) != "1":
+            raise HTTPException(status_code=403, detail="Анонимность курьеров отключена администратором")
+        raw_map = await get_setting_raw(db, "courier_anon_map", "{}")
+        try:
+            anon_map = json.loads(raw_map) if raw_map else {}
+        except Exception:
+            anon_map = {}
+        if not isinstance(anon_map, dict):
+            anon_map = {}
+        key = str(v_uid)
+        new_val = (not bool(anon_map.get(key))) if data.anonymous is None else bool(data.anonymous)
+        anon_map[key] = new_val
+        await set_setting_raw(db, "courier_anon_map", json.dumps(anon_map, ensure_ascii=False))
+        await db.commit()
+        anon_ids = [int(k) for k, v in anon_map.items() if v and str(k).isdigit()]
+    return {"success": True, "is_anonymous": new_val, "courier_anon_ids": anon_ids}
+
 @app.post("/api/admin/broadcast")
 async def admin_broadcast(data: AdminBroadcastSchema, request: Request):
     text = data.text.strip()
@@ -2542,22 +2651,32 @@ async def create_order(order: OrderSchema, request: Request):
 
             prow = None
             if pid > 0:
-                async with db.execute("SELECT id, title, price, available, stock_qty FROM products WHERE id = ?", (pid,)) as pcur:
+                async with db.execute("SELECT id, title, price, available, stock_qty, options_json, category FROM products WHERE id = ?", (pid,)) as pcur:
                     prow = await pcur.fetchone()
             if not prow and base_title:
-                async with db.execute("SELECT id, title, price, available, stock_qty FROM products WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) LIMIT 1", (base_title,)) as pcur:
+                async with db.execute("SELECT id, title, price, available, stock_qty, options_json, category FROM products WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) LIMIT 1", (base_title,)) as pcur:
                     prow = await pcur.fetchone()
             if not prow and raw_title and raw_title != base_title:
-                async with db.execute("SELECT id, title, price, available, stock_qty FROM products WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) LIMIT 1", (raw_title,)) as pcur:
+                async with db.execute("SELECT id, title, price, available, stock_qty, options_json, category FROM products WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) LIMIT 1", (raw_title,)) as pcur:
                     prow = await pcur.fetchone()
             if not prow:
                 raise HTTPException(status_code=400, detail="Один из товаров не найден в каталоге.")
             db_pid, db_title, db_price, db_avail = int(prow[0]), str(prow[1]), float(prow[2]), bool(prow[3])
             db_stock = int(prow[4]) if prow[4] is not None else -1
+            db_opts = parse_product_options(prow[5] or "", prow[6] or "liquid")
             if not db_avail or (db_stock >= 0 and db_stock <= 0):
                 raise HTTPException(status_code=400, detail=f"Товар «{db_title}» сейчас недоступен.")
             if db_stock >= 0 and qty > db_stock:
                 raise HTTPException(status_code=400, detail=f"Товара «{db_title}» осталось всего {db_stock} шт.")
+            matched_opt = None
+            if opt_name:
+                matched_opt = next((o for o in db_opts if o["name"].strip().lower() == opt_name.strip().lower()), None)
+                if matched_opt:
+                    o_sq = int(matched_opt.get("stock_qty", -1))
+                    if not matched_opt.get("available", True) or (o_sq >= 0 and o_sq <= 0):
+                        raise HTTPException(status_code=400, detail=f"Вариант «{db_title} ({opt_name})» сейчас недоступен.")
+                    if o_sq >= 0 and qty > o_sq:
+                        raise HTTPException(status_code=400, detail=f"Варианта «{db_title} ({opt_name})» осталось всего {o_sq} шт.")
             real_price = round(db_price, 2)
             display_title = f"{db_title} ({opt_name})" if opt_name else db_title
             item_copy = dict(raw_it)
@@ -2567,28 +2686,58 @@ async def create_order(order: OrderSchema, request: Request):
             item_copy["price"] = real_price
             item_copy["qty"] = qty
             item_copy["_db_stock"] = db_stock
+            item_copy["_db_opts"] = db_opts
             verified_items.append(item_copy)
             items_subtotal = round(items_subtotal + real_price * qty, 2)
 
-        # Check aggregate quantities per product ID in case same product added with multiple flavors
+        # Check aggregate quantities per product ID and per (product ID, option)
         qty_by_pid: dict[int, int] = {}
-        stock_by_pid: dict[int, tuple[str, int]] = {}
+        stock_by_pid: dict[int, tuple[str, int, list]] = {}
+        qty_by_opt: dict[tuple[int, str], int] = {}
         for vit in verified_items:
             v_pid = int(vit["id"])
-            qty_by_pid[v_pid] = qty_by_pid.get(v_pid, 0) + int(vit["qty"])
-            stock_by_pid[v_pid] = (vit["title"], int(vit.get("_db_stock", -1)))
+            v_q = int(vit["qty"])
+            qty_by_pid[v_pid] = qty_by_pid.get(v_pid, 0) + v_q
+            stock_by_pid[v_pid] = (vit["title"], int(vit.get("_db_stock", -1)), vit.get("_db_opts") or [])
+            v_opt = str(vit.get("optionName") or "").strip().lower()
+            if v_opt:
+                qty_by_opt[(v_pid, v_opt)] = qty_by_opt.get((v_pid, v_opt), 0) + v_q
         for v_pid, total_q in qty_by_pid.items():
-            v_title, v_stock = stock_by_pid[v_pid]
+            v_title, v_stock, _ = stock_by_pid[v_pid]
             if v_stock >= 0 and total_q > v_stock:
                 raise HTTPException(status_code=400, detail=f"Товара «{v_title}» в наличии всего {v_stock} шт.")
+        for (v_pid, v_opt_low), total_oq in qty_by_opt.items():
+            _, _, v_opts = stock_by_pid[v_pid]
+            m_opt = next((o for o in v_opts if o["name"].strip().lower() == v_opt_low), None)
+            if m_opt:
+                o_sq = int(m_opt.get("stock_qty", -1))
+                if o_sq >= 0 and total_oq > o_sq:
+                    raise HTTPException(status_code=400, detail=f"Варианта «{m_opt['name']}» в наличии всего {o_sq} шт.")
         for v_pid, total_q in qty_by_pid.items():
-            _, v_stock = stock_by_pid[v_pid]
-            if v_stock >= 0:
-                new_stock = max(0, v_stock - total_q)
-                new_avail = 1 if new_stock > 0 else 0
+            _, v_stock, v_opts = stock_by_pid[v_pid]
+            opts_changed = False
+            for o in v_opts:
+                key_opt = (v_pid, o["name"].strip().lower())
+                if key_opt in qty_by_opt:
+                    o_sq = int(o.get("stock_qty", -1))
+                    if o_sq >= 0:
+                        new_osq = max(0, o_sq - qty_by_opt[key_opt])
+                        o["stock_qty"] = new_osq
+                        o["available"] = bool(o.get("available", True)) and (new_osq > 0)
+                        opts_changed = True
+            new_stock = max(0, v_stock - total_q) if v_stock >= 0 else -1
+            any_opt_still_avail = any(o.get("available", True) for o in v_opts) if v_opts else True
+            new_avail = 1 if ((new_stock < 0 or new_stock > 0) and any_opt_still_avail) else 0
+            if opts_changed:
+                await db.execute(
+                    "UPDATE products SET stock_qty = ?, available = ?, options_json = ? WHERE id = ?",
+                    (new_stock, new_avail, json.dumps(v_opts, ensure_ascii=False), v_pid)
+                )
+            elif v_stock >= 0:
                 await db.execute("UPDATE products SET stock_qty = ?, available = ? WHERE id = ?", (new_stock, new_avail, v_pid))
         for vit in verified_items:
             vit.pop("_db_stock", None)
+            vit.pop("_db_opts", None)
 
         if min_order_amount > 0 and items_subtotal + 1e-6 < min_order_amount:
             raise HTTPException(status_code=400, detail=f"Минимальная сумма заказа: {min_order_amount:.2f} {currency}")
@@ -2653,10 +2802,12 @@ async def courier_claim_order(data: CourierClaimSchema, request: Request):
             raise HTTPException(status_code=400, detail="Заказ уже завершён")
         if current_cid != 0 and current_cid != v_uid:
             raise HTTPException(status_code=409, detail=f"Заказ уже взял {current_cname}")
-        await db.execute("UPDATE orders SET claimed_by_id = ?, claimed_by_name = ? WHERE id = ?", (v_uid, data.courier_name.strip() or f"Курьер {v_uid}", oid))
+        real_cname = data.courier_name.strip() or f"Курьер {v_uid}"
+        await db.execute("UPDATE orders SET claimed_by_id = ?, claimed_by_name = ? WHERE id = ?", (v_uid, real_cname, oid))
+        public_cname = await resolve_courier_public_label(db, v_uid, real_cname)
         await db.commit()
     if buyer_id and current_cid == 0:
-        await send_tg_dm(int(buyer_id), f"🛵 <b>Курьер уже везёт ваш заказ #{html.escape(oid)}!</b>\n👤 Курьер: {html.escape(data.courier_name)}\n📍 {html.escape(get_location_label(delivery_mode))}: {html.escape(format_location_value(station, delivery_mode))} в {html.escape(time_str)}")
+        await send_tg_dm(int(buyer_id), f"🛵 <b>Курьер уже везёт ваш заказ #{html.escape(oid)}!</b>\n👤 Курьер: {html.escape(public_cname)}\n📍 {html.escape(get_location_label(delivery_mode))}: {html.escape(format_location_value(station, delivery_mode))} в {html.escape(time_str)}")
     return {"success": True}
 
 @app.post("/api/courier/arrived")
@@ -2715,16 +2866,22 @@ async def get_user_orders(user_id: int, request: Request):
         default_dmode = await get_setting_raw(db, "delivery_mode", "metro")
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM orders WHERE user_id = ? ORDER BY rowid DESC", (user_id,)) as cursor:
-            return [{
-                "id": str(row["id"]), "user_id": row["user_id"], "user_name": row["user_name"],
-                "delivery_mode": (row["delivery_mode"] or "").strip() or default_dmode,
-                "station": row["station"], "time": row["time"], "total": row["total"],
-                "items": json.loads(row["items"]), "status": row["status"],
-                "time_changed": bool(row["time_changed"]), "promo_code": row["promo_code"] or "",
-                "discount": row["discount"] or 0.0, "delivery_fee": row["delivery_fee"] or 0.0,
-                "created_at": row["created_at"] or "", "cancelled_by": row["cancelled_by"] or "",
-                "claimed_by_id": row["claimed_by_id"] or 0, "claimed_by_name": row["claimed_by_name"] or ""
-            } for row in await cursor.fetchall()]
+            rows = await cursor.fetchall()
+            out_orders = []
+            for row in rows:
+                c_id = int(row["claimed_by_id"] or 0)
+                pub_cname = await resolve_courier_public_label(db, c_id, row["claimed_by_name"] or "") if c_id > 0 else ""
+                out_orders.append({
+                    "id": str(row["id"]), "user_id": row["user_id"], "user_name": row["user_name"],
+                    "delivery_mode": (row["delivery_mode"] or "").strip() or default_dmode,
+                    "station": row["station"], "time": row["time"], "total": row["total"],
+                    "items": json.loads(row["items"]), "status": row["status"],
+                    "time_changed": bool(row["time_changed"]), "promo_code": row["promo_code"] or "",
+                    "discount": row["discount"] or 0.0, "delivery_fee": row["delivery_fee"] or 0.0,
+                    "created_at": row["created_at"] or "", "cancelled_by": row["cancelled_by"] or "",
+                    "claimed_by_id": c_id, "claimed_by_name": pub_cname
+                })
+            return out_orders
 
 @app.post("/api/update_order_status")
 async def update_order_status(data: StatusUpdateSchema, request: Request):
@@ -2767,11 +2924,40 @@ async def update_order_status(data: StatusUpdateSchema, request: Request):
                 for cit in json.loads(prev_items_raw):
                     cpid = int(cit.get("id") or 0)
                     cqty = max(1, int(cit.get("qty") or 1))
+                    c_opt = str(cit.get("optionName") or "").strip()
+                    if not c_opt:
+                        m_c = re.match(r"^.+?\s*\(([^()]+)\)\s*$", str(cit.get("title") or "").strip())
+                        if m_c:
+                            c_opt = m_c.group(1).strip()
                     if cpid > 0:
-                        await db.execute(
-                            "UPDATE products SET stock_qty = CASE WHEN stock_qty >= 0 THEN stock_qty + ? ELSE stock_qty END, available = CASE WHEN stock_qty >= 0 THEN 1 ELSE available END WHERE id = ?",
-                            (cqty, cpid)
-                        )
+                        async with db.execute("SELECT stock_qty, options_json, category FROM products WHERE id = ?", (cpid,)) as rcur:
+                            rprod = await rcur.fetchone()
+                        if rprod:
+                            cur_sq = int(rprod[0]) if rprod[0] is not None else -1
+                            cur_opts = parse_product_options(rprod[1] or "", rprod[2] or "liquid")
+                            opt_restored = False
+                            if c_opt:
+                                for o in cur_opts:
+                                    if o["name"].strip().lower() == c_opt.lower() and int(o.get("stock_qty", -1)) >= 0:
+                                        o["stock_qty"] = int(o["stock_qty"]) + cqty
+                                        o["available"] = True
+                                        opt_restored = True
+                            upd_sq = (cur_sq + cqty) if cur_sq >= 0 else -1
+                            if opt_restored and upd_sq >= 0:
+                                await db.execute(
+                                    "UPDATE products SET stock_qty = ?, available = 1, options_json = ? WHERE id = ?",
+                                    (upd_sq, json.dumps(cur_opts, ensure_ascii=False), cpid)
+                                )
+                            elif opt_restored:
+                                await db.execute(
+                                    "UPDATE products SET available = 1, options_json = ? WHERE id = ?",
+                                    (json.dumps(cur_opts, ensure_ascii=False), cpid)
+                                )
+                            elif upd_sq >= 0:
+                                await db.execute(
+                                    "UPDATE products SET stock_qty = ?, available = 1 WHERE id = ?",
+                                    (upd_sq, cpid)
+                                )
             except Exception:
                 pass
         all_couriers = await get_all_courier_ids(db)
