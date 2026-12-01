@@ -137,105 +137,212 @@
             to { transform: translate(-50%, -50%) rotate(360deg) scale(1); }
         }
 
-        /* Варианты экрана загрузки мини-приложения */
-        #splash-screen.splash-style-energy {
-            background:
-                radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent-green) 34%, transparent) 0%, transparent 62%),
-                radial-gradient(circle at 20% 80%, color-mix(in srgb, var(--icon-color) 24%, transparent) 0%, transparent 55%),
-                var(--bg-color);
+        /* Круговой прогресс загрузки вокруг аватарки */
+        .splash-ring-svg {
+            position: absolute;
+            inset: -10px;
+            width: calc(100% + 20px);
+            height: calc(100% + 20px);
+            transform: rotate(-90deg);
+            pointer-events: none;
+            z-index: 3;
+            overflow: visible;
         }
-        #splash-screen.splash-style-energy .splash-logo {
+        .splash-ring-track {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.10);
+            stroke-width: 4;
+        }
+        .splash-ring-fill {
+            fill: none;
+            stroke: var(--accent-green);
+            stroke-width: 4.5;
+            stroke-linecap: round;
+            stroke-dasharray: 660;
+            stroke-dashoffset: 660;
+            filter: drop-shadow(0 0 8px var(--accent-green));
+            transition: stroke-dashoffset 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .splash-pulse-wave {
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-green);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes splashSonarWave {
+            0% { transform: scale(0.95); opacity: 0.78; }
+            100% { transform: scale(1.48); opacity: 0; }
+        }
+        .splash-orbit-satellite {
+            position: absolute;
+            inset: -18px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 4;
+            display: none;
+            animation: splashHaloSpin 2.2s linear infinite;
+        }
+        .splash-orbit-satellite::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            width: 10px;
+            height: 10px;
+            margin-left: -5px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            box-shadow: 0 0 14px var(--accent-green), 0 0 24px #ffffff;
+        }
+
+        /* Варианты экрана загрузки мини-приложения (6 уникальных режимов с круговой загрузкой) */
+        .splash-style-energy {
+            background:
+                radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent-green) 36%, transparent) 0%, transparent 62%),
+                radial-gradient(circle at 20% 80%, color-mix(in srgb, var(--icon-color) 26%, transparent) 0%, transparent 55%),
+                var(--bg-color) !important;
+        }
+        .splash-style-energy .splash-logo {
             font-size: 33px;
             letter-spacing: 3.2px;
             text-shadow: 0 0 30px var(--accent-green), 0 0 56px var(--accent-green-glow);
         }
-        #splash-screen.splash-style-energy .splash-badge-wrap::before {
-            inset: -11px;
-            padding: 4px;
-            animation-duration: 1.4s;
+        .splash-style-energy .splash-badge-wrap::before {
+            inset: -15px;
+            padding: 3px;
+            opacity: 0.7;
+            animation-duration: 1.5s;
         }
-        #splash-screen.splash-style-neon {
+
+        .splash-style-neon {
             background:
-                radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--accent-green) 26%, transparent) 0%, transparent 65%),
-                radial-gradient(circle at 50% 78%, var(--accent-green-glow) 0%, transparent 72%),
-                var(--bg-color);
+                radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--accent-green) 24%, transparent) 0%, transparent 65%),
+                var(--bg-color) !important;
         }
-        #splash-screen.splash-style-neon .splash-logo {
-            text-shadow: 0 0 28px var(--accent-green), 0 0 48px var(--accent-green-glow);
-        }
-        #splash-screen.splash-style-minimal {
-            background: var(--bg-color);
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-        }
-        #splash-screen.splash-style-minimal .splash-orb,
-        #splash-screen.splash-style-minimal .splash-energy-beams,
-        #splash-screen.splash-style-minimal .splash-badge-wrap::before,
-        #splash-screen.splash-style-minimal .splash-badge-wrap::after,
-        #splash-screen.splash-style-minimal .progress-fill::after {
+        .splash-style-neon .splash-energy-beams,
+        .splash-style-neon .splash-badge-wrap::before {
             display: none;
         }
-        #splash-screen.splash-style-minimal .splash-badge-wrap {
-            border-radius: 50%;
-            background: transparent;
-            box-shadow: none;
-            border: 1.5px solid var(--border-color);
+        .splash-style-neon .splash-badge-wrap {
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-green) 35%, transparent), 0 0 46px var(--accent-green-glow);
         }
-        #splash-screen.splash-style-minimal .splash-logo {
-            text-shadow: none;
-            letter-spacing: 1.2px;
+        .splash-style-neon .splash-ring-fill {
+            stroke-width: 5.5;
+            stroke-dasharray: 660;
         }
-        #splash-screen.splash-style-orbit {
+        .splash-style-neon .splash-logo {
+            text-shadow: 0 0 28px var(--accent-green), 0 0 48px var(--accent-green-glow);
+        }
+
+        .splash-style-orbit {
             background:
                 radial-gradient(circle at 25% 25%, var(--accent-green-glow) 0%, transparent 55%),
                 radial-gradient(circle at 75% 75%, var(--icon-glow) 0%, transparent 55%),
-                var(--bg-color);
+                var(--bg-color) !important;
         }
-        #splash-screen.splash-style-orbit .splash-badge-wrap::before {
-            inset: -14px;
-            border-radius: 999px;
-            padding: 3.5px;
-            background: conic-gradient(from 0deg, var(--accent-green) 0%, transparent 32%, var(--icon-color) 65%, transparent 100%);
-            animation-duration: 1.2s;
-        }
-        #splash-screen.splash-style-orbit .splash-badge-wrap::after {
-            inset: -23px;
-            border-radius: 999px;
-            border: 2px dashed var(--icon-color);
-            opacity: 0.65;
-            animation: splashHaloSpin 2.8s linear infinite reverse;
-        }
-        #splash-screen.splash-style-orbit .splash-orb.orb-1 {
-            width: 290px; height: 290px; opacity: 0.78;
-        }
-        #splash-screen.splash-style-pulse {
-            background:
-                radial-gradient(circle at 50% 40%, var(--accent-green-glow) 0%, transparent 64%),
-                var(--bg-color);
-        }
-        #splash-screen.splash-style-pulse .splash-badge-wrap::before {
+        .splash-style-orbit .splash-energy-beams {
             display: none;
         }
-
-        #splash-screen.splash-style-glass {
-            background:
-                radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--accent-green) 24%, transparent) 0%, transparent 55%),
-                radial-gradient(circle at 75% 80%, color-mix(in srgb, var(--icon-color) 22%, transparent) 0%, transparent 55%),
-                var(--bg-color);
+        .splash-style-orbit .splash-orbit-satellite {
+            display: block;
         }
-        #splash-screen.splash-style-glass .splash-badge-wrap {
-            background: transparent;
+        .splash-style-orbit .splash-badge-wrap::before {
+            inset: -18px;
+            border-radius: 50%;
+            padding: 2px;
+            background: none;
+            border: 1.5px dashed color-mix(in srgb, var(--accent-green) 60%, transparent);
+            -webkit-mask: none;
+            mask: none;
+            animation: splashHaloSpin 8s linear infinite reverse;
+        }
+        .splash-style-orbit .splash-ring-fill {
+            stroke: var(--icon-color);
+        }
+
+        .splash-style-pulse {
+            background:
+                radial-gradient(circle at 50% 40%, var(--accent-green-glow) 0%, transparent 64%),
+                var(--bg-color) !important;
+        }
+        .splash-style-pulse .splash-energy-beams,
+        .splash-style-pulse .splash-badge-wrap::before {
+            display: none;
+        }
+        .splash-style-pulse .splash-pulse-wave.w1 {
+            animation: splashSonarWave 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+        .splash-style-pulse .splash-pulse-wave.w2 {
+            animation: splashSonarWave 2.1s cubic-bezier(0.16, 1, 0.3, 1) 1.05s infinite;
+        }
+        .splash-style-pulse .splash-emblem {
+            animation: splashHeartbeat 1.5s ease-in-out infinite;
+        }
+        @keyframes splashHeartbeat {
+            0%, 100% { transform: scale(1); }
+            35% { transform: scale(1.07); }
+            65% { transform: scale(0.98); }
+        }
+
+        .splash-style-glass {
+            background:
+                radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--accent-green) 28%, transparent) 0%, transparent 55%),
+                radial-gradient(circle at 75% 80%, color-mix(in srgb, var(--icon-color) 25%, transparent) 0%, transparent 55%),
+                var(--bg-color) !important;
+        }
+        .splash-style-glass .splash-energy-beams,
+        .splash-style-glass .splash-badge-wrap::before {
+            display: none;
+        }
+        .splash-style-glass .splash-badge-wrap {
+            width: 224px;
+            height: 224px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            border-radius: 50%;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 16px 40px rgba(0, 0, 0, 0.45);
+        }
+        .splash-style-glass .splash-ring-track {
+            stroke: rgba(255, 255, 255, 0.16);
+            stroke-width: 5;
+        }
+        .splash-style-glass .splash-ring-fill {
+            stroke-width: 5;
+        }
+
+        .splash-style-minimal {
+            background: var(--bg-color) !important;
             backdrop-filter: none;
             -webkit-backdrop-filter: none;
-            border: none;
+        }
+        .splash-style-minimal .splash-orb,
+        .splash-style-minimal .splash-energy-beams,
+        .splash-style-minimal .splash-badge-wrap::before {
+            display: none;
+        }
+        .splash-style-minimal .splash-badge-wrap {
             border-radius: 50%;
+            background: transparent;
             box-shadow: none;
         }
-        #splash-screen.splash-style-glass .progress-bar {
-            width: 232px;
-            height: 8px;
-            background: rgba(255,255,255,0.12);
-            border: 1px solid rgba(255,255,255,0.2);
+        .splash-style-minimal .splash-emblem {
+            animation: none;
+        }
+        .splash-style-minimal .splash-ring-track {
+            stroke-width: 2.5;
+        }
+        .splash-style-minimal .splash-ring-fill {
+            stroke-width: 3;
+            filter: none;
+        }
+        .splash-style-minimal .splash-logo {
+            text-shadow: none;
+            letter-spacing: 1.2px;
         }
         /* Компактная полоса фоновой музыки для пользователя */
         .user-music-bar {
@@ -2853,26 +2960,30 @@
     </div>
     <div id="splash-screen" class="splash-style-energy">
     <script>
+        window.setSplashRingProgress = function(pctVal, ringId) {
+            var ring = document.getElementById(ringId || 'splash-ring-fill');
+            if (!ring) return;
+            var clamped = Math.max(0, Math.min(100, Number(pctVal) || 0));
+            var circ = 660;
+            ring.style.strokeDashoffset = String(circ - (circ * clamped) / 100);
+        };
         (function() {
             function forceSplashProgressFallback() {
-                var pf = document.getElementById('progress-fill');
                 var pctEl = document.getElementById('splash-percent');
-                var subEl = document.getElementById('splash-sub');
                 var splash = document.getElementById('splash-screen');
                 if (!splash) return;
                 var curPct = parseInt((pctEl && pctEl.textContent) || '0', 10) || 0;
                 if (curPct === 0) {
                     var p = 18;
-                    if (pf) pf.style.width = p + '%';
+                    window.setSplashRingProgress(p);
                     if (pctEl) pctEl.textContent = p + '%';
                     var iv = setInterval(function() {
                         var sp = document.getElementById('splash-screen');
                         if (!sp) { clearInterval(iv); return; }
                         p = Math.min(100, p + 22);
-                        var f = document.getElementById('progress-fill');
                         var t = document.getElementById('splash-percent');
                         var s = document.getElementById('splash-sub');
-                        if (f) f.style.width = p + '%';
+                        window.setSplashRingProgress(p);
                         if (t) t.textContent = p + '%';
                         if (s && p >= 60) s.textContent = 'Почти готово...';
                         if (p >= 100) {
@@ -2912,15 +3023,19 @@
         <div class="splash-orb orb-1"></div>
         <div class="splash-orb orb-2"></div>
         <div class="splash-badge-wrap">
+            <div class="splash-pulse-wave w1"></div>
+            <div class="splash-pulse-wave w2"></div>
+            <div class="splash-orbit-satellite"></div>
+            <svg class="splash-ring-svg" viewBox="0 0 220 220">
+                <circle class="splash-ring-track" cx="110" cy="110" r="105"></circle>
+                <circle class="splash-ring-fill" id="splash-ring-fill" cx="110" cy="110" r="105"></circle>
+            </svg>
             <div class="splash-emblem" id="splash-emblem">🐵</div>
         </div>
         <div class="splash-logo" id="splash-logo">MONKEY <span>VAPE</span></div>
         <div class="splash-status-row">
             <div class="splash-sub" id="splash-sub">Загружаем каталог...</div>
             <span class="splash-percent" id="splash-percent">0%</span>
-        </div>
-        <div class="progress-bar">
-            <div class="progress-fill" id="progress-fill"></div>
         </div>
     </div>
     <!-- Выбор локации / адреса доставки -->
@@ -3240,16 +3355,22 @@
                 <div id="admin-tab-appearance" style="display: none;">
                     <div class="shop-master-box">
                         <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">🏷 Логотип, загрузка и старт бота:</div>
+                        <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:4px;">⬆️ Название логотипа в верхней шапке магазина:</div>
                         <div style="display:flex; gap:6px; margin-bottom:8px;">
-                            <input type="text" id="admin-logo-part1" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Часть 1 (напр. MONKEY)">
-                            <input type="text" id="admin-logo-part2" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Часть 2 (напр. VAPE)">
+                            <input type="text" id="admin-logo-part1" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Часть 1 (напр. MONKEY)" oninput="isLogoTextDirty=true">
+                            <input type="text" id="admin-logo-part2" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Часть 2 (напр. VAPE)" oninput="isLogoTextDirty=true">
                         </div>
                         <div style="margin-bottom:8px;">
-                            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:5px;">🖼 Изображение логотипа (вместо/рядом с текстом):</div>
+                            <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:5px;">📐 Вид логотипа в верхней шапке:</div>
+                            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; margin-bottom:7px;">
+                                <button type="button" class="toggle-pill on" id="logo-mode-btn-both" style="font-size:10.5px; padding:6px 4px;" onclick="selectLogoDisplayMode('both')">🖼+📝 Фото+Текст</button>
+                                <button type="button" class="toggle-pill off" id="logo-mode-btn-image_only" style="font-size:10.5px; padding:6px 4px;" onclick="selectLogoDisplayMode('image_only')">🖼 Только фото</button>
+                                <button type="button" class="toggle-pill off" id="logo-mode-btn-text" style="font-size:10.5px; padding:6px 4px;" onclick="selectLogoDisplayMode('text')">📝 Только текст</button>
+                            </div>
                             <input type="file" id="admin-logo-img-file" accept="image/*" style="display:none;" onchange="handleLogoImageFileSelect(this)">
                             <input type="hidden" id="admin-logo-image">
                             <button type="button" class="img-upload-btn" onclick="document.getElementById('admin-logo-img-file').click()">
-                                🖼 Выбрать изображение логотипа
+                                🖼 Выбрать изображение логотипа для шапки
                             </button>
                             <div id="admin-logo-img-preview-box" class="img-preview-strip" style="display:none;">
                                 <div style="display:flex; align-items:center; gap:10px; min-width:0;">
@@ -3257,6 +3378,13 @@
                                     <span style="font-size:12px; color:var(--accent-green); font-weight:600;">✅ Логотип выбран</span>
                                 </div>
                                 <button type="button" class="toggle-pill off" onclick="clearLogoImage()">✕ Убрать</button>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:8px;">
+                            <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:4px;">🚀 Название при загрузке (если пусто — как в шапке):</div>
+                            <div style="display:flex; gap:6px;">
+                                <input type="text" id="admin-splash-title1" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Загрузка: часть 1 (напр. MONKEY)" oninput="isLogoTextDirty=true">
+                                <input type="text" id="admin-splash-title2" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Загрузка: часть 2 (напр. SHOP)" oninput="isLogoTextDirty=true">
                             </div>
                         </div>
                         <div style="margin-bottom:8px;">
@@ -3619,6 +3747,15 @@
                     <div id="admin-time-list"></div>
                 </div>
                 <div id="admin-tab-roles" style="display: none;">
+                    <div class="shop-master-box" style="margin-bottom:14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px;">
+                            <span style="font-size:12.5px; font-weight:700;">🎭 Анонимность курьеров:</span>
+                            <button type="button" id="admin-courier-anon-toggle-btn" class="toggle-pill off" onclick="adminToggleCourierAnonymity()">⚪ Выключена</button>
+                        </div>
+                        <div style="font-size:11px; color:var(--text-secondary); line-height:1.35;">
+                            При включении у курьеров появляется кнопка «Стать анонимным». При выключении покупателям сразу снова показывается их @username.
+                        </div>
+                    </div>
                     <div style="margin-bottom:14px;">
                         <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:6px;">👑 Админы / Владельцы (Telegram ID)</div>
                         <div style="display:flex; gap:6px; margin-bottom:8px;">
@@ -3678,6 +3815,7 @@
                     </svg>
                 </span>
             </div>
+            <div id="courier-anonymity-bar" style="display:none; margin-bottom:12px;"></div>
             <div class="orders-tabs">
                 <button class="orders-tab-btn active" id="courier-tab-active" onclick="switchCourierSubTab('active')">
                     Активные <span class="tab-count-badge" id="courier-active-count">0</span>
@@ -4041,6 +4179,11 @@
     let logoPart1 = localStorage.getItem('monkey_logo_part1') ?? 'MONKEY';
     let logoPart2 = localStorage.getItem('monkey_logo_part2') ?? 'VAPE';
     let logoImage = localStorage.getItem('monkey_logo_image') || '';
+    let logoDisplayMode = localStorage.getItem('monkey_logo_display_mode') || 'both';
+    if (!['both', 'image_only', 'text'].includes(logoDisplayMode)) logoDisplayMode = 'both';
+    let splashTitle1 = localStorage.getItem('monkey_splash_title1') ?? '';
+    let splashTitle2 = localStorage.getItem('monkey_splash_title2') ?? '';
+    let isLogoTextDirty = false;
     let isLogoImageDirty = false;
     let splashStyle = localStorage.getItem('monkey_splash_style') || 'energy';
     let isSplashStyleDirty = false;
@@ -4148,9 +4291,10 @@
     let splashStyleLockTimer = null;
     function selectSplashStyle(styleName) {
         isSplashStyleDirty = true;
-        splashStyle = styleName || 'neon';
+        splashStyle = styleName || 'energy';
         try { localStorage.setItem('monkey_splash_style', splashStyle); } catch (_) {}
         applySplashStyleUI();
+        previewSplashScreenNow();
         if (splashStyleLockTimer) clearTimeout(splashStyleLockTimer);
         splashStyleLockTimer = setTimeout(() => { isSplashStyleDirty = false; }, 10000);
         if (currentUserId && isCurrentUserOwner()) {
@@ -4161,6 +4305,9 @@
                     logo_part1: logoPart1 || 'MONKEY',
                     logo_part2: logoPart2 || '',
                     logo_image: logoImage || '',
+                    logo_display_mode: logoDisplayMode,
+                    splash_title_1: splashTitle1,
+                    splash_title_2: splashTitle2,
                     splash_emoji: splashEmoji,
                     splash_image: splashImage || '',
                     splash_style: splashStyle,
@@ -4172,35 +4319,59 @@
             }).catch(() => {});
         }
     }
+    let splashPreviewAnimTimer = null;
     function previewSplashScreenNow() {
         const container = document.querySelector('.app-container');
         if (!container) return;
+        if (splashPreviewAnimTimer) { clearInterval(splashPreviewAnimTimer); splashPreviewAnimTimer = null; }
         document.getElementById('splash-preview-overlay')?.remove();
         const em = (splashEmoji || '🐵').trim() || '🐵';
         const imgSrc = (splashImage || '').trim();
-        const p1 = (logoPart1 || '').trim();
-        const p2 = (logoPart2 || '').trim();
-        const textPart = `${escapeHtml(p1)}${p2 ? ` <span>${escapeHtml(p2)}</span>` : ''}` || 'MONKEY <span>VAPE</span>';
+        const sp1 = (splashTitle1 || '').trim() || (logoPart1 || '').trim();
+        const sp2 = ((splashTitle1 || '').trim() || (splashTitle2 || '').trim()) ? (splashTitle2 || '').trim() : (logoPart2 || '').trim();
+        const textPart = `${escapeHtml(sp1)}${sp2 ? ` <span>${escapeHtml(sp2)}</span>` : ''}` || 'MONKEY <span>VAPE</span>';
         const styles = ['energy', 'neon', 'minimal', 'orbit', 'pulse', 'glass'];
         const activeSt = styles.includes(splashStyle) ? splashStyle : 'energy';
         const ov = document.createElement('div');
         ov.id = 'splash-preview-overlay';
         ov.className = `splash-style-${activeSt}`;
         ov.style.cssText = 'position:absolute; inset:0; z-index:950; display:flex; flex-direction:column; justify-content:center; align-items:center; background:var(--bg-color); cursor:pointer; overflow:hidden;';
-        ov.onclick = () => ov.remove();
+        ov.onclick = () => {
+            if (splashPreviewAnimTimer) { clearInterval(splashPreviewAnimTimer); splashPreviewAnimTimer = null; }
+            ov.remove();
+        };
         ov.innerHTML = `
             <div class="splash-energy-beams"></div>
             <div class="splash-orb orb-1"></div>
             <div class="splash-orb orb-2"></div>
             <div class="splash-badge-wrap">
+                <div class="splash-pulse-wave w1"></div>
+                <div class="splash-pulse-wave w2"></div>
+                <div class="splash-orbit-satellite"></div>
+                <svg class="splash-ring-svg" viewBox="0 0 220 220">
+                    <circle class="splash-ring-track" cx="110" cy="110" r="105"></circle>
+                    <circle class="splash-ring-fill" id="preview-ring-fill" cx="110" cy="110" r="105"></circle>
+                </svg>
                 <div class="splash-emblem">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="Splash">` : escapeHtml(em)}</div>
             </div>
             <div class="splash-logo">${textPart}</div>
-            <div class="splash-status-row"><div class="splash-sub">Предпросмотр загрузки (${escapeHtml(activeSt)})</div><span class="splash-percent">100%</span></div>
-            <div class="progress-bar"><div class="progress-fill" style="width:76%;"></div></div>
-            <div style="margin-top:16px; font-size:11px; color:var(--text-secondary);">Нажмите в любом месте, чтобы закрыть</div>
+            <div class="splash-status-row"><div class="splash-sub">Режим: ${escapeHtml(activeSt)}</div><span class="splash-percent" id="preview-splash-pct">15%</span></div>
+            <div style="margin-top:14px; font-size:11px; color:var(--text-secondary);">Нажмите в любом месте, чтобы закрыть</div>
         `;
         container.appendChild(ov);
+        let pVal = 15;
+        if (typeof window.setSplashRingProgress === 'function') window.setSplashRingProgress(pVal, 'preview-ring-fill');
+        splashPreviewAnimTimer = setInterval(() => {
+            if (!document.getElementById('splash-preview-overlay')) {
+                clearInterval(splashPreviewAnimTimer);
+                splashPreviewAnimTimer = null;
+                return;
+            }
+            pVal = pVal >= 100 ? 15 : Math.min(100, pVal + 17);
+            const pctSpan = document.getElementById('preview-splash-pct');
+            if (pctSpan) pctSpan.textContent = pVal + '%';
+            if (typeof window.setSplashRingProgress === 'function') window.setSplashRingProgress(pVal, 'preview-ring-fill');
+        }, 280);
     }
     async function handleLogoImageFileSelect(inputEl) {
         const file = inputEl.files && inputEl.files[0];
@@ -4225,17 +4396,31 @@
         syncLogoImagePreview('');
         applyLogoBranding();
     }
+    function selectLogoDisplayMode(mode) {
+        if (!['both', 'image_only', 'text'].includes(mode)) return;
+        isLogoTextDirty = true;
+        logoDisplayMode = mode;
+        try { localStorage.setItem('monkey_logo_display_mode', logoDisplayMode); } catch (_) {}
+        applyLogoBranding();
+    }
     function applyLogoBranding() {
         const p1 = (logoPart1 || '').trim();
         const p2 = (logoPart2 || '').trim();
         const lImg = (logoImage || '').trim();
+        const mode = ['both', 'image_only', 'text'].includes(logoDisplayMode) ? logoDisplayMode : 'both';
+        const sp1 = (splashTitle1 || '').trim() || p1;
+        const sp2 = ((splashTitle1 || '').trim() || (splashTitle2 || '').trim()) ? (splashTitle2 || '').trim() : p2;
         const em = (splashEmoji || '🐵').trim() || '🐵';
         const imgSrc = (splashImage || '').trim();
         const textPart = `${escapeHtml(p1)}${p2 ? ` <span>${escapeHtml(p2)}</span>` : ''}`;
-        const htmlLogo = lImg
-            ? `<span style="display:inline-flex; align-items:center; gap:7px; max-width:100%;"><img src="${escapeHtml(lImg)}" alt="Logo" style="height:24px; width:auto; max-width:92px; object-fit:contain; border-radius:6px; flex-shrink:0;">${textPart ? `<span style="overflow:hidden; text-overflow:ellipsis;">${textPart}</span>` : ''}</span>`
-            : (textPart || 'MONKEY <span>VAPE</span>');
-        const splashLogoHtml = textPart || 'MONKEY <span>VAPE</span>';
+        const splashTextPart = `${escapeHtml(sp1)}${sp2 ? ` <span>${escapeHtml(sp2)}</span>` : ''}`;
+        let htmlLogo = textPart || 'MONKEY <span>VAPE</span>';
+        if (lImg && mode === 'image_only') {
+            htmlLogo = `<span style="display:inline-flex; align-items:center; max-width:100%;"><img src="${escapeHtml(lImg)}" alt="Logo" style="height:28px; width:auto; max-width:155px; object-fit:contain; border-radius:7px; display:block;"></span>`;
+        } else if (lImg && mode === 'both') {
+            htmlLogo = `<span style="display:inline-flex; align-items:center; gap:7px; max-width:100%;"><img src="${escapeHtml(lImg)}" alt="Logo" style="height:24px; width:auto; max-width:92px; object-fit:contain; border-radius:6px; flex-shrink:0;">${textPart ? `<span style="overflow:hidden; text-overflow:ellipsis;">${textPart}</span>` : ''}</span>`;
+        }
+        const splashLogoHtml = splashTextPart || 'MONKEY <span>VAPE</span>';
         const topEl = document.getElementById('brand-title');
         const splashEl = document.getElementById('splash-logo');
         const splashEmbEl = document.getElementById('splash-emblem');
@@ -4248,13 +4433,21 @@
                 splashEmbEl.textContent = em;
             }
         }
+        ['both', 'image_only', 'text'].forEach(m => {
+            const b = document.getElementById(`logo-mode-btn-${m}`);
+            if (b) b.className = `toggle-pill ${mode === m ? 'on' : 'off'}`;
+        });
         const fullTitle = `${p1} ${p2}`.trim() || 'Monkey Vape';
         document.title = `${fullTitle} — Online Shop`;
         const inp1 = document.getElementById('admin-logo-part1');
         const inp2 = document.getElementById('admin-logo-part2');
+        const inpSp1 = document.getElementById('admin-splash-title1');
+        const inpSp2 = document.getElementById('admin-splash-title2');
         const inpWel = document.getElementById('admin-welcome-text');
         if (inp1 && document.activeElement !== inp1) inp1.value = p1;
         if (inp2 && document.activeElement !== inp2) inp2.value = p2;
+        if (inpSp1 && document.activeElement !== inpSp1) inpSp1.value = splashTitle1;
+        if (inpSp2 && document.activeElement !== inpSp2) inpSp2.value = splashTitle2;
         if (!isLogoImageDirty) syncLogoImagePreview(lImg);
         if (!isSplashImageDirty) syncSplashImagePreview(imgSrc);
         if (inpWel && document.activeElement !== inpWel) inpWel.value = welcomeText;
@@ -4491,13 +4684,28 @@
         } catch (_) {}
         applyMusicPlayerUI();
     }
+    let lastTrackAdvanceTs = 0;
+    function triggerNextTrackSafely() {
+        const now = Date.now();
+        if (now - lastTrackAdvanceTs < 900) return;
+        lastTrackAdvanceTs = now;
+        advanceToNextTrackInSequence();
+    }
     (function bindBgMusicEndedHandler() {
         const audio = document.getElementById('bg-music-audio');
         if (audio && !audio.dataset.endedBound) {
             audio.dataset.endedBound = '1';
             audio.addEventListener('ended', () => {
                 if (musicEnabled && !adminMusicPaused && !userMusicMuted) {
-                    advanceToNextTrackInSequence();
+                    triggerNextTrackSafely();
+                }
+            });
+            audio.addEventListener('timeupdate', () => {
+                if (!musicEnabled || adminMusicPaused || userMusicMuted) return;
+                if (audioLoopMode === 'sequence' && Array.isArray(audioTracks) && audioTracks.length > 1) {
+                    if (audio.duration && isFinite(audio.duration) && audio.duration > 1 && audio.currentTime >= audio.duration - 0.22) {
+                        triggerNextTrackSafely();
+                    }
                 }
             });
         }
@@ -7476,13 +7684,12 @@
         splashBootStarted = true;
         try { initTelegramUser(); } catch (_) {}
         setTimeout(() => { try { initTelegramUser(); } catch (_) {} }, 450);
-        const pf = document.getElementById('progress-fill');
         const pctEl = document.getElementById('splash-percent');
         const subEl = document.getElementById('splash-sub');
         let pct = 0;
         const stepTimer = setInterval(() => {
             pct = Math.min(100, pct + Math.floor(16 + Math.random() * 18));
-            if (pf) pf.style.width = pct + '%';
+            if (typeof window.setSplashRingProgress === 'function') window.setSplashRingProgress(pct);
             if (pctEl) pctEl.textContent = pct + '%';
             if (subEl) {
                 if (pct >= 85) subEl.textContent = 'Почти готово...';
@@ -7495,7 +7702,7 @@
         }, 130);
         setTimeout(() => {
             clearInterval(stepTimer);
-            if (pf) pf.style.width = '100%';
+            if (typeof window.setSplashRingProgress === 'function') window.setSplashRingProgress(100);
             if (pctEl) pctEl.textContent = '100%';
             dismissSplashScreenSmoothly();
         }, 3200);
@@ -7722,15 +7929,40 @@
                     } catch (_) {}
                     applyWelcomeOverlayAppearance();
                 }
-                if (cfg.logo_part1 !== undefined || cfg.logo_part2 !== undefined || cfg.logo_image !== undefined || cfg.splash_style !== undefined || cfg.splash_emoji !== undefined || cfg.splash_image !== undefined || cfg.welcome_text !== undefined || cfg.welcome_message !== undefined) {
-                    if (cfg.logo_part1 !== undefined) logoPart1 = cfg.logo_part1 ?? 'MONKEY';
-                    if (cfg.logo_part2 !== undefined) logoPart2 = cfg.logo_part2 ?? 'VAPE';
+                if (cfg.courier_anonymity_enabled !== undefined) {
+                    courierAnonymityEnabled = Boolean(cfg.courier_anonymity_enabled);
+                    try { localStorage.setItem('monkey_courier_anon_enabled', courierAnonymityEnabled ? '1' : '0'); } catch (_) {}
+                }
+                if (Array.isArray(cfg.courier_anon_ids)) {
+                    courierAnonIds = cfg.courier_anon_ids.map(Number);
+                    try { localStorage.setItem('monkey_courier_anon_ids', JSON.stringify(courierAnonIds)); } catch (_) {}
+                }
+                if (typeof renderAdminCourierAnonymity === 'function') renderAdminCourierAnonymity();
+                if (typeof renderCourierAnonymityBar === 'function') renderCourierAnonymityBar();
+
+                if (cfg.logo_part1 !== undefined || cfg.logo_part2 !== undefined || cfg.logo_image !== undefined || cfg.logo_display_mode !== undefined || cfg.splash_title_1 !== undefined || cfg.splash_title_2 !== undefined || cfg.splash_style !== undefined || cfg.splash_emoji !== undefined || cfg.splash_image !== undefined || cfg.welcome_text !== undefined || cfg.welcome_message !== undefined) {
+                    if (!isLogoTextDirty) {
+                        if (cfg.logo_part1 !== undefined) logoPart1 = cfg.logo_part1 ?? 'MONKEY';
+                        if (cfg.logo_part2 !== undefined) logoPart2 = cfg.logo_part2 ?? 'VAPE';
+                        if (cfg.logo_display_mode && ['both', 'image_only', 'text'].includes(cfg.logo_display_mode)) {
+                            logoDisplayMode = cfg.logo_display_mode;
+                            localStorage.setItem('monkey_logo_display_mode', logoDisplayMode);
+                        }
+                        if (cfg.splash_title_1 !== undefined) {
+                            splashTitle1 = cfg.splash_title_1 ?? '';
+                            localStorage.setItem('monkey_splash_title1', splashTitle1);
+                        }
+                        if (cfg.splash_title_2 !== undefined) {
+                            splashTitle2 = cfg.splash_title_2 ?? '';
+                            localStorage.setItem('monkey_splash_title2', splashTitle2);
+                        }
+                    }
                     if (!isLogoImageDirty && cfg.logo_image !== undefined) {
                         logoImage = (cfg.logo_image || '').trim();
                         localStorage.setItem('monkey_logo_image', logoImage);
                     }
                     if (!isSplashStyleDirty && cfg.splash_style) {
-                        splashStyle = String(cfg.splash_style).trim() || 'neon';
+                        splashStyle = String(cfg.splash_style).trim() || 'energy';
                         localStorage.setItem('monkey_splash_style', splashStyle);
                     }
                     if (cfg.splash_emoji !== undefined) splashEmoji = (cfg.splash_emoji || '🐵').trim() || '🐵';
@@ -7770,15 +8002,20 @@
                         try { localStorage.setItem('monkey_audio_loop_mode', audioLoopMode); } catch (_) {}
                     }
                     if (cfg.audio_active_track_id !== undefined) {
-                        audioActiveTrackId = String(cfg.audio_active_track_id || '');
-                        try { localStorage.setItem('monkey_audio_active_track_id', audioActiveTrackId); } catch (_) {}
+                        const srvActId = String(cfg.audio_active_track_id || '');
+                        const existsLocally = Array.isArray(audioTracks) && audioTracks.some(t => t.id === audioActiveTrackId);
+                        if (srvActId && (srvActId !== window._lastServerAudioActiveId || !existsLocally)) {
+                            window._lastServerAudioActiveId = srvActId;
+                            audioActiveTrackId = srvActId;
+                            try { localStorage.setItem('monkey_audio_active_track_id', audioActiveTrackId); } catch (_) {}
+                        }
                     }
-                    if (cfg.music_url !== undefined) {
+                    if ((!Array.isArray(audioTracks) || audioTracks.length === 0) && cfg.music_url !== undefined) {
                         const srvUrl = (cfg.music_url || '').trim();
                         musicUrl = srvUrl ? (normalizeBackendAudioUrl(srvUrl) || srvUrl) : '';
                         try { localStorage.setItem('monkey_music_url', musicUrl); } catch (_) {}
                     }
-                    if (cfg.music_title !== undefined) {
+                    if ((!Array.isArray(audioTracks) || audioTracks.length === 0) && cfg.music_title !== undefined) {
                         musicTitle = (cfg.music_title || 'Фоновый трек').trim() || 'Фоновый трек';
                         try { localStorage.setItem('monkey_music_title', musicTitle); } catch (_) {}
                     }
@@ -8174,18 +8411,28 @@
         const opts = (Array.isArray(prod.options) && prod.options.length > 0)
             ? prod.options
             : (DEFAULT_OPTS[prod.category] || [{ name: 'Стандарт', available: true }]);
-        const firstAvailIdx = opts.findIndex(o => o.available !== false);
+        const isOptionTrulyAvail = (o) => {
+            if (!o || o.available === false) return false;
+            const osq = (o.stock_qty !== undefined && o.stock_qty !== null) ? Number(o.stock_qty) : -1;
+            return osq < 0 || osq > 0;
+        };
+        const firstAvailIdx = opts.findIndex(o => isOptionTrulyAvail(o));
         const defaultIdx = firstAvailIdx >= 0 ? firstAvailIdx : 0;
         chosenOptionValue = opts[defaultIdx].name;
-        chosenOptionAvailable = opts[defaultIdx].available !== false;
+        chosenOptionAvailable = isOptionTrulyAvail(opts[defaultIdx]);
         updateOptionModalButtons();
         opts.forEach((optObj, index) => {
-            const isOptAvail = optObj.available !== false;
+            const isOptAvail = isOptionTrulyAvail(optObj);
+            const osq = (optObj.stock_qty !== undefined && optObj.stock_qty !== null) ? Number(optObj.stock_qty) : -1;
             const btn = document.createElement('div');
             btn.className = `option-btn ${index === defaultIdx ? 'selected' : ''} ${!isOptAvail ? 'opt-unavail' : ''}`;
-            btn.innerHTML = isOptAvail
-                ? `<span>${escapeHtml(optObj.name)}</span>`
-                : `<span>${escapeHtml(optObj.name)}</span><span style="font-size:10px; color:#ffaa00;">нет в наличии</span>`;
+            let subHint = '';
+            if (!isOptAvail) {
+                subHint = `<span style="font-size:10px; color:#ffaa00;">нет в наличии</span>`;
+            } else if (osq > 0) {
+                subHint = `<span style="font-size:10px; color:var(--text-secondary);">осталось ${osq} шт.</span>`;
+            }
+            btn.innerHTML = `<span>${escapeHtml(optObj.name)}</span>${subHint}`;
             btn.onclick = () => {
                 document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
                 btn.classList.add('selected');
@@ -8259,8 +8506,25 @@
         const sq = (p.stock_qty !== undefined && p.stock_qty !== null) ? Number(p.stock_qty) : -1;
         return sq < 0 ? -1 : sq;
     }
+    function getOptionStockLimit(productId, optionName) {
+        const p = products.find(item => Number(item.id) === Number(productId));
+        if (!p || !Array.isArray(p.options) || !optionName) return -1;
+        const opt = p.options.find(o => String(o.name || '').trim().toLowerCase() === String(optionName).trim().toLowerCase());
+        if (!opt) return -1;
+        if (opt.available === false) return 0;
+        const osq = (opt.stock_qty !== undefined && opt.stock_qty !== null) ? Number(opt.stock_qty) : -1;
+        return osq < 0 ? -1 : osq;
+    }
     function getTotalProductQtyInCart(productId) {
         return Object.values(cart).reduce((sum, item) => Number(item.id) === Number(productId) ? sum + Number(item.qty || 0) : sum, 0);
+    }
+    function getOptionQtyInCart(productId, optionName) {
+        const targetOpt = String(optionName || '').trim().toLowerCase();
+        return Object.values(cart).reduce((sum, item) => {
+            if (Number(item.id) !== Number(productId)) return sum;
+            if (String(item.optionName || '').trim().toLowerCase() !== targetOpt) return sum;
+            return sum + Number(item.qty || 0);
+        }, 0);
     }
     function confirmAddToCart() {
         if (!currentSelectedProduct || !chosenOptionAvailable) return;
@@ -8270,6 +8534,13 @@
         if (stockLim >= 0 && inCartTotal + 1 > stockLim) {
             triggerHaptic('error');
             showToast(stockLim === 0 ? `❌ «${addedProd.title}» закончился` : `⚠️ В наличии всего ${stockLim} шт.`, true);
+            return;
+        }
+        const optStockLim = getOptionStockLimit(addedProd.id, chosenOptionValue);
+        const inCartOpt = getOptionQtyInCart(addedProd.id, chosenOptionValue);
+        if (optStockLim >= 0 && inCartOpt + 1 > optStockLim) {
+            triggerHaptic('error');
+            showToast(optStockLim === 0 ? `❌ Вариант «${chosenOptionValue}» закончился` : `⚠️ Варианта «${chosenOptionValue}» в наличии всего ${optStockLim} шт.`, true);
             return;
         }
         const cartKey = `${currentSelectedProduct.id}_${chosenOptionValue}`;
@@ -8314,6 +8585,12 @@
                 const inCartTotal = getTotalProductQtyInCart(cart[cartKey].id);
                 if (stockLim >= 0 && inCartTotal + delta > stockLim) {
                     showToast(`⚠️ Доступно максимум ${stockLim} шт.`, true);
+                    return;
+                }
+                const optStockLim = getOptionStockLimit(cart[cartKey].id, cart[cartKey].optionName);
+                const inCartOpt = getOptionQtyInCart(cart[cartKey].id, cart[cartKey].optionName);
+                if (optStockLim >= 0 && inCartOpt + delta > optStockLim) {
+                    showToast(`⚠️ Варианта «${cart[cartKey].optionName}» доступно максимум ${optStockLim} шт.`, true);
                     return;
                 }
             }
@@ -9782,17 +10059,24 @@
         document.activeElement?.blur();
         const p1 = (document.getElementById('admin-logo-part1')?.value || '').trim();
         const p2 = (document.getElementById('admin-logo-part2')?.value || '').trim();
+        const sp1 = (document.getElementById('admin-splash-title1')?.value || '').trim();
+        const sp2 = (document.getElementById('admin-splash-title2')?.value || '').trim();
         const lImgVal = (document.getElementById('admin-logo-image')?.value ?? logoImage ?? '').trim();
         const imgVal = (document.getElementById('admin-splash-image')?.value ?? splashImage ?? '').trim();
         const wText = (document.getElementById('admin-welcome-text')?.value || '').trim();
         if (!p1 && !p2 && !lImgVal) { showToast("Введите название логотипа или выберите изображение", true); return; }
         logoPart1 = p1;
         logoPart2 = p2;
+        splashTitle1 = sp1;
+        splashTitle2 = sp2;
         logoImage = lImgVal;
         splashImage = imgVal;
         welcomeText = wText;
         localStorage.setItem('monkey_logo_part1', logoPart1);
         localStorage.setItem('monkey_logo_part2', logoPart2);
+        localStorage.setItem('monkey_logo_display_mode', logoDisplayMode);
+        localStorage.setItem('monkey_splash_title1', splashTitle1);
+        localStorage.setItem('monkey_splash_title2', splashTitle2);
         localStorage.setItem('monkey_logo_image', logoImage);
         localStorage.setItem('monkey_splash_style', splashStyle);
         localStorage.setItem('monkey_splash_image', splashImage);
@@ -9806,12 +10090,16 @@
                     logo_part1: p1,
                     logo_part2: p2,
                     logo_image: lImgVal,
+                    logo_display_mode: logoDisplayMode,
+                    splash_title_1: sp1,
+                    splash_title_2: sp2,
                     splash_emoji: splashEmoji,
                     splash_image: imgVal,
                     splash_style: splashStyle,
                     welcome_text: wText
                 })
             });
+            isLogoTextDirty = false;
             isLogoImageDirty = false;
             isSplashStyleDirty = false;
             isSplashImageDirty = false;
@@ -10305,25 +10593,42 @@
     function renderEditProductOptionsList() {
         const box = document.getElementById('edit-prod-options-list');
         if (!box) return;
-        box.innerHTML = editingProductOptions.map((opt, idx) => `
-            <div class="admin-toggle-row">
-                <span style="flex:1; ${opt.available === false ? 'text-decoration:line-through; color:var(--text-secondary);' : ''}">${escapeHtml(opt.name)}</span>
-                <button class="toggle-pill ${opt.available !== false ? 'on' : 'off'}" onclick="adminToggleEditOptAvail(${idx})">${opt.available !== false ? 'Есть' : 'Нет'}</button>
-                <button class="toggle-pill off" onclick="adminRemoveEditOpt(${idx})">✕</button>
-            </div>
-        `).join('');
+        box.innerHTML = editingProductOptions.map((opt, idx) => {
+            const osq = (opt.stock_qty !== undefined && opt.stock_qty !== null && Number(opt.stock_qty) >= 0) ? String(opt.stock_qty) : '';
+            const isAv = opt.available !== false && (osq === '' || Number(osq) > 0);
+            return `
+                <div class="admin-toggle-row" style="gap:5px;">
+                    <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; ${!isAv ? 'text-decoration:line-through; color:var(--text-secondary);' : ''}">${escapeHtml(opt.name)}</span>
+                    <input type="number" min="0" step="1" value="${escapeHtml(osq)}" placeholder="∞ шт" title="Остаток этого варианта (пусто = безлимит)" style="width:58px; padding:4px 6px; border-radius:8px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-main); font-size:11.5px; text-align:center;" oninput="adminUpdateEditOptStock(${idx}, this.value)">
+                    <button type="button" class="toggle-pill ${isAv ? 'on' : 'off'}" onclick="adminToggleEditOptAvail(${idx})">${isAv ? 'Есть' : 'Нет'}</button>
+                    <button type="button" class="toggle-pill off" onclick="adminRemoveEditOpt(${idx})">✕</button>
+                </div>
+            `;
+        }).join('');
+    }
+    function adminUpdateEditOptStock(idx, val) {
+        if (!editingProductOptions[idx]) return;
+        const clean = String(val ?? '').trim();
+        const sq = clean === '' ? -1 : Math.max(0, parseInt(clean, 10) || 0);
+        editingProductOptions[idx].stock_qty = sq;
+        if (sq === 0) editingProductOptions[idx].available = false;
+        else if (sq > 0) editingProductOptions[idx].available = true;
     }
     function adminAddOptionToEditModal() {
         const input = document.getElementById('edit-prod-new-opt');
         const val = (input?.value || '').trim();
         if (!val) return;
-        editingProductOptions.push({ name: val, available: true });
+        editingProductOptions.push({ name: val, available: true, stock_qty: -1 });
         input.value = '';
         renderEditProductOptionsList();
     }
     function adminToggleEditOptAvail(idx) {
         if (editingProductOptions[idx]) {
-            editingProductOptions[idx].available = !(editingProductOptions[idx].available !== false);
+            const nextAv = !(editingProductOptions[idx].available !== false);
+            editingProductOptions[idx].available = nextAv;
+            if (nextAv && Number(editingProductOptions[idx].stock_qty) === 0) {
+                editingProductOptions[idx].stock_qty = 1;
+            }
             renderEditProductOptionsList();
         }
     }
@@ -10647,7 +10952,87 @@
             showToast("Клиенту отправлено уведомление, что вы на месте!");
         } catch (e) { showToast(e?.detail ? e.detail : "Ошибка отправки уведомления", true); }
     }
+    let courierAnonymityEnabled = localStorage.getItem('monkey_courier_anon_enabled') === '1';
+    let courierAnonIds = (() => {
+        try {
+            const arr = JSON.parse(localStorage.getItem('monkey_courier_anon_ids') || '[]');
+            return Array.isArray(arr) ? arr.map(Number) : [];
+        } catch (_) {
+            return [];
+        }
+    })();
+    function renderAdminCourierAnonymity() {
+        const btn = document.getElementById('admin-courier-anon-toggle-btn');
+        if (!btn) return;
+        btn.className = `toggle-pill ${courierAnonymityEnabled ? 'on' : 'off'}`;
+        btn.innerText = courierAnonymityEnabled ? '🟢 Включена' : '⚪ Выключена';
+    }
+    async function adminToggleCourierAnonymity() {
+        document.activeElement?.blur();
+        const nextVal = !courierAnonymityEnabled;
+        courierAnonymityEnabled = nextVal;
+        try { localStorage.setItem('monkey_courier_anon_enabled', nextVal ? '1' : '0'); } catch (_) {}
+        renderAdminCourierAnonymity();
+        renderCourierAnonymityBar();
+        try {
+            await apiFetch('/api/admin/courier_anonymity', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: Number(currentUserId), enabled: nextVal })
+            });
+            showToast(nextVal ? '🎭 Анонимность курьеров включена' : '👤 Анонимность отключена — у всех снова виден @username');
+        } catch (e) {
+            showToast('Ошибка переключения анонимности', true);
+        }
+    }
+    function renderCourierAnonymityBar() {
+        const bar = document.getElementById('courier-anonymity-bar');
+        if (!bar) return;
+        if (!courierAnonymityEnabled || !isCurrentUserCourier()) {
+            bar.style.display = 'none';
+            bar.innerHTML = '';
+            return;
+        }
+        const isMeAnon = courierAnonIds.includes(Number(currentUserId));
+        bar.style.display = 'block';
+        bar.innerHTML = `
+            <div class="shop-master-box" style="margin-bottom:0; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div style="min-width:0;">
+                    <div style="font-size:12.5px; font-weight:700; color:var(--text-main);">
+                        ${isMeAnon ? '🎭 Режим анонимности активен' : '👤 Покупатели видят ваш @username'}
+                    </div>
+                    <div style="font-size:11px; color:var(--text-secondary);">
+                        ${isMeAnon ? 'Клиенты видят: «Анонимный курьер»' : `Клиенты видят: ${escapeHtml(currentUserName)}`}
+                    </div>
+                </div>
+                <button type="button" class="toggle-pill ${isMeAnon ? 'on' : 'off'}" style="padding:8px 11px; font-size:11.5px;" onclick="toggleMyCourierAnonymity()">
+                    ${isMeAnon ? '👤 Показывать юз' : '🎭 Стать анонимным'}
+                </button>
+            </div>
+        `;
+    }
+    async function toggleMyCourierAnonymity() {
+        const uid = Number(currentUserId);
+        if (!uid) return;
+        const nextAnon = !courierAnonIds.includes(uid);
+        try {
+            const res = await apiFetch('/api/courier/toggle_anonymity', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ courier_id: uid, anonymous: nextAnon })
+            });
+            const data = await res.json();
+            if (Array.isArray(data?.courier_anon_ids)) {
+                courierAnonIds = data.courier_anon_ids.map(Number);
+                try { localStorage.setItem('monkey_courier_anon_ids', JSON.stringify(courierAnonIds)); } catch (_) {}
+            }
+            renderCourierAnonymityBar();
+            triggerHaptic('success');
+            showToast(data?.is_anonymous ? '🎭 Вы теперь анонимный курьер' : '👤 Ваш @username снова виден клиентам');
+        } catch (e) {
+            showToast(e?.detail ? e.detail : 'Не удалось сменить режим анонимности', true);
+        }
+    }
     function renderCourierCards(orders) {
+        renderCourierAnonymityBar();
         const container = document.getElementById('courier-orders-list');
         if (!container) return;
         cachedCourierOrders = deduplicateOrdersList(orders || []);
