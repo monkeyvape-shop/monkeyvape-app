@@ -1840,10 +1840,10 @@ async def update_admin_welcome_overlay(data: AdminWelcomeOverlaySchema, request:
 async def update_admin_branding(data: AdminBrandingSchema, request: Request):
     async with aiosqlite.connect(DB_FILE) as db:
         await require_verified_owner(db, request, data.user_id)
-        p1 = data.logo_part1.strip()
-        p2 = data.logo_part2.strip()
+        p1 = str(data.logo_part1 or "")
+        p2 = str(data.logo_part2 or "")
         logo_img = (data.logo_image or "").strip() if data.logo_image is not None else (await get_setting_raw(db, "logo_image", "")).strip()
-        if not p1 and not p2 and not logo_img:
+        if not p1.strip() and not p2.strip() and not logo_img:
             raise HTTPException(status_code=400, detail="Logo cannot be empty")
         await set_setting_raw(db, "logo_part1", p1)
         await set_setting_raw(db, "logo_part2", p2)
@@ -1852,9 +1852,9 @@ async def update_admin_branding(data: AdminBrandingSchema, request: Request):
         if data.logo_display_mode is not None and data.logo_display_mode.strip() in ("both", "image_only", "text"):
             await set_setting_raw(db, "logo_display_mode", data.logo_display_mode.strip())
         if data.splash_title_1 is not None:
-            await set_setting_raw(db, "splash_title_1", data.splash_title_1.strip())
+            await set_setting_raw(db, "splash_title_1", str(data.splash_title_1))
         if data.splash_title_2 is not None:
-            await set_setting_raw(db, "splash_title_2", data.splash_title_2.strip())
+            await set_setting_raw(db, "splash_title_2", str(data.splash_title_2))
         if data.splash_emoji.strip():
             await set_setting_raw(db, "splash_emoji", data.splash_emoji.strip())
         if data.splash_image is not None:
@@ -3655,12 +3655,12 @@ async def cmd_start(message: Message):
                 shared_prod = await pcur.fetchone()
         await db.commit()
     base_personal_url = build_personal_url(uid, uname, is_owner=is_own, is_courier=is_cour)
-    target_url = f"{base_personal_url}&prod={shared_prod[0]}" if shared_prod else base_personal_url
+    target_url = f"{base_personal_url}&prod={shared_prod[0]}&dl_ts={int(time.time())}" if shared_prod else base_personal_url
     try:
         await bot.set_chat_menu_button(chat_id=uid, menu_button=MenuButtonWebApp(text="Магазин", web_app=WebAppInfo(url=base_personal_url)))
     except Exception:
         pass
-    kb = ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=f"🛍 Открыть {brand_name}", web_app=WebAppInfo(url=target_url))]], resize_keyboard=True)
+    kb = ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=f"🛍 Открыть {brand_name}", web_app=WebAppInfo(url=base_personal_url))]], resize_keyboard=True)
     await message.answer(render_welcome_message(welcome_tpl, first_name, brand_name), reply_markup=kb, parse_mode="HTML")
     if shared_prod:
         sp_id, sp_title, sp_price, sp_old, sp_icon = shared_prod
