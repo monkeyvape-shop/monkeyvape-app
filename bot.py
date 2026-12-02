@@ -96,6 +96,7 @@ def load_primary_owner_ids_from_env() -> list[int]:
 FALLBACK_TOKEN = "ВСТАВЬ_СВОЙ_ТОКЕН_ЕСЛИ_ЕГО_НЕТ_В_ENV"
 TOKEN = load_token_from_env() or FALLBACK_TOKEN
 CLAIM_SECRET = ENV_CFG.get("CLAIM_SECRET", "").strip()
+BOT_USERNAME = ENV_CFG.get("BOT_USERNAME", "").strip().lstrip("@")
 
 def load_tunnel_url() -> str:
     env_url = load_public_api_url_from_env()
@@ -770,7 +771,8 @@ async def init_db():
             "ALTER TABLE products ADD COLUMN options_json TEXT DEFAULT ''",
             "ALTER TABLE products ADD COLUMN categories_json TEXT DEFAULT ''",
             "ALTER TABLE products ADD COLUMN stock_qty INTEGER DEFAULT -1",
-            "ALTER TABLE products ADD COLUMN low_stock_threshold INTEGER DEFAULT 0"
+            "ALTER TABLE products ADD COLUMN low_stock_threshold INTEGER DEFAULT 0",
+            "ALTER TABLE products ADD COLUMN promo_only INTEGER DEFAULT 0"
         ]:
             try:
                 await db.execute(col_sql)
@@ -895,7 +897,14 @@ async def auto_schedule_worker():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global BOT_USERNAME
     await init_db()
+    try:
+        me = await bot.get_me()
+        if me and me.username:
+            BOT_USERNAME = me.username.strip()
+    except Exception:
+        pass
     try:
         await bot.set_chat_menu_button(
             menu_button=MenuButtonWebApp(text="Магазин", web_app=WebAppInfo(url=f"{WEBAPP_URL}?api={quote(PUBLIC_TUNNEL_URL)}&v={WEBAPP_CACHE_VER}"))
@@ -1366,6 +1375,7 @@ class AdminProductSaveSchema(BaseModel):
     low_stock: bool = False
     stock_qty: int = -1
     low_stock_threshold: int = 0
+    promo_only: bool = False
     options: list = []
 
 class AdminProductToggleSchema(BaseModel):
@@ -1628,8 +1638,16 @@ async def get_shop_config():
             for r in await cursor.fetchall():
                 promos[r[0]] = {"discount": float(r[1]), "type": r[2] or "rub", "max_uses": int(r[3] or 0), "used_count": int(r[4] or 0)}
 
+        global BOT_USERNAME
+        if not BOT_USERNAME:
+            try:
+                me = await bot.get_me()
+                if me and me.username:
+                    BOT_USERNAME = me.username.strip()
+            except Exception:
+                pass
         products_list = []
-        async with db.execute("SELECT id, title, category, price, old_price, tag, icon, available, image_url, has_discount, low_stock, options_json, categories_json, stock_qty, low_stock_threshold FROM products ORDER BY id ASC") as cursor:
+        async with db.execute("SELECT id, title, category, price, old_price, tag, icon, available, image_url, has_discount, low_stock, options_json, categories_json, stock_qty, low_stock_threshold, promo_only FROM products ORDER BY id ASC") as cursor:
             for pr in await cursor.fetchall():
                 cat = pr[2] or "liquid"
                 cats_arr = parse_product_categories(pr[12] or "", cat)
@@ -1644,10 +1662,12 @@ async def get_shop_config():
                     "image_url": normalize_public_asset_url(pr[8] or ""),
                     "has_discount": bool(pr[9]), "low_stock": bool(pr[10]),
                     "stock_qty": s_qty, "low_stock_threshold": l_thr,
+                    "promo_only": bool(pr[15]) if len(pr) > 15 else False,
                     "options": parse_product_options(pr[11] or "", primary_c)
                 })
 
         return {
+            "bot_username": BOT_USERNAME,
             "shop_open": shop_open_raw == "1", "closed_message": closed_message,
             "season_effect": season_effect, "hit_color": hit_color,
             "ui_theme": ui_theme, "saved_ui_themes": saved_ui_themes,
@@ -2560,6 +2580,7 @@ async def admin_save_product(data: AdminProductSaveSchema, request: Request):
     if s_qty < 0:
         s_qty = -1
     l_thr = max(0, int(data.low_stock_threshold or 0))
+    p_only = 1 if data.promo_only else 0
     any_opt_avail = any(o["available"] for o in clean_opts)
     eff_avail = bool(data.available) and (s_qty < 0 or s_qty > 0) and any_opt_avail
     async with aiosqlite.connect(DB_FILE) as db:
@@ -2569,15 +2590,15 @@ async def admin_save_product(data: AdminProductSaveSchema, request: Request):
                 old_row = await cur.fetchone()
             was_avail = bool(old_row[0]) if old_row else False
             await db.execute(
-                "UPDATE products SET title = ?, category = ?, categories_json = ?, price = ?, old_price = ?, tag = ?, icon = ?, available = ?, image_url = ?, has_discount = ?, low_stock = ?, stock_qty = ?, low_stock_threshold = ?, options_json = ? WHERE id = ?",
-                (data.title.strip(), primary_cat, json.dumps(clean_cats, ensure_ascii=False), float(data.price), float(data.old_price or 0.0), data.tag.strip(), data.icon.strip() or "🧪", 1 if eff_avail else 0, clean_img_url, 1 if data.has_discount else 0, 1 if data.low_stock else 0, s_qty, l_thr, json.dumps(clean_opts, ensure_ascii=False), data.id)
+                "UPDATE products SET title = ?, category = ?, categories_json = ?, price = ?, old_price = ?, tag = ?, icon = ?, available = ?, image_url = ?, has_discount = ?, low_stock = ?, stock_qty = ?, low_stock_threshold = ?, promo_only = ?, options_json = ? WHERE id = ?",
+                (data.title.strip(), primary_cat, json.dumps(clean_cats, ensure_ascii=False), float(data.price), float(data.old_price or 0.0), data.tag.strip(), data.icon.strip() or "🧪", 1 if eff_avail else 0, clean_img_url, 1 if data.has_discount else 0, 1 if data.low_stock else 0, s_qty, l_thr, p_only, json.dumps(clean_opts, ensure_ascii=False), data.id)
             )
             if eff_avail:
                 await notify_stock_subscribers(db, data.id, data.title.strip(), [o["name"] for o in clean_opts if o["available"]], all_restocked=(not was_avail))
         else:
             await db.execute(
-                "INSERT INTO products (title, category, categories_json, price, old_price, tag, icon, available, image_url, has_discount, low_stock, stock_qty, low_stock_threshold, options_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (data.title.strip(), primary_cat, json.dumps(clean_cats, ensure_ascii=False), float(data.price), float(data.old_price or 0.0), data.tag.strip(), data.icon.strip() or "🧪", 1 if eff_avail else 0, clean_img_url, 1 if data.has_discount else 0, 1 if data.low_stock else 0, s_qty, l_thr, json.dumps(clean_opts, ensure_ascii=False))
+                "INSERT INTO products (title, category, categories_json, price, old_price, tag, icon, available, image_url, has_discount, low_stock, stock_qty, low_stock_threshold, promo_only, options_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (data.title.strip(), primary_cat, json.dumps(clean_cats, ensure_ascii=False), float(data.price), float(data.old_price or 0.0), data.tag.strip(), data.icon.strip() or "🧪", 1 if eff_avail else 0, clean_img_url, 1 if data.has_discount else 0, 1 if data.low_stock else 0, s_qty, l_thr, p_only, json.dumps(clean_opts, ensure_ascii=False))
             )
         await db.commit()
     return {"success": True}
@@ -2602,6 +2623,8 @@ async def admin_toggle_product(data: AdminProductToggleSchema, request: Request)
             await db.execute("UPDATE products SET has_discount = CASE WHEN has_discount = 1 THEN 0 ELSE 1 END WHERE id = ?", (data.product_id,))
         elif data.field == "low_stock":
             await db.execute("UPDATE products SET low_stock = CASE WHEN low_stock = 1 THEN 0 ELSE 1 END WHERE id = ?", (data.product_id,))
+        elif data.field == "promo_only":
+            await db.execute("UPDATE products SET promo_only = CASE WHEN promo_only = 1 THEN 0 ELSE 1 END WHERE id = ?", (data.product_id,))
         await db.commit()
     return {"success": True}
 
@@ -3611,25 +3634,43 @@ async def cmd_owner_backup(message: Message):
     except Exception as e:
         await status_msg.edit_text(f"❌ Ошибка: {html.escape(str(e))}", parse_mode="HTML")
 
-@dp.message(F.text == "/start")
+@dp.message(F.text.startswith("/start"))
 async def cmd_start(message: Message):
     uid = message.from_user.id
     first_name = message.from_user.first_name or "друг"
     uname = f"@{message.from_user.username}" if message.from_user.username else first_name
+    start_arg = (message.text or "")[6:].strip()
+    shared_prod = None
+    currency_lbl = "р."
     async with aiosqlite.connect(DB_FILE) as db:
         await db.execute("INSERT OR REPLACE INTO users (user_id, user_name, joined_at) VALUES (?, ?, ?)", (uid, uname, datetime.now().strftime("%d.%m.%Y, %H:%M")))
         is_own = await check_is_owner(db, uid)
         is_cour = await check_is_courier(db, uid)
         brand_name = await get_shop_brand_name(db)
         welcome_tpl = await get_setting_raw(db, "welcome_text", DEFAULT_WELCOME_TEXT)
+        currency_lbl = await get_setting_raw(db, "currency", "р.")
+        if start_arg.startswith("prod_") and start_arg[5:].isdigit():
+            pid = int(start_arg[5:])
+            async with db.execute("SELECT id, title, price, old_price, icon FROM products WHERE id = ?", (pid,)) as pcur:
+                shared_prod = await pcur.fetchone()
         await db.commit()
-    personal_url = build_personal_url(uid, uname, is_owner=is_own, is_courier=is_cour)
+    base_personal_url = build_personal_url(uid, uname, is_owner=is_own, is_courier=is_cour)
+    target_url = f"{base_personal_url}&prod={shared_prod[0]}" if shared_prod else base_personal_url
     try:
-        await bot.set_chat_menu_button(chat_id=uid, menu_button=MenuButtonWebApp(text="Магазин", web_app=WebAppInfo(url=personal_url)))
+        await bot.set_chat_menu_button(chat_id=uid, menu_button=MenuButtonWebApp(text="Магазин", web_app=WebAppInfo(url=base_personal_url)))
     except Exception:
         pass
-    kb = ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=f"🛍 Открыть {brand_name}", web_app=WebAppInfo(url=personal_url))]], resize_keyboard=True)
+    kb = ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=f"🛍 Открыть {brand_name}", web_app=WebAppInfo(url=target_url))]], resize_keyboard=True)
     await message.answer(render_welcome_message(welcome_tpl, first_name, brand_name), reply_markup=kb, parse_mode="HTML")
+    if shared_prod:
+        sp_id, sp_title, sp_price, sp_old, sp_icon = shared_prod
+        price_txt = f"{float(sp_price):.2f} {html.escape(currency_lbl)}"
+        inline_kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=f"🛍 Открыть «{sp_title[:28]}»", web_app=WebAppInfo(url=target_url))]])
+        await message.answer(
+            f"{html.escape(sp_icon or '🛍')} <b>{html.escape(sp_title)}</b>\n💰 Цена: <b>{price_txt}</b>\n\nНажмите кнопку ниже, чтобы открыть этот товар в магазине:",
+            reply_markup=inline_kb,
+            parse_mode="HTML"
+        )
 
 @dp.pre_checkout_query()
 async def handle_stars_pre_checkout(pre_checkout_query: PreCheckoutQuery):
