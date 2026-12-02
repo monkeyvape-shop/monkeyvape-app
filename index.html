@@ -592,13 +592,12 @@
             font-weight: 900;
             letter-spacing: 0.8px;
             color: var(--logo-color-1);
-            white-space: nowrap;
+            white-space: pre;
             overflow: hidden;
             text-overflow: ellipsis;
             min-width: 0;
             flex: 1 1 auto;
-            display: flex;
-            align-items: center;
+            display: block;
         }
         .brand-title span { color: var(--logo-color-2); }
         .top-bar-actions {
@@ -4542,23 +4541,36 @@
         try { localStorage.setItem('monkey_logo_display_mode', logoDisplayMode); } catch (_) {}
         applyLogoBranding();
     }
+    function formatTwoPartLogoHtml(raw1, raw2) {
+        const s1 = String(raw1 ?? '');
+        const s2 = String(raw2 ?? '');
+        const has1 = s1.trim().length > 0;
+        const has2 = s2.trim().length > 0;
+        if (!has1 && !has2) return '';
+        if (has1 && has2) {
+            const needSep = !/\s$/.test(s1) && !/^\s/.test(s2);
+            return `${escapeHtml(s1)}${needSep ? ' ' : ''}<span>${escapeHtml(s2)}</span>`;
+        }
+        return has1 ? escapeHtml(s1) : `<span>${escapeHtml(s2)}</span>`;
+    }
     function applyLogoBranding() {
-        const p1 = (logoPart1 || '').trim();
-        const p2 = (logoPart2 || '').trim();
+        const rawP1 = String(logoPart1 ?? '');
+        const rawP2 = String(logoPart2 ?? '');
         const lImg = (logoImage || '').trim();
         const normLImg = normalizeBackendImageUrl(lImg);
         const mode = ['both', 'image_only', 'text'].includes(logoDisplayMode) ? logoDisplayMode : 'both';
-        const sp1 = (splashTitle1 || '').trim() || p1;
-        const sp2 = ((splashTitle1 || '').trim() || (splashTitle2 || '').trim()) ? (splashTitle2 || '').trim() : p2;
+        const hasCustomSplashTitle = String(splashTitle1 ?? '').trim().length > 0 || String(splashTitle2 ?? '').trim().length > 0;
+        const rawSp1 = hasCustomSplashTitle ? String(splashTitle1 ?? '') : rawP1;
+        const rawSp2 = hasCustomSplashTitle ? String(splashTitle2 ?? '') : rawP2;
         const em = (splashEmoji || '🐵').trim() || '🐵';
         const imgSrc = normalizeBackendImageUrl((splashImage || '').trim());
-        const textPart = `${escapeHtml(p1)}${p2 ? ` <span>${escapeHtml(p2)}</span>` : ''}`;
-        const splashTextPart = `${escapeHtml(sp1)}${sp2 ? ` <span>${escapeHtml(sp2)}</span>` : ''}`;
+        const textPart = formatTwoPartLogoHtml(rawP1, rawP2);
+        const splashTextPart = formatTwoPartLogoHtml(rawSp1, rawSp2);
         let htmlLogo = textPart || 'MONKEY <span>VAPE</span>';
         if (normLImg && mode === 'image_only') {
             htmlLogo = `<span style="display:flex; align-items:center; width:100%;"><img src="${escapeHtml(normLImg)}" alt="Logo" style="width:100%; height:40px; object-fit:cover; object-position:left center; border-radius:10px; display:block;"></span>`;
         } else if (normLImg && mode === 'both') {
-            htmlLogo = `<span style="display:flex; align-items:center; gap:8px; width:100%;"><img src="${escapeHtml(normLImg)}" alt="Logo" style="height:34px; width:auto; max-width:130px; object-fit:contain; border-radius:8px; flex-shrink:0;">${textPart ? `<span style="overflow:hidden; text-overflow:ellipsis;">${textPart}</span>` : ''}</span>`;
+            htmlLogo = `<span style="display:flex; align-items:center; gap:8px; width:100%;"><img src="${escapeHtml(normLImg)}" alt="Logo" style="height:34px; width:auto; max-width:130px; object-fit:contain; border-radius:8px; flex-shrink:0;">${textPart ? `<span style="overflow:hidden; text-overflow:ellipsis; white-space:pre;">${textPart}</span>` : ''}</span>`;
         }
         const splashLogoHtml = splashTextPart || 'MONKEY <span>VAPE</span>';
         const topEl = document.getElementById('brand-title');
@@ -4584,8 +4596,8 @@
         const inpSp1 = document.getElementById('admin-splash-title1');
         const inpSp2 = document.getElementById('admin-splash-title2');
         const inpWel = document.getElementById('admin-welcome-text');
-        if (inp1 && document.activeElement !== inp1) inp1.value = p1;
-        if (inp2 && document.activeElement !== inp2) inp2.value = p2;
+        if (inp1 && document.activeElement !== inp1) inp1.value = rawP1;
+        if (inp2 && document.activeElement !== inp2) inp2.value = rawP2;
         if (inpSp1 && document.activeElement !== inpSp1) inpSp1.value = splashTitle1;
         if (inpSp2 && document.activeElement !== inpSp2) inpSp2.value = splashTitle2;
         if (!isLogoImageDirty) syncLogoImagePreview(lImg);
@@ -6999,6 +7011,7 @@
     let currentUserId = 0, currentUserName = "User", currentUserPhotoUrl = "", currentUserUrlSig = "", avatarLoadedForId = 0;
     let botUsername = localStorage.getItem('monkey_bot_username') || 'MONKEYSHOP_BY_BOT';
     let pendingDeepLinkProductId = 0;
+    let pendingDeepLinkKey = '';
     let ALL_TIME_SLOTS = JSON.parse(localStorage.getItem('monkey_time_slots')) || ['12:00', '14:30', '16:30', '18:10', '21:00'];
     let disabledStations = JSON.parse(localStorage.getItem('monkey_disabled_stations')) || [];
     let disabledTimes = JSON.parse(localStorage.getItem('monkey_disabled_times')) || [];
@@ -7753,11 +7766,27 @@
         const urlParams = new URLSearchParams(window.location.search);
         const uidFromUrl = urlParams.get('uid'), unameFromUrl = urlParams.get('uname'), roleFromUrl = urlParams.get('role'), sigFromUrl = urlParams.get('sig');
         const prodFromUrl = urlParams.get('prod') || urlParams.get('product');
+        const dlTsFromUrl = (urlParams.get('dl_ts') || '').trim();
         const startParamRaw = urlParams.get('tgWebAppStartParam') || window.Telegram?.WebApp?.initDataUnsafe?.start_param || '';
+        let parsedDeepLinkPid = 0;
+        let parsedDeepLinkKey = '';
         if (prodFromUrl && /^\d+$/.test(prodFromUrl.trim())) {
-            pendingDeepLinkProductId = Number(prodFromUrl.trim());
+            parsedDeepLinkPid = Number(prodFromUrl.trim());
+            parsedDeepLinkKey = `prod_${parsedDeepLinkPid}_${dlTsFromUrl || 'legacy'}`;
         } else if (typeof startParamRaw === 'string' && startParamRaw.startsWith('prod_') && /^\d+$/.test(startParamRaw.slice(5))) {
-            pendingDeepLinkProductId = Number(startParamRaw.slice(5));
+            parsedDeepLinkPid = Number(startParamRaw.slice(5));
+            parsedDeepLinkKey = `sp_${startParamRaw}_${dlTsFromUrl || 'once'}`;
+        }
+        if (parsedDeepLinkPid > 0) {
+            let alreadyConsumed = false;
+            try {
+                alreadyConsumed = (localStorage.getItem('monkey_consumed_deeplink') === parsedDeepLinkKey)
+                    || (sessionStorage.getItem('monkey_consumed_deeplink') === parsedDeepLinkKey);
+            } catch (_) {}
+            if (!alreadyConsumed) {
+                pendingDeepLinkProductId = parsedDeepLinkPid;
+                pendingDeepLinkKey = parsedDeepLinkKey;
+            }
         }
         if (sigFromUrl) {
             currentUserUrlSig = sigFromUrl.trim();
@@ -8590,11 +8619,19 @@
         const found = products.find(p => Number(p.id) === Number(pendingDeepLinkProductId));
         if (found) {
             const targetId = pendingDeepLinkProductId;
+            const consumedKey = pendingDeepLinkKey;
             pendingDeepLinkProductId = 0;
+            pendingDeepLinkKey = '';
+            if (consumedKey) {
+                try { localStorage.setItem('monkey_consumed_deeplink', consumedKey); } catch (_) {}
+                try { sessionStorage.setItem('monkey_consumed_deeplink', consumedKey); } catch (_) {}
+            }
             try {
                 const u = new URL(window.location.href);
                 u.searchParams.delete('prod');
                 u.searchParams.delete('product');
+                u.searchParams.delete('dl_ts');
+                u.searchParams.delete('tgWebAppStartParam');
                 window.history.replaceState({}, '', u.toString());
             } catch (_) {}
             openProductModal(targetId);
@@ -10367,14 +10404,14 @@
     }
     async function adminSaveBranding() {
         document.activeElement?.blur();
-        const p1 = (document.getElementById('admin-logo-part1')?.value || '').trim();
-        const p2 = (document.getElementById('admin-logo-part2')?.value || '').trim();
-        const sp1 = (document.getElementById('admin-splash-title1')?.value || '').trim();
-        const sp2 = (document.getElementById('admin-splash-title2')?.value || '').trim();
+        const p1 = String(document.getElementById('admin-logo-part1')?.value ?? '');
+        const p2 = String(document.getElementById('admin-logo-part2')?.value ?? '');
+        const sp1 = String(document.getElementById('admin-splash-title1')?.value ?? '');
+        const sp2 = String(document.getElementById('admin-splash-title2')?.value ?? '');
         const lImgVal = (document.getElementById('admin-logo-image')?.value ?? logoImage ?? '').trim();
         const imgVal = (document.getElementById('admin-splash-image')?.value ?? splashImage ?? '').trim();
         const wText = (document.getElementById('admin-welcome-text')?.value || '').trim();
-        if (!p1 && !p2 && !lImgVal) { showToast("Введите название логотипа или выберите изображение", true); return; }
+        if (!p1.trim() && !p2.trim() && !lImgVal) { showToast("Введите название логотипа или выберите изображение", true); return; }
         logoPart1 = p1;
         logoPart2 = p2;
         splashTitle1 = sp1;
