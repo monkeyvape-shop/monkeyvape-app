@@ -577,8 +577,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
-            padding: 13px 16px;
+            gap: 10px;
+            padding: 11px 16px;
             background-color: color-mix(in srgb, var(--topbar-bg) 82%, transparent);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
@@ -597,15 +597,17 @@
             text-overflow: ellipsis;
             min-width: 0;
             flex: 1 1 auto;
+            display: flex;
+            align-items: center;
         }
         .brand-title span { color: var(--logo-color-2); }
         .top-bar-actions {
             display: flex;
             align-items: center;
             gap: 8px;
-            flex: 0 1 auto;
+            flex: 0 0 auto;
             min-width: 0;
-            max-width: 64%;
+            max-width: 56%;
         }
         .theme-toggle-btn {
             background: color-mix(in srgb, var(--card-bg) 82%, transparent);
@@ -3073,11 +3075,17 @@
     </div>
     <!-- Выбор вкуса/опции товара или подписка на поступление -->
     <div class="modal-overlay" id="option-modal" onclick="closeModal(event)">
-        <div class="modal-card" id="option-modal-card" onclick="event.stopPropagation()">
+        <div class="modal-card" id="option-modal-card" style="position:relative;" onclick="event.stopPropagation()">
             <div class="sheet-handle"></div>
-            <div id="modal-hit-badge" style="display:none; font-size:11px; font-weight:800; margin-bottom:6px;">🔥 ХИТ ПРОДАЖ</div>
-            <div class="modal-title" id="modal-product-title">Название товара</div>
-            <div class="modal-subtitle" id="modal-subtitle-text">Выберите параметр:</div>
+            <button type="button" id="modal-share-prod-btn" title="Скопировать ссылку на товар" onclick="copyCurrentProductShareLink()" style="position:absolute; top:16px; right:18px; width:34px; height:34px; border-radius:11px; background:rgba(255,255,255,0.08); border:1px solid var(--border-color); color:var(--text-secondary); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; transition:transform 0.14s ease, border-color 0.2s ease, color 0.2s ease;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 14 20 9 15 4"></polyline>
+                    <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
+                </svg>
+            </button>
+            <div id="modal-hit-badge" style="display:none; font-size:11px; font-weight:800; margin-bottom:6px; padding-right:42px;">🔥 ХИТ ПРОДАЖ</div>
+            <div class="modal-title" id="modal-product-title" style="padding-right:42px;">Название товара</div>
+            <div class="modal-subtitle" id="modal-subtitle-text" style="padding-right:42px;">Выберите параметр:</div>
             <div class="options-grid" id="modal-options-grid"></div>
             <button class="primary-btn" id="modal-add-cart-btn" onclick="confirmAddToCart()">Добавить в корзину</button>
             <button id="modal-notify-btn" onclick="subscribeToSelectedOption()" style="display:none; width:100%; background:rgba(255,170,0,0.16); border:1px solid #ffaa00; color:#ffaa00; padding:14px; border-radius:16px; font-size:14px; font-weight:700; cursor:pointer;">🔔 Узнать о поступлении</button>
@@ -3123,6 +3131,10 @@
                     <div style="display:flex; align-items:center; font-size:11px; color:var(--text-secondary); padding-top:14px;">
                         Кнопка «⚡ Мало» в списке товаров включает плашку вручную
                     </div>
+                </div>
+                <div class="admin-toggle-row" style="margin-bottom:0; padding:8px 10px;">
+                    <span style="font-size:12px; font-weight:700;">🔥 Только во вкладке «Акции» (скрыть из каталога):</span>
+                    <button type="button" id="edit-prod-promo-only-btn" class="toggle-pill off" onclick="toggleEditProdPromoOnly()">⚪ Нет</button>
                 </div>
                 <!-- Прямой выбор фото с устройства без ссылок -->
                 <input type="file" id="edit-prod-file" accept="image/*" style="display:none;" onchange="handleProductImageFileSelect(this, 'edit')">
@@ -3382,7 +3394,11 @@
                             <input type="number" id="admin-prod-stock-qty" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Кол-во в наличии (пусто = ∞)" min="0" step="1">
                             <div style="display:flex; align-items:center; font-size:11px; color:var(--text-secondary); padding:0 4px;">«Мало» — кнопкой в списке</div>
                         </div>
-                        <button class="primary-btn" style="padding:9px; font-size:12.5px;" onclick="adminAddProduct()">Добавить в каталог</button>
+                        <div class="admin-toggle-row" style="margin-bottom:8px; padding:7px 9px;">
+                            <span style="font-size:11.5px; font-weight:700;">🔥 Разместить только во вкладке «Акции»:</span>
+                            <button type="button" id="admin-prod-promo-only-btn" class="toggle-pill off" onclick="toggleAddProdPromoOnly()">⚪ Нет</button>
+                        </div>
+                        <button class="primary-btn" style="padding:9px; font-size:12.5px;" onclick="adminAddProduct()">Добавить товар</button>
                     </div>
                     <div id="admin-products-list" style="max-height:320px; overflow-y:auto;"></div>
                 </div>
@@ -3423,8 +3439,15 @@
                                 <input type="text" id="admin-spromo-code" class="promo-input" style="font-size:12px;" placeholder="Промокод (необяз.)">
                             </div>
                         </div>
-                        <button type="button" class="primary-btn" style="padding:10px; font-size:12.5px; margin-bottom:8px;" onclick="adminAddStorePromo()">➕ Добавить акцию</button>
-                        <div id="admin-store-promos-list"></div>
+                        <button type="button" class="primary-btn" style="padding:10px; font-size:12.5px; margin-bottom:8px;" onclick="adminAddStorePromo()">➕ Добавить текстовую акцию</button>
+                        <div id="admin-store-promos-list" style="margin-bottom:10px;"></div>
+                        <div style="border-top:1px solid var(--border-color); padding-top:9px; margin-top:4px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                                <span style="font-size:12px; font-weight:700; color:var(--text-main);">🛍 Акционные товары (только в «Акциях»):</span>
+                                <button type="button" class="toggle-pill on" style="padding:4px 8px; font-size:10.5px;" onclick="jumpToCreatePromoOnlyProduct()">+ Товар в акции</button>
+                            </div>
+                            <div id="admin-promo-only-prods-list"></div>
+                        </div>
                     </div>
                 </div>
                 <div id="admin-tab-appearance" style="display: none;">
@@ -4533,9 +4556,9 @@
         const splashTextPart = `${escapeHtml(sp1)}${sp2 ? ` <span>${escapeHtml(sp2)}</span>` : ''}`;
         let htmlLogo = textPart || 'MONKEY <span>VAPE</span>';
         if (normLImg && mode === 'image_only') {
-            htmlLogo = `<span style="display:inline-flex; align-items:center; max-width:100%;"><img src="${escapeHtml(normLImg)}" alt="Logo" style="height:38px; width:auto; max-width:210px; object-fit:contain; border-radius:8px; display:block;"></span>`;
+            htmlLogo = `<span style="display:flex; align-items:center; width:100%;"><img src="${escapeHtml(normLImg)}" alt="Logo" style="width:100%; height:40px; object-fit:cover; object-position:left center; border-radius:10px; display:block;"></span>`;
         } else if (normLImg && mode === 'both') {
-            htmlLogo = `<span style="display:inline-flex; align-items:center; gap:8px; max-width:100%;"><img src="${escapeHtml(normLImg)}" alt="Logo" style="height:30px; width:auto; max-width:110px; object-fit:contain; border-radius:7px; flex-shrink:0;">${textPart ? `<span style="overflow:hidden; text-overflow:ellipsis;">${textPart}</span>` : ''}</span>`;
+            htmlLogo = `<span style="display:flex; align-items:center; gap:8px; width:100%;"><img src="${escapeHtml(normLImg)}" alt="Logo" style="height:34px; width:auto; max-width:130px; object-fit:contain; border-radius:8px; flex-shrink:0;">${textPart ? `<span style="overflow:hidden; text-overflow:ellipsis;">${textPart}</span>` : ''}</span>`;
         }
         const splashLogoHtml = splashTextPart || 'MONKEY <span>VAPE</span>';
         const topEl = document.getElementById('brand-title');
@@ -6974,6 +6997,8 @@
         { name: "Серебро", hex: "#cbd5e1" }
     ];
     let currentUserId = 0, currentUserName = "User", currentUserPhotoUrl = "", currentUserUrlSig = "", avatarLoadedForId = 0;
+    let botUsername = localStorage.getItem('monkey_bot_username') || 'MONKEYSHOP_BY_BOT';
+    let pendingDeepLinkProductId = 0;
     let ALL_TIME_SLOTS = JSON.parse(localStorage.getItem('monkey_time_slots')) || ['12:00', '14:30', '16:30', '18:10', '21:00'];
     let disabledStations = JSON.parse(localStorage.getItem('monkey_disabled_stations')) || [];
     let disabledTimes = JSON.parse(localStorage.getItem('monkey_disabled_times')) || [];
@@ -7727,6 +7752,13 @@
     function initTelegramUser() {
         const urlParams = new URLSearchParams(window.location.search);
         const uidFromUrl = urlParams.get('uid'), unameFromUrl = urlParams.get('uname'), roleFromUrl = urlParams.get('role'), sigFromUrl = urlParams.get('sig');
+        const prodFromUrl = urlParams.get('prod') || urlParams.get('product');
+        const startParamRaw = urlParams.get('tgWebAppStartParam') || window.Telegram?.WebApp?.initDataUnsafe?.start_param || '';
+        if (prodFromUrl && /^\d+$/.test(prodFromUrl.trim())) {
+            pendingDeepLinkProductId = Number(prodFromUrl.trim());
+        } else if (typeof startParamRaw === 'string' && startParamRaw.startsWith('prod_') && /^\d+$/.test(startParamRaw.slice(5))) {
+            pendingDeepLinkProductId = Number(startParamRaw.slice(5));
+        }
         if (sigFromUrl) {
             currentUserUrlSig = sigFromUrl.trim();
             try { localStorage.setItem('monkey_cached_tg_sig', currentUserUrlSig); } catch (_) {}
@@ -8009,6 +8041,10 @@
             const res = await apiFetch(`/api/shop_config`);
             if (res.ok) {
                 const cfg = await res.json();
+                if (cfg.bot_username && String(cfg.bot_username).trim()) {
+                    botUsername = String(cfg.bot_username).trim().replace(/^@+/, '');
+                    try { localStorage.setItem('monkey_bot_username', botUsername); } catch (_) {}
+                }
                 isShopOpen = cfg.shop_open !== undefined ? Boolean(cfg.shop_open) : true;
                 shopClosedMessage = cfg.closed_message || shopClosedMessage;
                 disabledStations = cfg.disabled_stations || [];
@@ -8363,7 +8399,11 @@
                 if (cfg.season_effect && cfg.season_effect !== currentSeasonEffect) startSeasonCanvas(cfg.season_effect);
                 if (Array.isArray(cfg.time_slots) && cfg.time_slots.length > 0) { ALL_TIME_SLOTS = cfg.time_slots; localStorage.setItem('monkey_time_slots', JSON.stringify(ALL_TIME_SLOTS)); }
                 if (cfg.metro_stations) { metroStations = cfg.metro_stations; localStorage.setItem('monkey_metro_map', JSON.stringify(metroStations)); }
-                if (Array.isArray(cfg.products) && cfg.products.length > 0) products = cfg.products;
+                if (Array.isArray(cfg.products) && cfg.products.length > 0) {
+                    products = cfg.products;
+                    tryOpenPendingDeepLinkProduct();
+                    if (document.getElementById('admin-tab-promos')?.style.display !== 'none') renderAdminStorePromosAndCouponSelect();
+                }
                 if (Array.isArray(cfg.banned_users)) BANNED_USER_IDS = cfg.banned_users.map(Number);
                 if (Array.isArray(cfg.owner_ids)) DYNAMIC_OWNER_IDS = cfg.owner_ids.map(Number);
                 if (Array.isArray(cfg.courier_ids)) {
@@ -8523,6 +8563,42 @@
             });
             alert(`🔔 Вы подписались на поступление "${title}". Бот напишет вам, как только товар появится!`);
         } catch (e) { alert("Не удалось оформить подписку."); }
+    }
+    function copyCurrentProductShareLink() {
+        if (!currentSelectedProduct || !currentSelectedProduct.id) return;
+        const cleanBot = (botUsername || 'MONKEYSHOP_BY_BOT').replace(/^@+/, '').trim() || 'MONKEYSHOP_BY_BOT';
+        const shareUrl = `https://t.me/${cleanBot}?start=prod_${currentSelectedProduct.id}`;
+        copyTextToClipboardSafe(shareUrl);
+        triggerHaptic('success');
+        const btn = document.getElementById('modal-share-prod-btn');
+        if (btn) {
+            const origSvg = btn.innerHTML;
+            btn.style.borderColor = 'var(--accent-green)';
+            btn.style.color = 'var(--accent-green)';
+            btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+            if (btn._shareResetTimer) clearTimeout(btn._shareResetTimer);
+            btn._shareResetTimer = setTimeout(() => {
+                btn.style.borderColor = 'var(--border-color)';
+                btn.style.color = 'var(--text-secondary)';
+                btn.innerHTML = origSvg;
+            }, 1800);
+        }
+        showToast(`🔗 Ссылка на «${currentSelectedProduct.title}» скопирована!`);
+    }
+    function tryOpenPendingDeepLinkProduct() {
+        if (!pendingDeepLinkProductId) return;
+        const found = products.find(p => Number(p.id) === Number(pendingDeepLinkProductId));
+        if (found) {
+            const targetId = pendingDeepLinkProductId;
+            pendingDeepLinkProductId = 0;
+            try {
+                const u = new URL(window.location.href);
+                u.searchParams.delete('prod');
+                u.searchParams.delete('product');
+                window.history.replaceState({}, '', u.toString());
+            } catch (_) {}
+            openProductModal(targetId);
+        }
     }
     function openProductModal(productId) {
         const prod = products.find(p => p.id === productId);
@@ -8705,6 +8781,7 @@
     function filterProducts() {
         const query = (document.getElementById('search-input')?.value || '').toLowerCase();
         renderProducts(products.filter(p => {
+            if (p.promo_only) return false;
             const catOk = activeCategory === 'all'
                 ? true
                 : (activeCategory === 'favorites' ? isProductFavorite(p.id) : getProductCategories(p).includes(activeCategory));
@@ -10685,17 +10762,19 @@
         const catNameMap = Object.fromEntries(shopCategories.map(c => [c.id, c.name]));
         container.innerHTML = products.map(p => {
             const stockQty = (p.stock_qty !== undefined && p.stock_qty !== null) ? Number(p.stock_qty) : -1;
-            const isAvail = (p.available !== false) && (stockQty < 0 || stockQty > 0), isHit = p.tag === 'хит', isLow = Boolean(p.low_stock);
+            const isAvail = (p.available !== false) && (stockQty < 0 || stockQty > 0), isHit = p.tag === 'хит', isLow = Boolean(p.low_stock), isPromoOnly = Boolean(p.promo_only);
             const oldP = Number(p.old_price || 0);
             const hasDisc = Boolean(p.has_discount) || oldP > Number(p.price);
             const priceLabel = oldP > Number(p.price)
                 ? `<span style="text-decoration:line-through; color:var(--text-secondary); font-size:11px; margin-right:4px;">${formatMoney(oldP)}</span>${formatMoney(p.price)}`
                 : `${formatMoney(p.price)}`;
             const assignedNames = getProductCategories(p).map(cid => catNameMap[cid]).filter(Boolean);
+            const promoOnlyTag = isPromoOnly ? `<span style="color:var(--accent-green); font-weight:800;">🎁 Только в Акциях</span>` : '';
+            const leftMeta = [promoOnlyTag, assignedNames.length ? ('📂 ' + escapeHtml(assignedNames.join(' • '))) : ''].filter(Boolean).join(' • ');
             const stockInfoTxt = stockQty >= 0
                 ? `📦 Остаток: <b>${stockQty} шт.</b>`
                 : `📦 Остаток: <b>∞</b>`;
-            const catsBadgeHtml = `<div style="font-size:10.5px; color:var(--text-secondary); display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;"><span>${assignedNames.length ? '📂 ' + escapeHtml(assignedNames.join(' • ')) : ''}</span><span>${stockInfoTxt}</span></div>`;
+            const catsBadgeHtml = `<div style="font-size:10.5px; color:var(--text-secondary); display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;"><span>${leftMeta}</span><span>${stockInfoTxt}</span></div>`;
             return `
                 <div class="admin-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
@@ -10705,6 +10784,7 @@
                     ${catsBadgeHtml}
                     <div style="display:flex; gap:5px; justify-content:flex-end; flex-wrap:wrap;">
                         <button class="toggle-pill ${isAvail ? 'on' : 'off'}" onclick="adminToggleProduct(${p.id}, 'available')">${isAvail ? 'В наличии' : 'Нет'}</button>
+                        <button class="toggle-pill ${isPromoOnly ? 'on' : ''}" style="${!isPromoOnly ? 'background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);' : ''}" onclick="adminToggleProduct(${p.id}, 'promo_only')">🎁 В акции</button>
                         <button class="toggle-pill ${isHit ? 'on' : ''}" style="${!isHit ? 'background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);' : ''}" onclick="adminToggleProduct(${p.id}, 'hit')">🔥 Хит</button>
                         <button class="toggle-pill ${hasDisc ? 'off' : ''}" style="${!hasDisc ? 'background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);' : ''}" onclick="adminQuickDiscount(${p.id})">🏷 Скидка</button>
                         <button class="toggle-pill ${isLow ? 'on' : ''}" style="${!isLow ? 'background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);' : ''}" onclick="adminToggleProduct(${p.id}, 'low_stock')">⚡ Мало</button>
@@ -10828,16 +10908,19 @@
         const low_stock_threshold = Math.max(0, parseInt(document.getElementById('admin-prod-low-thr')?.value || '0', 10) || 0);
         if (!title || isNaN(price) || price <= 0) { showToast("Введите название и корректную цену", true); return; }
         const options = draftNewProductOptions.length > 0 ? [...draftNewProductOptions] : [];
+        const promo_only = Boolean(addProdPromoOnlyFlag);
         try {
             await apiFetch(`/api/admin/save_product`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     user_id: Number(currentUserId), id: 0, title, category, categories: cleanCats, price, old_price: 0,
                     tag: '', icon, available: stock_qty !== 0, image_url, has_discount: false, low_stock: false,
-                    stock_qty, low_stock_threshold, options
+                    stock_qty, low_stock_threshold, promo_only, options
                 })
             });
             pendingAddProductImage = '';
+            addProdPromoOnlyFlag = false;
+            syncAddProdPromoOnlyBtn();
             draftNewProductOptions = [];
             renderDraftNewProductOptionsList();
             document.getElementById('admin-prod-title').value = '';
@@ -10863,10 +10946,42 @@
             renderAdminProducts();
         } catch (e) {}
     }
+    let addProdPromoOnlyFlag = false;
+    let editProdPromoOnlyFlag = false;
+    function syncAddProdPromoOnlyBtn() {
+        const btn = document.getElementById('admin-prod-promo-only-btn');
+        if (!btn) return;
+        btn.className = `toggle-pill ${addProdPromoOnlyFlag ? 'on' : 'off'}`;
+        btn.innerText = addProdPromoOnlyFlag ? '🟢 Да (только Акции)' : '⚪ Нет';
+    }
+    function toggleAddProdPromoOnly() {
+        addProdPromoOnlyFlag = !addProdPromoOnlyFlag;
+        syncAddProdPromoOnlyBtn();
+    }
+    function syncEditProdPromoOnlyBtn() {
+        const btn = document.getElementById('edit-prod-promo-only-btn');
+        if (!btn) return;
+        btn.className = `toggle-pill ${editProdPromoOnlyFlag ? 'on' : 'off'}`;
+        btn.innerText = editProdPromoOnlyFlag ? '🟢 Да (только Акции)' : '⚪ Нет';
+    }
+    function toggleEditProdPromoOnly() {
+        editProdPromoOnlyFlag = !editProdPromoOnlyFlag;
+        syncEditProdPromoOnlyBtn();
+    }
+    function jumpToCreatePromoOnlyProduct() {
+        const tabBtn = document.querySelectorAll('.admin-sub-tab')[1];
+        switchAdminTab('products', tabBtn);
+        addProdPromoOnlyFlag = true;
+        syncAddProdPromoOnlyBtn();
+        setTimeout(() => document.getElementById('admin-prod-title')?.focus(), 80);
+        showToast('🔥 Режим акционного товара включён — создайте карточку');
+    }
     function openAdminEditProductModal(productId) {
         const prod = products.find(p => p.id === productId);
         if (!prod) return;
         editingProductCats = getProductCategories(prod);
+        editProdPromoOnlyFlag = Boolean(prod.promo_only);
+        syncEditProdPromoOnlyBtn();
         populateCategorySelects();
         document.getElementById('edit-prod-id').value = prod.id;
         document.getElementById('edit-prod-title').value = prod.title;
@@ -10968,7 +11083,7 @@
                     user_id: Number(currentUserId), id, title, category, categories: cleanCats, price, old_price,
                     tag: prod.tag || '', icon, available: nextAvail,
                     image_url, has_discount: autoDiscount, low_stock: Boolean(prod.low_stock),
-                    stock_qty, low_stock_threshold,
+                    stock_qty, low_stock_threshold, promo_only: Boolean(editProdPromoOnlyFlag),
                     options: editingProductOptions
                 })
             });
@@ -11521,17 +11636,19 @@
                     `;
                 }).join('');
             }
-            const discountedProds = products.filter(p => p.available !== false && (Boolean(p.has_discount) || Number(p.old_price || 0) > Number(p.price)));
-            if (discountedProds.length > 0) {
-                html += `<div style="font-size:13px; font-weight:800; color:var(--accent-green); margin:12px 0 8px 0;">🔥 Товары по акции и со скидкой</div>`;
-                html += `<div class="products-grid">` + discountedProds.map(p => {
+            const promoOnlyProds = products.filter(p => p.available !== false && Boolean(p.promo_only));
+            if (promoOnlyProds.length > 0) {
+                if (Array.isArray(storePromos) && storePromos.length > 0) {
+                    html += `<div style="font-size:13px; font-weight:800; color:var(--accent-green); margin:12px 0 8px 0;">🔥 Специальные акционные наборы</div>`;
+                }
+                html += `<div class="products-grid">` + promoOnlyProds.map(p => {
                     const oldP = Number(p.old_price || 0);
-                    const thumb = buildProductImgTag(p.image_url, p.title, `<span>${escapeHtml(p.icon || '🧪')}</span>`);
+                    const thumb = buildProductImgTag(p.image_url, p.title, `<span>${escapeHtml(p.icon || '🎁')}</span>`);
                     return `
                         <div class="product-card" onclick="openProductModal(${p.id})">
                             <div class="product-img-container">${thumb}</div>
                             <div class="product-title">${escapeHtml(p.title)}</div>
-                            <div class="product-sub-badges"><span class="discount-tag-under">СКИДКА</span></div>
+                            <div class="product-sub-badges"><span class="discount-tag-under">АКЦИЯ</span></div>
                             <div class="product-footer">
                                 <div class="price-block">
                                     ${oldP > Number(p.price) ? `<span class="product-old-price">${formatMoney(oldP)}</span>` : ''}
@@ -11727,6 +11844,20 @@
                 `).join('');
             }
         }
+        const poList = document.getElementById('admin-promo-only-prods-list');
+        if (poList) {
+            const promoProds = products.filter(p => Boolean(p.promo_only));
+            if (!promoProds.length) {
+                poList.innerHTML = '<div style="font-size:11px; color:var(--text-secondary);">Пока нет товаров с отметкой «Только в Акциях»</div>';
+            } else {
+                poList.innerHTML = promoProds.map(p => `
+                    <div class="admin-toggle-row">
+                        <span style="flex:1; font-size:12px;">🎁 <b>${escapeHtml(p.title)}</b> (${formatMoney(p.price)})</span>
+                        <button type="button" class="toggle-pill off" title="Вернуть в обычный каталог" onclick="adminToggleProduct(${p.id}, 'promo_only').then(() => renderAdminStorePromosAndCouponSelect())">Убрать</button>
+                    </div>
+                `).join('');
+            }
+        }
     }
     async function adminIssuePersonalCoupon() {
         document.activeElement?.blur();
@@ -11824,6 +11955,7 @@
     renderPromosScreen();
     renderDraftNewProductOptionsList();
     renderAdminStorePromosAndCouponSelect();
+    tryOpenPendingDeepLinkProduct();
     setTimeout(syncUserRewards, 600);
 </script>
 </body>
