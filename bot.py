@@ -93,19 +93,7 @@ def load_primary_owner_ids_from_env() -> list[int]:
                 if uid > 0 and uid not in ids:
                     ids.append(uid)
         return ids
-    return []
-
-def load_default_courier_ids_from_env() -> list[int]:
-    ids: list[int] = []
-    for env_key in ("DEFAULT_COURIER_IDS", "COURIER_IDS"):
-        if env_key in ENV_CFG:
-            for part in re.split(r"[,;\s\[\]]+", ENV_CFG[env_key]):
-                part = part.strip()
-                if part.isdigit():
-                    uid = int(part)
-                    if uid > 0 and uid not in ids:
-                        ids.append(uid)
-    return ids
+    return [7280921605]
 
 FALLBACK_TOKEN = "ВСТАВЬ_СВОЙ_ТОКЕН_ЕСЛИ_ЕГО_НЕТ_В_ENV"
 TOKEN = load_token_from_env() or FALLBACK_TOKEN
@@ -139,7 +127,7 @@ def normalize_public_asset_url(raw_url: str) -> str:
     return clean
 
 PRIMARY_OWNER_IDS = load_primary_owner_ids_from_env()
-DEFAULT_COURIER_IDS = load_default_courier_ids_from_env()
+DEFAULT_COURIER_IDS = [6658906694, 7280921605]
 DB_FILE = os.path.join(BASE_DIR, "database.db")
 BACKUP_DIR = os.path.join(BASE_DIR, "backups")
 AUDIO_DIR = os.path.join(BASE_DIR, "uploaded_audio")
@@ -2718,19 +2706,6 @@ async def admin_delete_product(data: AdminProductDeleteSchema, request: Request)
         await db.execute("DELETE FROM stock_notifications WHERE product_id = ?", (data.product_id,))
         await db.commit()
     return {"success": True}
-
-@app.get("/api/admin/roles/{user_id}")
-async def get_admin_roles(user_id: int, request: Request):
-    async with aiosqlite.connect(DB_FILE) as db:
-        await require_verified_owner(db, request, user_id)
-        owner_ids = await get_all_owner_ids(db)
-        courier_ids = await get_all_courier_ids(db)
-        banned_users = [int(x) for x in await get_setting_list(db, "banned_users")]
-    return {
-        "owner_ids": owner_ids,
-        "courier_ids": courier_ids,
-        "banned_users": banned_users
-    }
 
 @app.post("/api/admin/manage_role")
 async def admin_manage_role(data: AdminRoleManageSchema, request: Request):
