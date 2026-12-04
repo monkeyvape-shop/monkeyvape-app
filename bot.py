@@ -9,7 +9,9 @@ import io
 import json
 import os
 import re
+import shutil
 import time
+import urllib.request
 from collections import defaultdict
 from datetime import datetime, timedelta
 from contextlib import asynccontextmanager
@@ -127,8 +129,11 @@ def normalize_public_asset_url(raw_url: str) -> str:
 PRIMARY_OWNER_IDS = load_primary_owner_ids_from_env()
 DEFAULT_COURIER_IDS = [6658906694, 7280921605]
 DB_FILE = os.path.join(BASE_DIR, "database.db")
+BACKUP_DIR = os.path.join(BASE_DIR, "backups")
 AUDIO_DIR = os.path.join(BASE_DIR, "uploaded_audio")
 IMAGES_DIR = os.path.join(BASE_DIR, "uploaded_images")
+LICENSE_KEY = ENV_CFG.get("LICENSE_KEY", "").strip()
+LICENSE_SERVER_URL = ENV_CFG.get("LICENSE_SERVER_URL", "").strip().rstrip("/")
 
 ALLOWED_CURRENCIES = ("р.", "₽", "₸", "$", "₴")
 ALLOWED_DELIVERY_MODES = ("metro", "districts", "pickup", "free_address")
@@ -738,7 +743,13 @@ async def init_db():
             f.write(PUBLIC_TUNNEL_URL)
     except Exception:
         pass
+    try:
+        os.makedirs(BACKUP_DIR, exist_ok=True)
+    except Exception:
+        pass
     async with aiosqlite.connect(DB_FILE) as db:
+        await db.execute("PRAGMA journal_mode=WAL;")
+        await db.execute("PRAGMA synchronous=NORMAL;")
         await db.execute("CREATE TABLE IF NOT EXISTS users (user_id INTEGER PRIMARY KEY, user_name TEXT DEFAULT '', joined_at TEXT DEFAULT '')")
         await db.execute("CREATE TABLE IF NOT EXISTS broadcasts (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, text TEXT, sent INTEGER DEFAULT 0, failed INTEGER DEFAULT 0, total INTEGER DEFAULT 0)")
         await db.execute("CREATE TABLE IF NOT EXISTS stock_notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, product_id INTEGER, option_name TEXT DEFAULT '')")
@@ -887,17 +898,72 @@ async def apply_auto_schedule_tick():
         except Exception:
             pass
 
+LAST_AUTO_BACKUP_DATE = ""
+LAST_LICENSE_CHECK_TS = 0.0
+
+def verify_product_license_sync() -> bool:
+    if not LICENSE_SERVER_URL:
+        return True
+    if not LICENSE_KEY:
+        raise RuntimeError("LICENSE_KEY не задан в .env — запуск остановлен.")
+    token_hash = hashlib.sha256((TOKEN or "").encode("utf-8")).hexdigest()[:32]
+    payload = json.dumps({
+        "license_key": LICENSE_KEY,
+        "bot_hash": token_hash,
+        "api_url": PUBLIC_TUNNEL_URL,
+        "ts": int(time.time())
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        f"{LICENSE_SERVER_URL}/api/verify_license",
+        data=payload,
+        headers={"Content-Type": "application/json", "User-Agent": "MonkeyShopGuard/1.0"},
+        method="POST"
+    )
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8") or "{}")
+        if not data.get("valid"):
+            raise RuntimeError(data.get("reason") or "Лицензия недействительна или заблокирована.")
+    return True
+
+def perform_daily_local_backup():
+    global LAST_AUTO_BACKUP_DATE
+    today_key = datetime.now().strftime("%Y-%m-%d")
+    if LAST_AUTO_BACKUP_DATE == today_key or not os.path.exists(DB_FILE):
+        return
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    dst = os.path.join(BACKUP_DIR, f"database_{today_key}.db")
+    shutil.copy2(DB_FILE, dst)
+    LAST_AUTO_BACKUP_DATE = today_key
+    files = sorted([f for f in os.listdir(BACKUP_DIR) if f.startswith("database_") and f.endswith(".db")])
+    while len(files) > 7:
+        oldest = files.pop(0)
+        try:
+            os.remove(os.path.join(BACKUP_DIR, oldest))
+        except Exception:
+            pass
+
 async def auto_schedule_worker():
+    global LAST_LICENSE_CHECK_TS
     while True:
         try:
             await apply_auto_schedule_tick()
+            await asyncio.to_thread(perform_daily_local_backup)
+            if LICENSE_SERVER_URL and (time.time() - LAST_LICENSE_CHECK_TS) >= 43200:
+                await asyncio.to_thread(verify_product_license_sync)
+                LAST_LICENSE_CHECK_TS = time.time()
+        except RuntimeError as lic_err:
+            print(f"[LICENSE GUARD] {lic_err}")
+            os._exit(1)
         except Exception:
             pass
         await asyncio.sleep(60)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global BOT_USERNAME
+    global BOT_USERNAME, LAST_LICENSE_CHECK_TS
+    if LICENSE_SERVER_URL:
+        await asyncio.to_thread(verify_product_license_sync)
+        LAST_LICENSE_CHECK_TS = time.time()
     await init_db()
     try:
         me = await bot.get_me()
@@ -957,11 +1023,8 @@ def resolve_request_telegram_user(request: Request, fallback_uid: int = 0, fallb
     cand_uid = int(hdr_uid_raw) if hdr_uid_raw.isdigit() else 0
     if cand_uid <= 0 and int(fallback_uid or 0) > 0:
         cand_uid = int(fallback_uid)
-    if cand_uid > 0:
-        # Telegram Desktop (PC) often leaves initData empty for ReplyKeyboard/Menu WebApps;
-        # allow valid signed URL or positive Telegram user ID while DB role checks remain enforced.
-        if hdr_sig and not verify_webapp_uid_sig(cand_uid, hdr_sig):
-            pass
+    # Require cryptographic HMAC URL signature when Telegram Desktop leaves initData empty
+    if cand_uid > 0 and hdr_sig and verify_webapp_uid_sig(cand_uid, hdr_sig):
         return cand_uid, (hdr_uname or (fallback_uname or "").strip())
     return 0, ""
 
@@ -1018,7 +1081,9 @@ app.add_middleware(CORSMiddleware, allow_origins=list(ALLOWED_ORIGINS), allow_cr
 
 RATE_LIMIT_GENERAL: dict[str, list[float]] = defaultdict(list)
 RATE_LIMIT_SENSITIVE: dict[str, list[float]] = defaultdict(list)
+RATE_LIMIT_MEDIA: dict[str, list[float]] = defaultdict(list)
 SENSITIVE_PATHS = {"/api/create_order", "/api/admin/upload_image", "/api/admin/upload_music", "/api/admin/broadcast", "/api/admin/send_backup"}
+MEDIA_PREFIXES = ("/api/user_avatar/", "/api/tg_photo/", "/api/tg_audio/")
 
 def _get_client_ip(request: Request) -> str:
     cf_ip = request.headers.get("CF-Connecting-IP", "").strip()
@@ -1047,6 +1112,12 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
             return JSONResponse(status_code=429, content={"detail": "Слишком много запросов. Попробуйте через минуту."})
         gen_hits.append(now_ts)
         RATE_LIMIT_GENERAL[client_ip] = gen_hits
+        if path.startswith(MEDIA_PREFIXES):
+            med_hits = [t for t in RATE_LIMIT_MEDIA[client_ip] if now_ts - t < 60.0]
+            if len(med_hits) >= 45:
+                return JSONResponse(status_code=429, content={"detail": "Слишком много запросов к медиафайлам."})
+            med_hits.append(now_ts)
+            RATE_LIMIT_MEDIA[client_ip] = med_hits
         if path in SENSITIVE_PATHS:
             sens_hits = [t for t in RATE_LIMIT_SENSITIVE[client_ip] if now_ts - t < 60.0]
             if len(sens_hits) >= 15:
@@ -1701,8 +1772,7 @@ async def get_shop_config():
             },
             "time_slots": time_slots, "metro_stations": metro_stations,
             "disabled_stations": disabled_stations, "disabled_times": disabled_times,
-            "promocodes": promos, "products": products_list,
-            "banned_users": banned_users, "owner_ids": owner_ids, "courier_ids": courier_ids
+            "promocodes": promos, "products": products_list
         }
 
 @app.post("/api/admin/donate_config")
@@ -2897,6 +2967,11 @@ async def create_order(order: OrderSchema, request: Request):
         banned = [int(x) for x in await get_setting_list(db, "banned_users")]
         if int(order.user_id) in banned:
             raise HTTPException(status_code=403, detail="Ваш аккаунт заблокирован в магазине.")
+        if not await check_is_courier(db, int(order.user_id)):
+            async with db.execute("SELECT COUNT(*) FROM orders WHERE user_id = ? AND status = 'active'", (int(order.user_id),)) as act_cur:
+                act_row = await act_cur.fetchone()
+                if act_row and int(act_row[0] or 0) >= 3:
+                    raise HTTPException(status_code=429, detail="У вас уже есть 3 активных заказа. Дождитесь их завершения.")
         currency = await get_setting_raw(db, "currency", "р.")
         if currency not in ALLOWED_CURRENCIES:
             currency = "р."
@@ -3420,13 +3495,15 @@ async def update_order_time(data: TimeUpdateSchema, request: Request):
 @app.get("/api/check_role/{user_id}")
 async def check_role(user_id: int, request: Request):
     v_uid, _ = resolve_request_telegram_user(request, user_id)
-    target_uid = v_uid if v_uid > 0 else int(user_id)
+    if v_uid <= 0:
+        return {"role": "client"}
     async with aiosqlite.connect(DB_FILE) as db:
-        if await check_is_owner(db, target_uid):
-            return {"role": "owner"}
-        if await check_is_courier(db, target_uid):
-            return {"role": "courier"}
-    return {"role": "client"}
+        is_banned = int(v_uid) in [int(x) for x in await get_setting_list(db, "banned_users")]
+        if await check_is_owner(db, v_uid):
+            return {"role": "owner", "banned": False}
+        if await check_is_courier(db, v_uid):
+            return {"role": "courier", "banned": is_banned}
+        return {"role": "client", "banned": is_banned}
 
 @dp.message(F.photo)
 async def handle_owner_photo_upload(message: Message):
