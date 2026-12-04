@@ -6980,14 +6980,14 @@
         updateServerStatusBadge(false);
         throw new Error("Server unreachable");
     }
-    const PRIMARY_OWNER_IDS = [7280921605];
-    let DYNAMIC_OWNER_IDS = [7280921605];
+    const PRIMARY_OWNER_IDS = [];
+    let DYNAMIC_OWNER_IDS = [];
     let DYNAMIC_COURIER_IDS = (() => {
         try {
             const saved = JSON.parse(localStorage.getItem('monkey_courier_ids') || 'null');
             if (Array.isArray(saved)) return saved.map(Number);
         } catch (_) {}
-        return [7280921605, 6658906694];
+        return [];
     })();
     function isCurrentUserOwner() { return PRIMARY_OWNER_IDS.includes(Number(currentUserId)) || DYNAMIC_OWNER_IDS.includes(Number(currentUserId)); }
     function isCurrentUserCourier() { return DYNAMIC_COURIER_IDS.includes(Number(currentUserId)) || isCurrentUserOwner(); }
@@ -9472,6 +9472,7 @@
             if (data.role === 'owner') {
                 const pnl = document.getElementById('owner-admin-panel'); if (pnl) pnl.style.display = 'block';
                 loadAdminStats();
+                loadAdminRoles();
             }
         } catch (e) {}
     }
@@ -11298,6 +11299,22 @@
             });
         } catch (e) {}
     }
+    async function loadAdminRoles() {
+        if (!currentUserId || !isCurrentUserOwner()) return;
+        try {
+            const res = await apiFetch(`/api/admin/roles/${currentUserId}`);
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data.owner_ids)) DYNAMIC_OWNER_IDS = data.owner_ids.map(Number);
+                if (Array.isArray(data.courier_ids)) {
+                    DYNAMIC_COURIER_IDS = data.courier_ids.map(Number);
+                    try { localStorage.setItem('monkey_courier_ids', JSON.stringify(DYNAMIC_COURIER_IDS)); } catch (_) {}
+                }
+                if (Array.isArray(data.banned_users)) BANNED_USER_IDS = data.banned_users.map(Number);
+                renderAdminRoles();
+            }
+        } catch (_) {}
+    }
     function renderAdminRoles() {
         const oBox = document.getElementById('admin-owners-list');
         const cBox = document.getElementById('admin-couriers-list'), bBox = document.getElementById('admin-banned-list');
@@ -11333,14 +11350,23 @@
             renderAdminRoles();
         }
         try {
-            await apiFetch(`/api/admin/manage_role`, {
+            const res = await apiFetch(`/api/admin/manage_role`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ user_id: Number(currentUserId), target_id: Number(targetId), action })
             });
+            const data = await res.json();
+            if (Array.isArray(data.owner_ids)) DYNAMIC_OWNER_IDS = data.owner_ids.map(Number);
+            if (Array.isArray(data.courier_ids)) {
+                DYNAMIC_COURIER_IDS = data.courier_ids.map(Number);
+                try { localStorage.setItem('monkey_courier_ids', JSON.stringify(DYNAMIC_COURIER_IDS)); } catch (_) {}
+            }
+            if (Array.isArray(data.banned_users)) BANNED_USER_IDS = data.banned_users.map(Number);
+            renderAdminRoles();
+            await loadAdminRoles();
             await syncShopConfig();
             renderAdminRoles();
             showToast("✅ Права доступа обновлены");
-        } catch (e) { showToast("Не удалось выполнить действие", true); }
+        } catch (e) { showToast(e?.detail ? `⚠️ ${e.detail}` : "Не удалось выполнить действие", true); }
     }
     async function loadBroadcastHistory() {
         if (!isCurrentUserOwner()) return;
