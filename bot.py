@@ -93,7 +93,19 @@ def load_primary_owner_ids_from_env() -> list[int]:
                 if uid > 0 and uid not in ids:
                     ids.append(uid)
         return ids
-    return [7280921605]
+    return []
+
+def load_default_courier_ids_from_env() -> list[int]:
+    ids: list[int] = []
+    for env_key in ("DEFAULT_COURIER_IDS", "COURIER_IDS"):
+        if env_key in ENV_CFG:
+            for part in re.split(r"[,;\s\[\]]+", ENV_CFG[env_key]):
+                part = part.strip()
+                if part.isdigit():
+                    uid = int(part)
+                    if uid > 0 and uid not in ids:
+                        ids.append(uid)
+    return ids
 
 FALLBACK_TOKEN = "ВСТАВЬ_СВОЙ_ТОКЕН_ЕСЛИ_ЕГО_НЕТ_В_ENV"
 TOKEN = load_token_from_env() or FALLBACK_TOKEN
@@ -127,7 +139,7 @@ def normalize_public_asset_url(raw_url: str) -> str:
     return clean
 
 PRIMARY_OWNER_IDS = load_primary_owner_ids_from_env()
-DEFAULT_COURIER_IDS = [6658906694, 7280921605]
+DEFAULT_COURIER_IDS = load_default_courier_ids_from_env()
 DB_FILE = os.path.join(BASE_DIR, "database.db")
 BACKUP_DIR = os.path.join(BASE_DIR, "backups")
 AUDIO_DIR = os.path.join(BASE_DIR, "uploaded_audio")
@@ -1474,7 +1486,7 @@ class AdminUserActionSchema(BaseModel):
 
 @app.get("/api/user_avatar/{user_id}")
 async def get_user_avatar(user_id: int):
-    if not user_id:
+    if not user_id or int(user_id) <= 0:
         raise HTTPException(status_code=404, detail="No user id")
     try:
         photos = await bot.get_user_profile_photos(user_id=user_id, limit=1)
@@ -1803,9 +1815,9 @@ async def update_admin_donate_config(data: AdminDonateConfigSchema, request: Req
 @app.post("/api/donate/stars_invoice")
 async def create_stars_donate_invoice(data: DonateStarsInvoiceSchema, request: Request):
     v_uid, _ = resolve_request_telegram_user(request, data.user_id)
-    target_uid = v_uid if v_uid > 0 else int(data.user_id or 0)
-    if target_uid <= 0:
+    if v_uid <= 0:
         raise HTTPException(status_code=401, detail="Откройте магазин внутри Telegram")
+    target_uid = v_uid
     amt = max(1, min(25000, int(data.amount or 50)))
     async with aiosqlite.connect(DB_FILE) as db:
         brand_name = await get_shop_brand_name(db)
@@ -2257,17 +2269,20 @@ async def update_admin_store_promos(data: AdminStorePromosSchema, request: Reque
 @app.get("/api/user_rewards/{user_id}")
 async def api_get_user_rewards(user_id: int, request: Request):
     v_uid, _ = resolve_request_telegram_user(request, user_id)
-    target_uid = v_uid if v_uid > 0 else int(user_id or 0)
+    if v_uid <= 0:
+        raise HTTPException(status_code=401, detail="Требуется вход через Telegram")
     async with aiosqlite.connect(DB_FILE) as db:
-        state = await get_user_rewards_state(db, target_uid)
+        if v_uid != int(user_id) and not await check_is_owner(db, v_uid):
+            raise HTTPException(status_code=403, detail="Нет доступа к наградам другого пользователя")
+        state = await get_user_rewards_state(db, int(user_id))
     return state
 
 @app.post("/api/coupons/activate")
 async def api_activate_user_coupon(data: CouponActivateSchema, request: Request):
     v_uid, _ = resolve_request_telegram_user(request, data.user_id)
-    uid = v_uid if v_uid > 0 else int(data.user_id or 0)
-    if uid <= 0:
+    if v_uid <= 0:
         raise HTTPException(status_code=401, detail="Требуется вход через Telegram")
+    uid = v_uid
     cid = (data.coupon_id or "").strip()
     pid = int(data.product_id or 0)
     opt_name = (data.option_name or "").strip()
@@ -2312,9 +2327,9 @@ async def api_activate_user_coupon(data: CouponActivateSchema, request: Request)
 @app.post("/api/coupons/deactivate")
 async def api_deactivate_user_coupon(data: CouponDeactivateSchema, request: Request):
     v_uid, _ = resolve_request_telegram_user(request, data.user_id)
-    uid = v_uid if v_uid > 0 else int(data.user_id or 0)
-    if uid <= 0:
+    if v_uid <= 0:
         raise HTTPException(status_code=401, detail="Требуется вход через Telegram")
+    uid = v_uid
     cid = (data.coupon_id or "").strip()
     async with aiosqlite.connect(DB_FILE) as db:
         await db.execute(
@@ -2707,44 +2722,71 @@ async def admin_delete_product(data: AdminProductDeleteSchema, request: Request)
         await db.commit()
     return {"success": True}
 
+@app.get("/api/admin/roles/{user_id}")
+async def get_admin_roles(user_id: int, request: Request):
+    async with aiosqlite.connect(DB_FILE) as db:
+        await require_verified_owner(db, request, user_id)
+        owner_ids = await get_all_owner_ids(db)
+        courier_ids = await get_all_courier_ids(db)
+        banned_users = [int(x) for x in await get_setting_list(db, "banned_users")]
+    return {
+        "owner_ids": owner_ids,
+        "courier_ids": courier_ids,
+        "banned_users": banned_users
+    }
+
 @app.post("/api/admin/manage_role")
 async def admin_manage_role(data: AdminRoleManageSchema, request: Request):
-    tid = int(data.target_id)
+    tid = int(data.target_id or 0)
+    if tid <= 0:
+        raise HTTPException(status_code=400, detail="Некорректный Telegram ID")
+    action = (data.action or "").strip()
+    if action not in ("add_owner", "remove_owner", "add_courier", "remove_courier", "ban_user", "unban_user"):
+        raise HTTPException(status_code=400, detail="Неизвестное действие с ролью")
     async with aiosqlite.connect(DB_FILE) as db:
         await require_verified_owner(db, request, data.user_id)
         primary_owners = await get_primary_owner_ids(db)
-        if data.action == "add_owner":
-            owners = [int(x) for x in await get_setting_list(db, "extra_owners")]
+        if action == "add_owner":
+            owners = [int(x) for x in await get_setting_list(db, "extra_owners") if str(x).isdigit()]
             if tid not in owners and tid not in primary_owners:
                 owners.append(tid)
                 await set_setting_list(db, "extra_owners", owners)
-        elif data.action == "remove_owner":
+            await set_setting_list(db, "banned_users", [int(x) for x in await get_setting_list(db, "banned_users") if str(x).isdigit() and int(x) != tid])
+        elif action == "remove_owner":
             if tid in primary_owners:
-                raise HTTPException(status_code=400, detail="Cannot remove primary owner")
-            await set_setting_list(db, "extra_owners", [int(x) for x in await get_setting_list(db, "extra_owners") if int(x) != tid])
-        elif data.action == "add_courier":
-            await set_setting_list(db, "removed_default_couriers", [int(x) for x in await get_setting_list(db, "removed_default_couriers") if int(x) != tid])
-            couriers = [int(x) for x in await get_setting_list(db, "extra_couriers")]
+                raise HTTPException(status_code=400, detail="Нельзя удалить главного владельца")
+            await set_setting_list(db, "extra_owners", [int(x) for x in await get_setting_list(db, "extra_owners") if str(x).isdigit() and int(x) != tid])
+        elif action == "add_courier":
+            await set_setting_list(db, "removed_default_couriers", [int(x) for x in await get_setting_list(db, "removed_default_couriers") if str(x).isdigit() and int(x) != tid])
+            couriers = [int(x) for x in await get_setting_list(db, "extra_couriers") if str(x).isdigit()]
             if tid not in couriers and tid not in DEFAULT_COURIER_IDS:
                 couriers.append(tid)
                 await set_setting_list(db, "extra_couriers", couriers)
-        elif data.action == "remove_courier":
-            await set_setting_list(db, "extra_couriers", [int(x) for x in await get_setting_list(db, "extra_couriers") if int(x) != tid])
-            removed_defs = [int(x) for x in await get_setting_list(db, "removed_default_couriers")]
+        elif action == "remove_courier":
+            await set_setting_list(db, "extra_couriers", [int(x) for x in await get_setting_list(db, "extra_couriers") if str(x).isdigit() and int(x) != tid])
+            removed_defs = [int(x) for x in await get_setting_list(db, "removed_default_couriers") if str(x).isdigit()]
             if tid not in removed_defs:
                 removed_defs.append(tid)
                 await set_setting_list(db, "removed_default_couriers", removed_defs)
-        elif data.action == "ban_user":
+        elif action == "ban_user":
             if await check_is_owner(db, tid):
-                raise HTTPException(status_code=400, detail="Cannot ban owner")
-            banned = [int(x) for x in await get_setting_list(db, "banned_users")]
+                raise HTTPException(status_code=400, detail="Нельзя заблокировать владельца")
+            banned = [int(x) for x in await get_setting_list(db, "banned_users") if str(x).isdigit()]
             if tid not in banned:
                 banned.append(tid)
                 await set_setting_list(db, "banned_users", banned)
-        elif data.action == "unban_user":
-            await set_setting_list(db, "banned_users", [int(x) for x in await get_setting_list(db, "banned_users") if int(x) != tid])
+        elif action == "unban_user":
+            await set_setting_list(db, "banned_users", [int(x) for x in await get_setting_list(db, "banned_users") if str(x).isdigit() and int(x) != tid])
         await db.commit()
-    return {"success": True}
+        owner_ids = await get_all_owner_ids(db)
+        courier_ids = await get_all_courier_ids(db)
+        banned_users = [int(x) for x in await get_setting_list(db, "banned_users") if str(x).isdigit()]
+    return {
+        "success": True,
+        "owner_ids": owner_ids,
+        "courier_ids": courier_ids,
+        "banned_users": banned_users
+    }
 
 @app.post("/api/admin/schedule")
 async def update_admin_schedule(data: AdminScheduleSchema, request: Request):
