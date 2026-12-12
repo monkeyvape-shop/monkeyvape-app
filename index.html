@@ -2541,9 +2541,10 @@
         .station-item:active { transform: scale(0.98); }
         .station-item.selected { border-color: var(--accent-green); background-color: var(--accent-green-glow); color: var(--accent-green); font-weight: 700; }
         .station-item.disabled-item, .time-slot.disabled-item { cursor: not-allowed; opacity: 0.55; }
-        .unavail-pill { background: rgba(156, 163, 175, 0.22); border: 1px solid rgba(156, 163, 175, 0.45); color: var(--text-secondary); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
-        .time-slots { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 24px; }
-        .time-slot { background-color: var(--card-bg-glass); border: 1px solid var(--border-color); box-shadow: inset 0 1px 0 var(--glass-highlight); padding: 12px 8px; border-radius: 13px; text-align: center; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: transform 0.14s ease, border-color 0.18s ease; }
+        .unavail-pill { background: rgba(156, 163, 175, 0.22); border: 1px solid rgba(156, 163, 175, 0.45); color: var(--text-secondary); font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 6px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .time-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 8px; margin-bottom: 24px; }
+        .time-slot { min-width: 0; background-color: var(--card-bg-glass); border: 1px solid var(--border-color); box-shadow: inset 0 1px 0 var(--glass-highlight); padding: 10px 6px; min-height: 42px; border-radius: 13px; text-align: center; font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: transform 0.14s ease, border-color 0.18s ease; }
+        .time-slot.disabled-item { padding: 6px 5px; }
         .time-slot:active { transform: scale(0.95); }
         .time-slot.selected { border-color: var(--accent-green); background-color: var(--accent-green-glow); color: var(--accent-green); font-weight: 700; }
         .profile-card {
@@ -3409,6 +3410,24 @@
             margin-bottom: 6px;
             display: block;
         }
+        .anketa-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .anketa-label-row .anketa-field-label {
+            margin-bottom: 0;
+        }
+        .anketa-char-counter {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
         .anketa-divider {
             height: 1px;
             background: var(--border-color);
@@ -3602,8 +3621,8 @@
             </div>
             <div class="stations-list" id="modal-stations-list-container"></div>
             <div id="modal-free-address-box" style="display:none; margin-bottom:18px;">
-                <div id="modal-exact-address-label" style="display:none; font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:6px;">📍 Точный адрес доставки:</div>
-                <input type="text" id="modal-free-address-input" class="promo-input" style="text-transform:none; width:100%;" placeholder="Улица, дом, подъезд, кв. или ориентир..." oninput="handleFreeAddressInput(this.value)">
+                <div id="modal-exact-address-label" style="display:none; font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:6px;">Точный адрес (улица, дом, подъезд, этаж, кв.):</div>
+                <input type="text" id="modal-free-address-input" class="promo-input" maxlength="180" style="text-transform:none; width:100%;" placeholder="Улица, дом, подъезд, этаж, квартира..." oninput="handleFreeAddressInput(this.value)">
             </div>
             <button class="primary-btn" id="metro-modal-confirm-btn" onclick="closeMetroModalDirect()">Подтвердить локацию</button>
         </div>
@@ -4301,15 +4320,31 @@
                         <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px;">Можно включить сразу несколько форматов — покупатель выберет удобный при оформлении.</div>
                         <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:10px;" id="admin-delivery-mode-grid"></div>
                         <div id="admin-district-locs-wrapper" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color);">
-                            <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:4px;">🎯 Настройка «Точной доставки» (анкета заказа):</div>
-                            <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px; line-height:1.38;">
-                                Покупатель заполняет полную анкету: <b>имя, телефон, точный адрес, комментарий, дату (Сегодня / Завтра), интервал и способ оплаты</b>. Ниже можно дополнительно задать зоны доставки (необязательно — если список пуст, клиент вводит сразу адрес):
+                            <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:4px;">Настройки «Доставки прямо до квартиры»:</div>
+                            <div style="font-size:11px; color:var(--text-secondary); margin-bottom:9px; line-height:1.38;">
+                                При выборе этого формата у клиента сразу открываются готовые поля для доставки (имя, телефон, адрес, комментарий, дата, интервал, оплата).
                             </div>
-                            <div style="display:flex; gap:6px; margin-bottom:8px;">
-                                <input type="text" id="admin-new-district-loc-input" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Зона / район (необязательно, напр. Центр)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); adminAddDistrictLocation();}">
-                                <button type="button" class="promo-apply-btn" style="padding:8px 13px;" onclick="adminAddDistrictLocation()">+</button>
+                            <div style="margin-bottom:10px;">
+                                <div style="font-size:11.5px; font-weight:700; color:var(--text-main); margin-bottom:5px;">📞 Длина номера телефона (символов, включая «+»):</div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                                    <div>
+                                        <div style="font-size:10.5px; color:var(--text-secondary); margin-bottom:3px;">Минимум символов:</div>
+                                        <input type="number" id="admin-phone-min-input" class="promo-input" style="text-transform:none; width:100%; font-size:12px;" min="1" max="30" step="1" placeholder="10" oninput="isRegionSettingsDirty=true">
+                                    </div>
+                                    <div>
+                                        <div style="font-size:10.5px; color:var(--text-secondary); margin-bottom:3px;">Максимум символов:</div>
+                                        <input type="number" id="admin-phone-max-input" class="promo-input" style="text-transform:none; width:100%; font-size:12px;" min="1" max="30" step="1" placeholder="15" oninput="isRegionSettingsDirty=true">
+                                    </div>
+                                </div>
                             </div>
-                            <div id="admin-district-locs-list" style="max-height:170px; overflow-y:auto;"></div>
+                            <div>
+                                <div style="font-size:11.5px; font-weight:700; color:var(--text-main); margin-bottom:5px;">💳 Способы оплаты:</div>
+                                <div style="display:flex; gap:6px; margin-bottom:7px;">
+                                    <input type="text" id="admin-new-payment-method-input" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Новый способ (напр. ЕРИП, Крипта)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); adminAddPaymentMethod();}">
+                                    <button type="button" class="promo-apply-btn" style="padding:8px 13px;" onclick="adminAddPaymentMethod()">+</button>
+                                </div>
+                                <div id="admin-payment-methods-list" style="max-height:170px; overflow-y:auto;"></div>
+                            </div>
                         </div>
                         <div id="admin-pickup-locs-wrapper" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color);">
                             <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:6px;" id="admin-delivery-locs-title">📦 Список пунктов выдачи:</div>
@@ -4441,9 +4476,17 @@
                     <div id="admin-metro-list" style="max-height:240px; overflow-y:auto;"></div>
                 </div>
                 <div id="admin-tab-time" style="display: none;">
+                    <div class="shop-master-box" style="margin-bottom:10px;">
+                        <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:6px;">Доступные дни доставки:</div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                            <button type="button" id="admin-day-toggle-today" class="toggle-pill on" style="padding:8px 6px; font-size:11.5px;" onclick="adminToggleDeliveryDay('today')">Сегодня: Вкл</button>
+                            <button type="button" id="admin-day-toggle-tomorrow" class="toggle-pill on" style="padding:8px 6px; font-size:11.5px;" onclick="adminToggleDeliveryDay('tomorrow')">Завтра: Вкл</button>
+                        </div>
+                        <div style="font-size:10.5px; color:var(--text-secondary); margin-top:6px; line-height:1.35;">Можно оставить только «Сегодня», только «Завтра» или сразу оба дня.</div>
+                    </div>
                     <div class="orders-tabs" style="margin-bottom:10px;">
-                        <button type="button" class="orders-tab-btn active" id="admin-time-day-today" onclick="switchAdminTimeDay('today')">📅 Сегодня</button>
-                        <button type="button" class="orders-tab-btn" id="admin-time-day-tomorrow" onclick="switchAdminTimeDay('tomorrow')">📆 Завтра</button>
+                        <button type="button" class="orders-tab-btn active" id="admin-time-day-today" onclick="switchAdminTimeDay('today')">Сегодня</button>
+                        <button type="button" class="orders-tab-btn" id="admin-time-day-tomorrow" onclick="switchAdminTimeDay('tomorrow')">Завтра</button>
                     </div>
                     <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px; line-height:1.35;">Включайте и отключайте временные интервалы отдельно для доставки на <b>Сегодня</b> и <b>Завтра</b>.</div>
                     <div style="display:flex; gap:6px; margin-bottom:10px;">
@@ -4561,24 +4604,37 @@
             </div>
             <div id="checkout-form-wrapper">
                 <div id="checkout-anketa-header" class="checkout-anketa-header" style="display:none;">
-                    <div class="checkout-anketa-icon">📋</div>
+                    <div class="checkout-anketa-icon">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 10.5L12 3l9 7.5"></path>
+                            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+                            <path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                        </svg>
+                    </div>
                     <div style="min-width:0;">
-                        <div style="font-size:14px; font-weight:800; color:var(--text-main);">Анкета точной доставки</div>
-                        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">Заполните данные, куда и когда привезти заказ</div>
+                        <div style="font-size:14.5px; font-weight:800; color:var(--text-main);">Данные для доставки</div>
+                        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">Доставка прямо до квартиры • Заполните поля ниже</div>
                     </div>
                 </div>
-                <div id="checkout-customer-fields-box" style="display:none; margin-bottom: 16px;">
+                <div id="checkout-customer-fields-box" style="display:none; margin-bottom: 14px;">
                     <div style="margin-bottom: 12px;">
-                        <label class="anketa-field-label" for="checkout-customer-name">👤 Ваше имя</label>
-                        <input type="text" id="checkout-customer-name" class="promo-input" style="text-transform:none; width:100%;" placeholder="Введите ваше имя" oninput="handleCustomerNameInput(this.value)">
+                        <label class="anketa-field-label" for="checkout-customer-name">Ваше имя</label>
+                        <input type="text" id="checkout-customer-name" class="promo-input" maxlength="64" style="text-transform:none; width:100%;" placeholder="Введите ваше имя" oninput="handleCustomerNameInput(this.value)">
                     </div>
                     <div>
-                        <label class="anketa-field-label" for="checkout-customer-phone">📞 Номер телефона</label>
-                        <input type="tel" id="checkout-customer-phone" class="promo-input" style="text-transform:none; width:100%;" placeholder="+375 / +7 (999) 000-00-00" oninput="handleCustomerPhoneInput(this.value)">
+                        <div class="anketa-label-row">
+                            <label class="anketa-field-label" for="checkout-customer-phone">Номер телефона</label>
+                            <span class="anketa-char-counter" id="checkout-phone-counter">0 / 15</span>
+                        </div>
+                        <input type="tel" id="checkout-customer-phone" class="promo-input" maxlength="15" style="text-transform:none; width:100%;" placeholder="+375 / +7..." oninput="handleCustomerPhoneInput(this.value)">
+                        <div id="checkout-phone-hint" style="font-size:10.5px; color:var(--text-secondary); margin-top:4px;">От 10 до 15 символов (включая +)</div>
                     </div>
                 </div>
-                <div style="margin-bottom: 16px;">
-                    <p style="font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;" id="checkout-location-heading">Ветка и станция встречи</p>
+                <div style="margin-bottom: 14px;">
+                    <div class="anketa-label-row" id="checkout-location-label-row">
+                        <p style="font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 0;" id="checkout-location-heading">Ветка и станция встречи</p>
+                        <span class="anketa-char-counter" id="checkout-address-counter" style="display:none;">0 / 180</span>
+                    </div>
                     <div class="metro-tabs" id="checkout-metro-tabs">
                         <div class="metro-tab active-green" onclick="switchMetroLine('green', this)">Зеленая ветка</div>
                         <div class="metro-tab" onclick="switchMetroLine('blue', this)">Синяя ветка</div>
@@ -4586,31 +4642,30 @@
                     </div>
                     <div class="stations-list" id="stations-list-container"></div>
                     <div id="checkout-free-address-box" style="display:none;">
-                        <label id="checkout-exact-address-label" class="anketa-field-label" for="checkout-free-address-input" style="display:none;">📍 Точный адрес (улица, дом, подъезд, кв.)</label>
-                        <input type="text" id="checkout-free-address-input" class="promo-input" style="text-transform:none; width:100%;" placeholder="Введите точный адрес доставки (улица, дом, подъезд, кв.)..." oninput="handleFreeAddressInput(this.value)">
+                        <input type="text" id="checkout-free-address-input" class="promo-input" maxlength="180" style="text-transform:none; width:100%;" placeholder="Улица, дом, подъезд, этаж, квартира..." oninput="handleFreeAddressInput(this.value)">
                     </div>
                     <div id="checkout-address-comment-box" style="display:none; margin-top: 12px;">
-                        <label class="anketa-field-label" for="checkout-address-comment">💬 Комментарий курьеру (необязательно)</label>
-                        <input type="text" id="checkout-address-comment" class="promo-input" style="text-transform:none; width:100%;" placeholder="Код домофона, этаж, ориентир..." oninput="handleAddressCommentInput(this.value)">
+                        <div class="anketa-label-row">
+                            <label class="anketa-field-label" for="checkout-address-comment">Комментарий курьеру (необязательно)</label>
+                            <span class="anketa-char-counter" id="checkout-comment-counter">0 / 250</span>
+                        </div>
+                        <input type="text" id="checkout-address-comment" class="promo-input" maxlength="250" style="text-transform:none; width:100%;" placeholder="Код домофона, ориентир, звонить заранее..." oninput="handleAddressCommentInput(this.value)">
                     </div>
                 </div>
-                <div id="checkout-date-block" style="display:none; margin-bottom: 16px;">
-                    <label class="anketa-field-label">📅 Дата доставки</label>
-                    <div class="checkout-modes-grid" style="margin-bottom:0;">
-                        <button type="button" class="checkout-mode-btn active" id="checkout-date-today" onclick="selectDeliveryDate('today')">📅 Сегодня</button>
-                        <button type="button" class="checkout-mode-btn" id="checkout-date-tomorrow" onclick="selectDeliveryDate('tomorrow')">📆 Завтра</button>
+                <div id="checkout-date-block" style="display:none; margin-bottom: 14px;">
+                    <label class="anketa-field-label">Дата доставки</label>
+                    <div class="checkout-modes-grid" id="checkout-date-grid" style="margin-bottom:0;">
+                        <button type="button" class="checkout-mode-btn active" id="checkout-date-today" onclick="selectDeliveryDate('today')">Сегодня</button>
+                        <button type="button" class="checkout-mode-btn" id="checkout-date-tomorrow" onclick="selectDeliveryDate('tomorrow')">Завтра</button>
                     </div>
                 </div>
-                <div style="margin-bottom: 18px;">
+                <div style="margin-bottom: 16px;">
                     <p style="font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;" id="checkout-time-heading">Удобное время</p>
                     <div class="time-slots" id="checkout-time-slots-container" style="margin-bottom:0;"></div>
                 </div>
                 <div id="checkout-payment-block" style="display:none; margin-bottom: 4px;">
-                    <label class="anketa-field-label">💳 Способ оплаты</label>
-                    <div class="checkout-modes-grid" style="margin-bottom:0;">
-                        <button type="button" class="checkout-mode-btn active" id="checkout-pay-card" onclick="selectPaymentMethod('card')">💳 Перевод на карту</button>
-                        <button type="button" class="checkout-mode-btn" id="checkout-pay-cash" onclick="selectPaymentMethod('cash')">💵 Наличными</button>
-                    </div>
+                    <label class="anketa-field-label">Способ оплаты</label>
+                    <div class="checkout-modes-grid" id="checkout-payment-methods-grid" style="margin-bottom:0;"></div>
                 </div>
             </div>
             <button class="primary-btn" style="margin-top: 6px;" onclick="confirmOrderFinal()">Подтвердить и отправить заказ</button>
@@ -8054,15 +8109,44 @@
             return Array.isArray(raw) ? raw : [];
         } catch (_) { return []; }
     })();
+    const DEFAULT_PAYMENT_METHODS_CLIENT = ['Перевод на карту', 'Наличными'];
+    let deliveryDayTodayEnabled = localStorage.getItem('monkey_day_today_enabled') !== '0';
+    let deliveryDayTomorrowEnabled = localStorage.getItem('monkey_day_tomorrow_enabled') !== '0';
+    if (!deliveryDayTodayEnabled && !deliveryDayTomorrowEnabled) deliveryDayTodayEnabled = true;
+    let phoneMinLength = Math.max(1, Math.min(30, parseInt(localStorage.getItem('monkey_phone_min_len') || '10', 10) || 10));
+    let phoneMaxLength = Math.max(phoneMinLength, Math.min(30, parseInt(localStorage.getItem('monkey_phone_max_len') || '15', 10) || 15));
+    let paymentMethods = (() => {
+        try {
+            const raw = JSON.parse(localStorage.getItem('monkey_payment_methods') || 'null');
+            if (Array.isArray(raw) && raw.length > 0) return raw.map(x => String(x || '').trim()).filter(Boolean);
+        } catch (_) {}
+        return [...DEFAULT_PAYMENT_METHODS_CLIENT];
+    })();
     let selectedDeliveryDate = localStorage.getItem('monkey_selected_delivery_date') === 'tomorrow' ? 'tomorrow' : 'today';
-    let selectedPaymentMethod = localStorage.getItem('monkey_selected_payment_method') === 'cash' ? 'cash' : 'card';
+    let selectedPaymentMethod = (() => {
+        const raw = localStorage.getItem('monkey_selected_payment_method') || '';
+        if (raw === 'card') return 'Перевод на карту';
+        if (raw === 'cash') return 'Наличными';
+        return paymentMethods.includes(raw) ? raw : (paymentMethods[0] || 'Перевод на карту');
+    })();
     let adminTimeSelectedDay = 'today';
     let changingOrderDay = 'today';
     let customerNameDraft = localStorage.getItem('monkey_customer_name_draft') || '';
     let customerPhoneDraft = localStorage.getItem('monkey_customer_phone_draft') || '';
     let addressCommentDraft = localStorage.getItem('monkey_address_comment_draft') || '';
+    function ensureValidSelectedDeliveryDay() {
+        if (!deliveryDayTodayEnabled && !deliveryDayTomorrowEnabled) deliveryDayTodayEnabled = true;
+        if (selectedDeliveryDate === 'today' && !deliveryDayTodayEnabled) {
+            selectedDeliveryDate = 'tomorrow';
+            try { localStorage.setItem('monkey_selected_delivery_date', selectedDeliveryDate); } catch (_) {}
+        } else if (selectedDeliveryDate === 'tomorrow' && !deliveryDayTomorrowEnabled) {
+            selectedDeliveryDate = 'today';
+            try { localStorage.setItem('monkey_selected_delivery_date', selectedDeliveryDate); } catch (_) {}
+        }
+    }
     function getActiveCheckoutDay() {
-        return deliveryMode === 'districts' ? selectedDeliveryDate : 'today';
+        ensureValidSelectedDeliveryDay();
+        return deliveryMode === 'districts' ? selectedDeliveryDate : (deliveryDayTodayEnabled ? 'today' : 'tomorrow');
     }
     function getDisabledTimesForDay(day = getActiveCheckoutDay()) {
         return day === 'tomorrow' ? disabledTimesTomorrow : disabledTimesToday;
@@ -8072,38 +8156,93 @@
         return (clean === 'tomorrow' || clean === 'завтра') ? 'Завтра' : 'Сегодня';
     }
     function handleCustomerNameInput(val) {
-        customerNameDraft = String(val || '');
+        customerNameDraft = String(val || '').slice(0, 64);
         try { localStorage.setItem('monkey_customer_name_draft', customerNameDraft); } catch (_) {}
     }
     function handleCustomerPhoneInput(val) {
-        customerPhoneDraft = String(val || '');
+        let s = String(val || '');
+        if (s.length > phoneMaxLength) {
+            s = s.slice(0, phoneMaxLength);
+            const inp = document.getElementById('checkout-customer-phone');
+            if (inp) inp.value = s;
+        }
+        customerPhoneDraft = s;
         try { localStorage.setItem('monkey_customer_phone_draft', customerPhoneDraft); } catch (_) {}
+        updateCheckoutCharCounters();
     }
     function handleAddressCommentInput(val) {
-        addressCommentDraft = String(val || '');
+        let s = String(val || '');
+        if (s.length > 250) {
+            s = s.slice(0, 250);
+            const inp = document.getElementById('checkout-address-comment');
+            if (inp) inp.value = s;
+        }
+        addressCommentDraft = s;
         try { localStorage.setItem('monkey_address_comment_draft', addressCommentDraft); } catch (_) {}
+        updateCheckoutCharCounters();
     }
     function getCombinedExactDeliveryAddress() {
-        const addr = (freeAddressDraft || '').trim();
-        const zone = (Array.isArray(districtLocations) && districtLocations.length > 0 && selectedDistrictLocation && districtLocations.includes(selectedDistrictLocation))
-            ? selectedDistrictLocation.trim()
-            : '';
-        if (zone && addr) return `${zone}, ${addr}`;
-        return addr;
+        return (freeAddressDraft || '').trim();
+    }
+    function updateCheckoutCharCounters() {
+        const pCnt = document.getElementById('checkout-phone-counter');
+        const pHint = document.getElementById('checkout-phone-hint');
+        const pInp = document.getElementById('checkout-customer-phone');
+        if (pInp) pInp.maxLength = phoneMaxLength;
+        if (pCnt) pCnt.textContent = `${(customerPhoneDraft || '').length} / ${phoneMaxLength}`;
+        if (pHint) {
+            pHint.textContent = phoneMinLength === phoneMaxLength
+                ? `Ровно ${phoneMinLength} символов (включая +)`
+                : `От ${phoneMinLength} до ${phoneMaxLength} символов (включая +)`;
+        }
+        const aCnt = document.getElementById('checkout-address-counter');
+        if (aCnt) aCnt.textContent = `${(freeAddressDraft || '').length} / 180`;
+        const cCnt = document.getElementById('checkout-comment-counter');
+        if (cCnt) cCnt.textContent = `${(addressCommentDraft || '').length} / 250`;
+    }
+    function renderCheckoutPaymentButtons() {
+        const grid = document.getElementById('checkout-payment-methods-grid');
+        if (!grid) return;
+        const list = (Array.isArray(paymentMethods) && paymentMethods.length > 0) ? paymentMethods : DEFAULT_PAYMENT_METHODS_CLIENT;
+        if (!list.includes(selectedPaymentMethod)) {
+            selectedPaymentMethod = list[0];
+            try { localStorage.setItem('monkey_selected_payment_method', selectedPaymentMethod); } catch (_) {}
+        }
+        grid.innerHTML = list.map((pm, idx) => {
+            const isAct = selectedPaymentMethod === pm;
+            const spanLast = (list.length % 2 === 1 && idx === list.length - 1) ? 'grid-column: span 2;' : '';
+            return `<button type="button" class="checkout-mode-btn ${isAct ? 'active' : ''}" style="${spanLast}" onclick="selectPaymentMethod('${escapeJsAttr(pm)}')">${escapeHtml(pm)}</button>`;
+        }).join('');
+    }
+    function renderCheckoutDateButtons() {
+        ensureValidSelectedDeliveryDay();
+        const grid = document.getElementById('checkout-date-grid');
+        if (!grid) return;
+        const days = [];
+        if (deliveryDayTodayEnabled) days.push({ id: 'today', label: 'Сегодня' });
+        if (deliveryDayTomorrowEnabled) days.push({ id: 'tomorrow', label: 'Завтра' });
+        if (!days.length) days.push({ id: 'today', label: 'Сегодня' });
+        grid.innerHTML = days.map(d => {
+            const isAct = selectedDeliveryDate === d.id;
+            const spanFull = days.length === 1 ? 'grid-column: span 2;' : '';
+            return `<button type="button" class="checkout-mode-btn ${isAct ? 'active' : ''}" style="${spanFull}" id="checkout-date-${d.id}" onclick="selectDeliveryDate('${d.id}')">${d.label}</button>`;
+        }).join('');
     }
     function syncCheckoutExtraFieldsUI() {
+        ensureValidSelectedDeliveryDay();
         const nameInp = document.getElementById('checkout-customer-name');
         const phoneInp = document.getElementById('checkout-customer-phone');
         const commentInp = document.getElementById('checkout-address-comment');
         if (nameInp && document.activeElement !== nameInp) nameInp.value = customerNameDraft;
         if (phoneInp && document.activeElement !== phoneInp) phoneInp.value = customerPhoneDraft;
         if (commentInp && document.activeElement !== commentInp) commentInp.value = addressCommentDraft;
-        document.getElementById('checkout-date-today')?.classList.toggle('active', selectedDeliveryDate === 'today');
-        document.getElementById('checkout-date-tomorrow')?.classList.toggle('active', selectedDeliveryDate === 'tomorrow');
-        document.getElementById('checkout-pay-card')?.classList.toggle('active', selectedPaymentMethod === 'card');
-        document.getElementById('checkout-pay-cash')?.classList.toggle('active', selectedPaymentMethod === 'cash');
+        updateCheckoutCharCounters();
+        renderCheckoutDateButtons();
+        renderCheckoutPaymentButtons();
     }
     function selectDeliveryDate(day) {
+        if (day === 'today' && !deliveryDayTodayEnabled) return;
+        if (day === 'tomorrow' && !deliveryDayTomorrowEnabled) return;
         selectedDeliveryDate = (day === 'tomorrow') ? 'tomorrow' : 'today';
         try { localStorage.setItem('monkey_selected_delivery_date', selectedDeliveryDate); } catch (_) {}
         const dayDis = getDisabledTimesForDay(selectedDeliveryDate);
@@ -8114,15 +8253,50 @@
         renderCheckoutTimeSlots();
     }
     function selectPaymentMethod(method) {
-        selectedPaymentMethod = (method === 'cash') ? 'cash' : 'card';
+        const clean = String(method || '').trim();
+        if (!clean) return;
+        selectedPaymentMethod = clean;
         try { localStorage.setItem('monkey_selected_payment_method', selectedPaymentMethod); } catch (_) {}
-        syncCheckoutExtraFieldsUI();
+        renderCheckoutPaymentButtons();
     }
     function switchAdminTimeDay(day) {
         adminTimeSelectedDay = (day === 'tomorrow') ? 'tomorrow' : 'today';
         document.getElementById('admin-time-day-today')?.classList.toggle('active', adminTimeSelectedDay === 'today');
         document.getElementById('admin-time-day-tomorrow')?.classList.toggle('active', adminTimeSelectedDay === 'tomorrow');
         renderAdminTimes();
+    }
+    async function adminToggleDeliveryDay(day) {
+        let nextToday = deliveryDayTodayEnabled;
+        let nextTomorrow = deliveryDayTomorrowEnabled;
+        if (day === 'today') nextToday = !nextToday;
+        else nextTomorrow = !nextTomorrow;
+        if (!nextToday && !nextTomorrow) {
+            showToast("Должен остаться включённым хотя бы один день доставки", true);
+            return;
+        }
+        deliveryDayTodayEnabled = nextToday;
+        deliveryDayTomorrowEnabled = nextTomorrow;
+        try {
+            localStorage.setItem('monkey_day_today_enabled', deliveryDayTodayEnabled ? '1' : '0');
+            localStorage.setItem('monkey_day_tomorrow_enabled', deliveryDayTomorrowEnabled ? '1' : '0');
+        } catch (_) {}
+        ensureValidSelectedDeliveryDay();
+        renderAdminTimes();
+        syncCheckoutExtraFieldsUI();
+        renderCheckoutTimeSlots();
+        try {
+            await apiFetch(`/api/admin/delivery_days`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: Number(currentUserId),
+                    today_enabled: deliveryDayTodayEnabled,
+                    tomorrow_enabled: deliveryDayTomorrowEnabled
+                })
+            });
+            showToast("✅ Доступные дни доставки обновлены");
+        } catch (e) {
+            showToast("Ошибка сохранения дней доставки на сервере", true);
+        }
     }
     let promoCodes = (() => { try { const p = JSON.parse(localStorage.getItem('monkey_promocodes') || '{}'); return (p && typeof p === 'object') ? p : {}; } catch (_) { return {}; } })();
     let appliedPromoCode = "", appliedPromoValue = 0, appliedPromoType = "rub", promoMessage = "", promoError = false, promoInputDraft = "";
@@ -8229,7 +8403,7 @@
     const ALL_DELIVERY_MODE_IDS = ['metro', 'districts', 'pickup', 'free_address'];
     const DELIVERY_MODE_OPTIONS = [
         { id: 'metro', shortLabel: '🚇 Метро', label: '🚇 Станции метро' },
-        { id: 'districts', shortLabel: '🎯 Точная доставка', label: '🎯 Точная доставка' },
+        { id: 'districts', shortLabel: 'Доставка до квартиры', label: 'Доставка прямо до квартиры' },
         { id: 'pickup', shortLabel: '📦 Пункт выдачи', label: '📦 Пункты выдачи' },
         { id: 'free_address', shortLabel: '✍️ По адресу', label: '✍️ Свободный ввод адреса' }
     ];
@@ -8318,19 +8492,20 @@
     function getDeliveryMeta(mode = deliveryMode) {
         if (mode === 'districts') {
             return {
-                badge: '🎯',
-                modeName: 'Точная доставка',
-                subLabel: 'Зона доставки',
-                modalTitle: 'Точная доставка',
-                modalSubtitle: 'Укажите зону (при наличии) и точный адрес доставки',
+                badge: '',
+                badgeHtml: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path></svg>`,
+                modeName: 'Доставка прямо до квартиры',
+                subLabel: 'Адрес доставки',
+                modalTitle: 'Доставка прямо до квартиры',
+                modalSubtitle: 'Укажите улицу, дом, подъезд, этаж и квартиру',
                 modalConfirmText: 'Сохранить адрес',
-                checkoutTitle: 'Точная доставка',
-                checkoutDesc: 'Полная анкета: контакты, точный адрес, дата, интервал и оплата',
-                checkoutHeading: 'Куда доставить',
+                checkoutTitle: 'Доставка прямо до квартиры',
+                checkoutDesc: 'Заполните данные для доставки ниже',
+                checkoutHeading: 'Точный адрес (улица, дом, подъезд, этаж, кв.)',
                 cartRowLabel: 'Адрес доставки:',
-                orderRowLabel: '🎯 Точный адрес:',
-                emptyFallback: 'Заполнить в анкете',
-                formatLocation: (val) => val ? escapeHtml(val) : 'Заполняется в анкете'
+                orderRowLabel: '📍 Адрес доставки:',
+                emptyFallback: 'Указывается при оформлении',
+                formatLocation: (val) => val ? escapeHtml(val) : 'Указывается при оформлении'
             };
         }
         if (mode === 'pickup') {
@@ -8430,25 +8605,27 @@
         if (topBtn) {
             topBtn.style.display = 'flex';
         }
-        if (topBadge) topBadge.textContent = meta.badge;
+        if (topBadge) {
+            if (meta.badgeHtml) topBadge.innerHTML = meta.badgeHtml;
+            else topBadge.textContent = meta.badge;
+        }
         const isExactMode = deliveryMode === 'districts';
-        const hasExactZones = isExactMode && Array.isArray(districtLocations) && districtLocations.length > 0;
         if (topLabel) {
             let rawLoc = '';
-            if (deliveryMode === 'free_address') {
+            if (deliveryMode === 'free_address' || isExactMode) {
                 rawLoc = (freeAddressDraft || '').trim();
-            } else if (isExactMode) {
-                rawLoc = getCombinedExactDeliveryAddress() || (hasExactZones ? (selectedDistrictLocation || '').trim() : '');
             } else {
                 rawLoc = (selectedStation || '').trim();
             }
-            topLabel.innerText = rawLoc || (isExactMode ? 'Точная доставка' : 'Выбрать локацию');
+            topLabel.innerText = rawLoc || (isExactMode ? 'Доставка до квартиры' : 'Выбрать локацию');
         }
         const metroAdminTab = document.getElementById('admin-subtab-metro');
         if (metroAdminTab) {
             metroAdminTab.style.display = enabledDeliveryModes.includes('metro') ? 'block' : 'none';
         }
         renderBuyerDeliveryModeButtons();
+        const methodCardEl = document.getElementById('checkout-method-card');
+        if (methodCardEl) methodCardEl.style.display = isExactMode ? 'none' : 'flex';
         const formWrapper = document.getElementById('checkout-form-wrapper');
         if (formWrapper) formWrapper.classList.toggle('checkout-anketa-card', isExactMode);
         const anketaHeader = document.getElementById('checkout-anketa-header');
@@ -8456,15 +8633,15 @@
         const commentBox = document.getElementById('checkout-address-comment-box');
         const dateBlock = document.getElementById('checkout-date-block');
         const payBlock = document.getElementById('checkout-payment-block');
-        const exactAddrLabel = document.getElementById('checkout-exact-address-label');
+        const addrCounter = document.getElementById('checkout-address-counter');
         const timeHeading = document.getElementById('checkout-time-heading');
         if (anketaHeader) anketaHeader.style.display = isExactMode ? 'flex' : 'none';
         if (custFieldsBox) custFieldsBox.style.display = isExactMode ? 'block' : 'none';
         if (commentBox) commentBox.style.display = isExactMode ? 'block' : 'none';
         if (dateBlock) dateBlock.style.display = isExactMode ? 'block' : 'none';
         if (payBlock) payBlock.style.display = isExactMode ? 'block' : 'none';
-        if (exactAddrLabel) exactAddrLabel.style.display = isExactMode ? 'block' : 'none';
-        if (timeHeading) timeHeading.innerText = isExactMode ? '⏰ Временной интервал' : 'Удобное время';
+        if (addrCounter) addrCounter.style.display = isExactMode ? 'inline' : 'none';
+        if (timeHeading) timeHeading.innerText = isExactMode ? 'Временной интервал' : 'Удобное время';
         const cTitle = document.getElementById('checkout-method-title');
         const cDesc = document.getElementById('checkout-method-desc');
         const cHeading = document.getElementById('checkout-location-heading');
@@ -8474,9 +8651,9 @@
         const cFreeInp = document.getElementById('checkout-free-address-input');
         if (cTitle) cTitle.innerText = meta.checkoutTitle;
         if (cDesc) cDesc.innerText = meta.checkoutDesc;
-        if (cHeading) cHeading.innerText = isExactMode ? (hasExactZones ? '📍 Зона и точный адрес доставки' : '📍 Адрес доставки') : meta.checkoutHeading;
+        if (cHeading) cHeading.innerText = meta.checkoutHeading;
         if (cTabs) cTabs.style.display = deliveryMode === 'metro' ? 'flex' : 'none';
-        if (cList) cList.style.display = (deliveryMode === 'free_address' || (isExactMode && !hasExactZones)) ? 'none' : 'flex';
+        if (cList) cList.style.display = (deliveryMode === 'free_address' || isExactMode) ? 'none' : 'flex';
         if (cFreeBox) cFreeBox.style.display = (deliveryMode === 'free_address' || isExactMode) ? 'block' : 'none';
         if (cFreeInp && document.activeElement !== cFreeInp) cFreeInp.value = freeAddressDraft;
         const mTitle = document.getElementById('metro-modal-title');
@@ -8488,9 +8665,9 @@
         const mFreeInp = document.getElementById('modal-free-address-input');
         const mBtn = document.getElementById('metro-modal-confirm-btn');
         if (mTitle) mTitle.innerText = meta.modalTitle;
-        if (mSub) mSub.innerText = isExactMode && !hasExactZones ? 'Укажите улицу, дом, подъезд и квартиру' : meta.modalSubtitle;
+        if (mSub) mSub.innerText = meta.modalSubtitle;
         if (mTabs) mTabs.style.display = deliveryMode === 'metro' ? 'flex' : 'none';
-        if (mList) mList.style.display = (deliveryMode === 'free_address' || (isExactMode && !hasExactZones)) ? 'none' : 'flex';
+        if (mList) mList.style.display = (deliveryMode === 'free_address' || isExactMode) ? 'none' : 'flex';
         if (mFreeBox) mFreeBox.style.display = (deliveryMode === 'free_address' || isExactMode) ? 'block' : 'none';
         if (mExactLbl) mExactLbl.style.display = isExactMode ? 'block' : 'none';
         if (mFreeInp && document.activeElement !== mFreeInp) mFreeInp.value = freeAddressDraft;
@@ -8498,7 +8675,15 @@
         syncCheckoutExtraFieldsUI();
     }
     function handleFreeAddressInput(val) {
-        freeAddressDraft = String(val || '');
+        let s = String(val || '');
+        if (s.length > 180) {
+            s = s.slice(0, 180);
+            const cInp = document.getElementById('checkout-free-address-input');
+            const mInp = document.getElementById('modal-free-address-input');
+            if (cInp && document.activeElement === cInp) cInp.value = s;
+            if (mInp && document.activeElement === mInp) mInp.value = s;
+        }
+        freeAddressDraft = s;
         localStorage.setItem('monkey_free_address_draft', freeAddressDraft);
         const cInp = document.getElementById('checkout-free-address-input');
         const mInp = document.getElementById('modal-free-address-input');
@@ -8506,11 +8691,9 @@
         if (mInp && document.activeElement !== mInp) mInp.value = freeAddressDraft;
         const topLabel = document.getElementById('current-metro-label');
         if (topLabel && (deliveryMode === 'free_address' || deliveryMode === 'districts')) {
-            const disp = deliveryMode === 'districts'
-                ? (getCombinedExactDeliveryAddress() || (districtLocations.length ? selectedDistrictLocation : '') || 'Точная доставка')
-                : (freeAddressDraft.trim() || 'Выбрать локацию');
-            topLabel.innerText = disp;
+            topLabel.innerText = freeAddressDraft.trim() || (deliveryMode === 'districts' ? 'Доставка до квартиры' : 'Выбрать локацию');
         }
+        updateCheckoutCharCounters();
     }
     function showRoleTabsIfAllowed(forceRender = false) {
         const courierNavBtn = document.getElementById('nav-courier-btn');
@@ -9261,6 +9444,29 @@
                 disabledTimes = cfg.disabled_times || [];
                 disabledTimesToday = Array.isArray(cfg.disabled_times_today) ? cfg.disabled_times_today : [...disabledTimes];
                 disabledTimesTomorrow = Array.isArray(cfg.disabled_times_tomorrow) ? cfg.disabled_times_tomorrow : [];
+                if (cfg.delivery_day_today_enabled !== undefined) {
+                    deliveryDayTodayEnabled = Boolean(cfg.delivery_day_today_enabled);
+                    try { localStorage.setItem('monkey_day_today_enabled', deliveryDayTodayEnabled ? '1' : '0'); } catch (_) {}
+                }
+                if (cfg.delivery_day_tomorrow_enabled !== undefined) {
+                    deliveryDayTomorrowEnabled = Boolean(cfg.delivery_day_tomorrow_enabled);
+                    try { localStorage.setItem('monkey_day_tomorrow_enabled', deliveryDayTomorrowEnabled ? '1' : '0'); } catch (_) {}
+                }
+                ensureValidSelectedDeliveryDay();
+                if (!isRegionSettingsDirty) {
+                    if (cfg.phone_min_length !== undefined) {
+                        phoneMinLength = Math.max(1, Math.min(30, parseInt(cfg.phone_min_length, 10) || 10));
+                        try { localStorage.setItem('monkey_phone_min_len', String(phoneMinLength)); } catch (_) {}
+                    }
+                    if (cfg.phone_max_length !== undefined) {
+                        phoneMaxLength = Math.max(phoneMinLength, Math.min(30, parseInt(cfg.phone_max_length, 10) || 15));
+                        try { localStorage.setItem('monkey_phone_max_len', String(phoneMaxLength)); } catch (_) {}
+                    }
+                    if (Array.isArray(cfg.payment_methods) && cfg.payment_methods.length > 0) {
+                        paymentMethods = cfg.payment_methods.map(x => String(x || '').trim()).filter(Boolean);
+                        try { localStorage.setItem('monkey_payment_methods', JSON.stringify(paymentMethods)); } catch (_) {}
+                    }
+                }
                 if (isCurrentUserOwner() && cfg.promocodes && typeof cfg.promocodes === 'object') {
                     promoCodes = cfg.promocodes;
                 } else if (!isCurrentUserOwner()) {
@@ -9682,7 +9888,7 @@
                 renderModalStations(modalCurrentLine); renderStations(currentLine);
                 renderCheckoutTimeSlots(); renderChangeTimeSlots();
                 const activeEl = document.activeElement;
-                const skipCartRender = activeEl && ['promo-input', 'admin-closed-msg-input', 'admin-open-time-input', 'admin-close-time-input', 'admin-logo-part1', 'admin-logo-part2', 'admin-splash-emoji', 'admin-welcome-text', 'admin-top-notice-text', 'admin-banner-interval', 'admin-banner-title', 'admin-banner-desc', 'admin-banner-badge', 'admin-news-channel-input', 'admin-reviews-channel-input', 'admin-support-input', 'admin-required-channel-input', 'admin-new-delivery-loc-input', 'admin-new-district-loc-input', 'admin-min-order-input', 'admin-delivery-fee-input', 'admin-free-delivery-input', 'checkout-free-address-input', 'modal-free-address-input', 'checkout-customer-name', 'checkout-customer-phone', 'checkout-address-comment'].includes(activeEl.id);
+                const skipCartRender = activeEl && ['promo-input', 'admin-closed-msg-input', 'admin-open-time-input', 'admin-close-time-input', 'admin-logo-part1', 'admin-logo-part2', 'admin-splash-emoji', 'admin-welcome-text', 'admin-top-notice-text', 'admin-banner-interval', 'admin-banner-title', 'admin-banner-desc', 'admin-banner-badge', 'admin-news-channel-input', 'admin-reviews-channel-input', 'admin-support-input', 'admin-required-channel-input', 'admin-new-delivery-loc-input', 'admin-new-payment-method-input', 'admin-phone-min-input', 'admin-phone-max-input', 'admin-min-order-input', 'admin-delivery-fee-input', 'admin-free-delivery-input', 'checkout-free-address-input', 'modal-free-address-input', 'checkout-customer-name', 'checkout-customer-phone', 'checkout-address-comment'].includes(activeEl.id);
                 if (!skipCartRender) renderCart();
                 showRoleTabsIfAllowed(false); updateProfileAvatarUI();
             }
@@ -10361,7 +10567,7 @@
         const locValueDisplay = deliveryMode === 'free_address'
             ? (freeAddressDraft ? escapeHtml(freeAddressDraft) : 'Указывается при оформлении')
             : (deliveryMode === 'districts'
-                ? (getCombinedExactDeliveryAddress() ? escapeHtml(getCombinedExactDeliveryAddress()) : 'Заполняется в анкете')
+                ? (getCombinedExactDeliveryAddress() ? escapeHtml(getCombinedExactDeliveryAddress()) : 'Указывается при оформлении')
                 : meta.formatLocation(selectedStation));
         const discountRowHtml = actualDiscount > 0
             ? `<div class="summary-row"><span style="color:var(--accent-green);">Скидка (${escapeHtml(appliedPromoCode)}):</span><span style="color:var(--accent-green); font-weight:700;">-${formatMoney(actualDiscount)}</span></div>`
@@ -10473,12 +10679,11 @@
         const container = document.getElementById('modal-stations-list-container');
         if (!container) return;
         container.innerHTML = '';
-        if (deliveryMode === 'free_address') return;
-        if (deliveryMode === 'districts' || deliveryMode === 'pickup') {
+        if (deliveryMode === 'free_address' || deliveryMode === 'districts') return;
+        if (deliveryMode === 'pickup') {
             const meta = getDeliveryMeta(deliveryMode);
             const listItems = getActiveModeLocationsList(deliveryMode);
             if (!listItems.length) {
-                if (deliveryMode === 'districts') return;
                 container.innerHTML = '<div style="text-align:center; color:var(--text-secondary); padding:16px;">Список локаций пока пуст</div>';
                 return;
             }
@@ -10537,12 +10742,11 @@
         const container = document.getElementById('stations-list-container');
         if (!container) return;
         container.innerHTML = '';
-        if (deliveryMode === 'free_address') return;
-        if (deliveryMode === 'districts' || deliveryMode === 'pickup') {
+        if (deliveryMode === 'free_address' || deliveryMode === 'districts') return;
+        if (deliveryMode === 'pickup') {
             const meta = getDeliveryMeta(deliveryMode);
             const listItems = getActiveModeLocationsList(deliveryMode);
             if (!listItems.length) {
-                if (deliveryMode === 'districts') return;
                 container.innerHTML = '<div style="text-align:center; color:var(--text-secondary); padding:16px;">Список локаций пока пуст</div>';
                 return;
             }
@@ -10586,7 +10790,7 @@
             const isSel = !isDisabled && selectedTime === t;
             const div = document.createElement('div');
             div.className = `time-slot ${isSel ? 'selected' : ''} ${isDisabled ? 'disabled-item' : ''}`;
-            div.innerHTML = isDisabled ? `<span>${escapeHtml(t)}</span><span class="unavail-pill" style="font-size:9px; padding:1px 5px;">Недоступно</span>` : `<span>${escapeHtml(t)}</span>`;
+            div.innerHTML = isDisabled ? `<span>${escapeHtml(t)}</span><span class="unavail-pill">Недоступно</span>` : `<span>${escapeHtml(t)}</span>`;
             if (!isDisabled) div.onclick = () => { selectedTime = t; renderCheckoutTimeSlots(); };
             container.appendChild(div);
         });
@@ -10601,7 +10805,7 @@
             const isSel = !isDisabled && newSelectedTime === t;
             const div = document.createElement('div');
             div.className = `time-slot ${isSel ? 'selected' : ''} ${isDisabled ? 'disabled-item' : ''}`;
-            div.innerHTML = isDisabled ? `<span>${escapeHtml(t)}</span><span class="unavail-pill" style="font-size:9px; padding:1px 5px;">Недоступно</span>` : `<span>${escapeHtml(t)}</span>`;
+            div.innerHTML = isDisabled ? `<span>${escapeHtml(t)}</span><span class="unavail-pill">Недоступно</span>` : `<span>${escapeHtml(t)}</span>`;
             if (!isDisabled) div.onclick = () => { newSelectedTime = t; renderChangeTimeSlots(); };
             container.appendChild(div);
         });
@@ -10646,13 +10850,27 @@
                 phoneInp?.focus();
                 return;
             }
-            if (Array.isArray(districtLocations) && districtLocations.length > 0 && (!selectedDistrictLocation || !districtLocations.includes(selectedDistrictLocation))) {
-                showToast("Выберите зону доставки", true);
+            if (finalCustomerPhone.length < phoneMinLength || finalCustomerPhone.length > phoneMaxLength) {
+                const msg = phoneMinLength === phoneMaxLength
+                    ? `Номер телефона должен содержать ровно ${phoneMinLength} символов (включая +)`
+                    : `Номер телефона должен содержать от ${phoneMinLength} до ${phoneMaxLength} символов (включая +)`;
+                showToast(msg, true);
+                phoneInp?.focus();
                 return;
             }
             if (!addrVal) {
                 showToast("Укажите точный адрес доставки", true);
                 addrInp?.focus();
+                return;
+            }
+            if (addrVal.length > 180) {
+                showToast("Адрес слишком длинный (максимум 180 символов)", true);
+                addrInp?.focus();
+                return;
+            }
+            if (finalAddressComment.length > 250) {
+                showToast("Комментарий слишком длинный (максимум 250 символов)", true);
+                commentInp?.focus();
                 return;
             }
             customerNameDraft = finalCustomerName;
@@ -10665,8 +10883,9 @@
                 localStorage.setItem('monkey_address_comment_draft', addressCommentDraft);
                 localStorage.setItem('monkey_free_address_draft', freeAddressDraft);
             } catch (_) {}
-            finalLocation = getCombinedExactDeliveryAddress();
-            finalPaymentMethod = selectedPaymentMethod === 'cash' ? 'Наличными' : 'Перевод на карту';
+            finalLocation = addrVal;
+            const availPay = (Array.isArray(paymentMethods) && paymentMethods.length > 0) ? paymentMethods : DEFAULT_PAYMENT_METHODS_CLIENT;
+            finalPaymentMethod = availPay.includes(selectedPaymentMethod) ? selectedPaymentMethod : availPay[0];
         } else if (deliveryMode === 'free_address') {
             const addrInp = document.getElementById('checkout-free-address-input');
             const addrVal = (addrInp ? addrInp.value : freeAddressDraft).trim();
@@ -11593,25 +11812,26 @@
             modeGrid.innerHTML = DELIVERY_MODE_OPTIONS.map(m => {
                 const isAct = enabledDeliveryModes.includes(m.id);
                 const prefix = isAct ? '✓ ' : '';
-                return `<button type="button" class="toggle-pill ${isAct ? 'on' : ''}" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:9px 8px; font-size:11px; text-align:center; ${!isAct ? 'background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);' : ''}" onclick="toggleAdminDeliveryMode('${m.id}')">${prefix}${m.label}</button>`;
+                return `<button type="button" class="toggle-pill ${isAct ? 'on' : ''}" style="min-width:0; white-space:normal; line-height:1.22; padding:9px 7px; font-size:11px; text-align:center; ${!isAct ? 'background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);' : ''}" onclick="toggleAdminDeliveryMode('${m.id}')">${prefix}${m.label}</button>`;
             }).join('');
         }
         const distWrapper = document.getElementById('admin-district-locs-wrapper');
         if (distWrapper) {
             distWrapper.style.display = enabledDeliveryModes.includes('districts') ? 'block' : 'none';
         }
-        const distList = document.getElementById('admin-district-locs-list');
-        if (distList) {
-            if (!districtLocations.length) {
-                distList.innerHTML = '<div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:6px;">Зоны не заданы — клиент сразу вводит точный адрес в анкете (можно добавить зоны выше при желании)</div>';
-            } else {
-                distList.innerHTML = districtLocations.map((loc, idx) => `
-                    <div class="admin-toggle-row">
-                        <span style="flex:1; font-weight:600;">${escapeHtml(loc)}</span>
-                        <button type="button" class="toggle-pill off" onclick="adminRemoveDistrictLocation(${idx})">✕</button>
-                    </div>
-                `).join('');
-            }
+        const pMinInp = document.getElementById('admin-phone-min-input');
+        const pMaxInp = document.getElementById('admin-phone-max-input');
+        if (pMinInp && document.activeElement !== pMinInp) pMinInp.value = phoneMinLength;
+        if (pMaxInp && document.activeElement !== pMaxInp) pMaxInp.value = phoneMaxLength;
+        const payListEl = document.getElementById('admin-payment-methods-list');
+        if (payListEl) {
+            const pms = (Array.isArray(paymentMethods) && paymentMethods.length > 0) ? paymentMethods : DEFAULT_PAYMENT_METHODS_CLIENT;
+            payListEl.innerHTML = pms.map((pm, idx) => `
+                <div class="admin-toggle-row">
+                    <span style="flex:1; font-weight:600;">${escapeHtml(pm)}</span>
+                    ${pms.length > 1 ? `<button type="button" class="toggle-pill off" onclick="adminRemovePaymentMethod(${idx})">✕</button>` : ''}
+                </div>
+            `).join('');
         }
         const locsWrapper = document.getElementById('admin-pickup-locs-wrapper');
         const locsTitle = document.getElementById('admin-delivery-locs-title');
@@ -11797,31 +12017,39 @@
         ensureValidSelectedStationAndTime();
         renderAdminRegionTab();
         renderCart();
+        adminSaveLocalization(true);
     }
     function selectAdminDeliveryMode(mode) {
         toggleAdminDeliveryMode(mode);
     }
-    function adminAddDistrictLocation() {
-        const inp = document.getElementById('admin-new-district-loc-input');
-        const val = (inp?.value || '').trim();
+    function adminAddPaymentMethod() {
+        const inp = document.getElementById('admin-new-payment-method-input');
+        const val = (inp?.value || '').trim().slice(0, 48);
         if (!val) return;
-        if (districtLocations.some(x => x.toLowerCase() === val.toLowerCase())) {
-            showToast("Такой район уже есть в списке", true);
+        if (!Array.isArray(paymentMethods)) paymentMethods = [...DEFAULT_PAYMENT_METHODS_CLIENT];
+        if (paymentMethods.some(x => x.toLowerCase() === val.toLowerCase())) {
+            showToast("Такой способ оплаты уже есть", true);
             return;
         }
         isRegionSettingsDirty = true;
-        districtLocations.push(val);
-        localStorage.setItem('monkey_district_locations', JSON.stringify(districtLocations));
+        paymentMethods.push(val);
+        try { localStorage.setItem('monkey_payment_methods', JSON.stringify(paymentMethods)); } catch (_) {}
         inp.value = '';
-        ensureValidSelectedStationAndTime();
         renderAdminRegionTab();
+        renderCheckoutPaymentButtons();
+        adminSaveLocalization(true);
     }
-    function adminRemoveDistrictLocation(idx) {
+    function adminRemovePaymentMethod(idx) {
+        if (!Array.isArray(paymentMethods) || paymentMethods.length <= 1) {
+            showToast("Должен остаться хотя бы один способ оплаты", true);
+            return;
+        }
         isRegionSettingsDirty = true;
-        districtLocations.splice(idx, 1);
-        localStorage.setItem('monkey_district_locations', JSON.stringify(districtLocations));
-        ensureValidSelectedStationAndTime();
+        paymentMethods.splice(idx, 1);
+        try { localStorage.setItem('monkey_payment_methods', JSON.stringify(paymentMethods)); } catch (_) {}
         renderAdminRegionTab();
+        renderCheckoutPaymentButtons();
+        adminSaveLocalization(true);
     }
     function adminAddDeliveryLocation() {
         const inp = document.getElementById('admin-new-delivery-loc-input');
@@ -11849,10 +12077,20 @@
         ensureValidSelectedStationAndTime();
         renderAdminRegionTab();
     }
-    async function adminSaveLocalization() {
-        document.activeElement?.blur();
+    async function adminSaveLocalization(silent = false) {
+        if (!silent) document.activeElement?.blur();
         const primaryMode = enabledDeliveryModes[0] || 'metro';
-        const compatLocations = primaryMode === 'districts' ? districtLocations : pickupLocations;
+        const compatLocations = primaryMode === 'pickup' ? pickupLocations : [];
+        const pMinRaw = parseInt(document.getElementById('admin-phone-min-input')?.value ?? String(phoneMinLength), 10);
+        const pMaxRaw = parseInt(document.getElementById('admin-phone-max-input')?.value ?? String(phoneMaxLength), 10);
+        phoneMinLength = Math.max(1, Math.min(30, isNaN(pMinRaw) ? 10 : pMinRaw));
+        phoneMaxLength = Math.max(phoneMinLength, Math.min(30, isNaN(pMaxRaw) ? 15 : pMaxRaw));
+        const cleanPayMethods = (Array.isArray(paymentMethods) && paymentMethods.length > 0) ? paymentMethods : [...DEFAULT_PAYMENT_METHODS_CLIENT];
+        try {
+            localStorage.setItem('monkey_phone_min_len', String(phoneMinLength));
+            localStorage.setItem('monkey_phone_max_len', String(phoneMaxLength));
+            localStorage.setItem('monkey_payment_methods', JSON.stringify(cleanPayMethods));
+        } catch (_) {}
         try {
             const res = await apiFetch(`/api/admin/localization`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -11861,14 +12099,17 @@
                     currency: shopCurrency,
                     delivery_mode: primaryMode,
                     enabled_delivery_modes: enabledDeliveryModes,
-                    district_locations: districtLocations,
+                    district_locations: [],
                     pickup_locations: pickupLocations,
                     delivery_locations: compatLocations,
                     splash_emoji: splashEmoji,
                     welcome_text: welcomeText,
                     min_order_amount: minOrderAmount,
                     delivery_fee: deliveryFee,
-                    free_delivery_threshold: freeDeliveryThreshold
+                    free_delivery_threshold: freeDeliveryThreshold,
+                    phone_min_length: phoneMinLength,
+                    phone_max_length: phoneMaxLength,
+                    payment_methods: cleanPayMethods
                 })
             });
             const data = await res.json();
@@ -11876,24 +12117,33 @@
                 enabledDeliveryModes = data.enabled_delivery_modes;
                 localStorage.setItem('monkey_enabled_delivery_modes', JSON.stringify(enabledDeliveryModes));
             }
-            if (Array.isArray(data?.district_locations)) {
-                districtLocations = data.district_locations;
-                localStorage.setItem('monkey_district_locations', JSON.stringify(districtLocations));
-            }
             if (Array.isArray(data?.pickup_locations)) {
                 pickupLocations = data.pickup_locations;
                 deliveryLocations = [...pickupLocations];
                 localStorage.setItem('monkey_pickup_locations', JSON.stringify(pickupLocations));
                 localStorage.setItem('monkey_delivery_locations', JSON.stringify(deliveryLocations));
             }
+            if (data?.phone_min_length !== undefined) {
+                phoneMinLength = Math.max(1, Math.min(30, parseInt(data.phone_min_length, 10) || 10));
+                localStorage.setItem('monkey_phone_min_len', String(phoneMinLength));
+            }
+            if (data?.phone_max_length !== undefined) {
+                phoneMaxLength = Math.max(phoneMinLength, Math.min(30, parseInt(data.phone_max_length, 10) || 15));
+                localStorage.setItem('monkey_phone_max_len', String(phoneMaxLength));
+            }
+            if (Array.isArray(data?.payment_methods) && data.payment_methods.length > 0) {
+                paymentMethods = data.payment_methods;
+                localStorage.setItem('monkey_payment_methods', JSON.stringify(paymentMethods));
+            }
             isRegionSettingsDirty = false;
             ensureValidSelectedStationAndTime();
+            renderAdminRegionTab();
             filterProducts();
             renderCart();
             renderOrders();
-            showToast("✅ Валюта и настройки доставки сохранены!");
+            if (!silent) showToast("✅ Валюта и настройки доставки сохранены!");
         } catch (e) {
-            showToast("Ошибка сохранения локализации на сервере", true);
+            if (!silent) showToast("Ошибка сохранения локализации на сервере", true);
         }
     }
     async function adminSaveDeliveryPricing() {
@@ -13074,6 +13324,16 @@
     function renderAdminTimes() {
         const container = document.getElementById('admin-time-list');
         if (!container) return;
+        const tglToday = document.getElementById('admin-day-toggle-today');
+        const tglTomorrow = document.getElementById('admin-day-toggle-tomorrow');
+        if (tglToday) {
+            tglToday.className = `toggle-pill ${deliveryDayTodayEnabled ? 'on' : 'off'}`;
+            tglToday.innerText = deliveryDayTodayEnabled ? 'Сегодня: Вкл' : 'Сегодня: Выкл';
+        }
+        if (tglTomorrow) {
+            tglTomorrow.className = `toggle-pill ${deliveryDayTomorrowEnabled ? 'on' : 'off'}`;
+            tglTomorrow.innerText = deliveryDayTomorrowEnabled ? 'Завтра: Вкл' : 'Завтра: Выкл';
+        }
         document.getElementById('admin-time-day-today')?.classList.toggle('active', adminTimeSelectedDay === 'today');
         document.getElementById('admin-time-day-tomorrow')?.classList.toggle('active', adminTimeSelectedDay === 'tomorrow');
         const activeList = adminTimeSelectedDay === 'tomorrow' ? disabledTimesTomorrow : disabledTimesToday;
