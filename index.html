@@ -3628,7 +3628,7 @@
             <div id="modal-free-address-box" style="display:none; margin-bottom:18px;">
                 <div class="anketa-label-row" id="modal-address-label-row">
                     <span id="modal-exact-address-label" style="font-size:12px; font-weight:700; color:var(--accent-green);">Точный адрес (улица, дом, подъезд, этаж, кв.):</span>
-                    <span class="anketa-char-counter" id="modal-address-counter">Осталось: 180</span>
+                    <span class="anketa-char-counter" id="modal-address-counter">0 / 180</span>
                 </div>
                 <input type="text" id="modal-free-address-input" class="promo-input" maxlength="180" style="text-transform:none; width:100%;" placeholder="Улица, дом, подъезд, этаж, квартира..." oninput="handleFreeAddressInput(this.value)">
             </div>
@@ -3931,6 +3931,7 @@
                     <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
                         <button type="button" id="admin-send-backup-btn" class="primary-btn" style="padding:11px 12px; font-size:12.5px;" onclick="adminSendBackup()">📥 Скачать бэкап и отчёт в Telegram</button>
                         <button type="button" id="admin-clear-orders-btn" onclick="adminClearTestOrders()" style="width:100%; background:rgba(255,51,51,0.12); border:1px solid var(--danger); color:var(--danger); padding:11px 12px; border-radius:14px; font-size:12.5px; font-weight:700; cursor:pointer;">🧹 Очистить тестовые заказы и статистику</button>
+                        <button type="button" id="admin-wipe-db-btn" onclick="adminWipeDatabase()" style="width:100%; background:rgba(255,51,51,0.22); border:1.5px solid var(--danger); color:#ff6b6b; padding:11px 12px; border-radius:14px; font-size:12.5px; font-weight:800; cursor:pointer;">🗑 Полностью очистить базу клиентов и заказов (под передачу)</button>
                     </div>
                 </div>
                 <div id="admin-tab-products" style="display: none;">
@@ -4351,7 +4352,7 @@
                     <div class="shop-master-box">
                         <div style="font-size:12.5px; font-weight:700; color:var(--accent-green); margin-bottom:4px;">📝 Лимиты символов и счётчики полей:</div>
                         <div style="font-size:11px; color:var(--text-secondary); margin-bottom:10px; line-height:1.38;">
-                            Задайте максимум символов для каждого текстового поля и включите/отключите показ счётчика «Осталось».
+                            Задайте максимум символов для каждого текстового поля и включите/отключите показ счётчика символов (напр. 180 / 250).
                         </div>
                         <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:10px;">
                             <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:11px; padding:9px 10px;">
@@ -4667,7 +4668,7 @@
                     <div style="margin-bottom: 12px;">
                         <div class="anketa-label-row">
                             <label class="anketa-field-label" for="checkout-customer-name">Ваше имя</label>
-                            <span class="anketa-char-counter" id="checkout-name-counter" style="display:none;">Осталось: 64</span>
+                            <span class="anketa-char-counter" id="checkout-name-counter" style="display:none;">0 / 64</span>
                         </div>
                         <input type="text" id="checkout-customer-name" class="promo-input" maxlength="64" style="text-transform:none; width:100%;" placeholder="Введите ваше имя" oninput="handleCustomerNameInput(this.value)">
                     </div>
@@ -4717,9 +4718,18 @@
                     <label class="anketa-field-label">Способ оплаты</label>
                     <div class="checkout-modes-grid" id="checkout-payment-methods-grid" style="margin-bottom:0;"></div>
                 </div>
+                <div id="checkout-autofill-box" style="display:none; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+                    <label for="checkout-save-autofill" style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; user-select:none; -webkit-user-select:none;">
+                        <div style="min-width:0;">
+                            <div style="font-size:12.5px; font-weight:700; color:var(--text-main);">Сохранять данные для следующих покупок</div>
+                            <div style="font-size:10.5px; color:var(--text-secondary); margin-top:2px;">Имя, телефон, адрес и комментарий заполнятся автоматически</div>
+                        </div>
+                        <input type="checkbox" id="checkout-save-autofill" checked onchange="toggleSaveDeliveryData(this.checked)" style="width:19px; height:19px; accent-color:var(--accent-green); cursor:pointer; flex-shrink:0;">
+                    </label>
+                </div>
             </div>
             <button class="primary-btn" style="margin-top: 6px;" onclick="confirmOrderFinal()">Подтвердить и отправить заказ</button>
-            <button onclick="switchScreen('cart')" style="background:none; border:none; color:var(--text-secondary); width:100%; margin-top:14px; font-size:13px; cursor:pointer;">← Вернуться в корзину</button>
+            <button onclick="exitCheckoutToCart()" style="background:none; border:none; color:var(--text-secondary); width:100%; margin-top:14px; font-size:13px; cursor:pointer;">← Вернуться в корзину</button>
         </div>
     </div>
     <div class="bottom-nav">
@@ -8188,9 +8198,11 @@
     })();
     let adminTimeSelectedDay = 'today';
     let changingOrderDay = 'today';
-    let customerNameDraft = localStorage.getItem('monkey_customer_name_draft') || '';
-    let customerPhoneDraft = localStorage.getItem('monkey_customer_phone_draft') || '';
-    let addressCommentDraft = localStorage.getItem('monkey_address_comment_draft') || '';
+    let regionSettingsMutationEpoch = 0;
+    let saveDeliveryDataEnabled = localStorage.getItem('monkey_autofill_enabled') !== '0';
+    let customerNameDraft = saveDeliveryDataEnabled ? (localStorage.getItem('monkey_customer_name_draft') || '') : '';
+    let customerPhoneDraft = saveDeliveryDataEnabled ? (localStorage.getItem('monkey_customer_phone_draft') || '') : '';
+    let addressCommentDraft = saveDeliveryDataEnabled ? (localStorage.getItem('monkey_address_comment_draft') || '') : '';
     function ensureValidSelectedDeliveryDay() {
         if (!deliveryDayTodayEnabled && !deliveryDayTomorrowEnabled) deliveryDayTodayEnabled = true;
         if (selectedDeliveryDate === 'today' && !deliveryDayTodayEnabled) {
@@ -8212,6 +8224,27 @@
         const clean = String(day || '').trim().toLowerCase();
         return (clean === 'tomorrow' || clean === 'завтра') ? 'Завтра' : 'Сегодня';
     }
+    function persistDeliveryDraftsIfEnabled() {
+        try {
+            if (saveDeliveryDataEnabled) {
+                localStorage.setItem('monkey_customer_name_draft', customerNameDraft);
+                localStorage.setItem('monkey_customer_phone_draft', customerPhoneDraft);
+                localStorage.setItem('monkey_address_comment_draft', addressCommentDraft);
+                localStorage.setItem('monkey_free_address_draft', freeAddressDraft);
+            } else {
+                localStorage.removeItem('monkey_customer_name_draft');
+                localStorage.removeItem('monkey_customer_phone_draft');
+                localStorage.removeItem('monkey_address_comment_draft');
+                localStorage.removeItem('monkey_free_address_draft');
+            }
+        } catch (_) {}
+    }
+    function toggleSaveDeliveryData(isChecked) {
+        saveDeliveryDataEnabled = Boolean(isChecked);
+        try { localStorage.setItem('monkey_autofill_enabled', saveDeliveryDataEnabled ? '1' : '0'); } catch (_) {}
+        persistDeliveryDraftsIfEnabled();
+        showToast(saveDeliveryDataEnabled ? "✅ Данные будут сохраняться для следующих покупок" : "⚪ Автозаполнение отключено");
+    }
     function handleCustomerNameInput(val) {
         let s = String(val || '');
         if (s.length > nameMaxLength) {
@@ -8220,7 +8253,9 @@
             if (inp) inp.value = s;
         }
         customerNameDraft = s;
-        try { localStorage.setItem('monkey_customer_name_draft', customerNameDraft); } catch (_) {}
+        if (saveDeliveryDataEnabled) {
+            try { localStorage.setItem('monkey_customer_name_draft', customerNameDraft); } catch (_) {}
+        }
         updateCheckoutCharCounters();
     }
     function handleCustomerPhoneInput(val) {
@@ -8231,7 +8266,9 @@
             if (inp) inp.value = s;
         }
         customerPhoneDraft = s;
-        try { localStorage.setItem('monkey_customer_phone_draft', customerPhoneDraft); } catch (_) {}
+        if (saveDeliveryDataEnabled) {
+            try { localStorage.setItem('monkey_customer_phone_draft', customerPhoneDraft); } catch (_) {}
+        }
         updateCheckoutCharCounters();
     }
     function handleAddressCommentInput(val) {
@@ -8242,43 +8279,47 @@
             if (inp) inp.value = s;
         }
         addressCommentDraft = s;
-        try { localStorage.setItem('monkey_address_comment_draft', addressCommentDraft); } catch (_) {}
+        if (saveDeliveryDataEnabled) {
+            try { localStorage.setItem('monkey_address_comment_draft', addressCommentDraft); } catch (_) {}
+        }
         updateCheckoutCharCounters();
     }
     function getCombinedExactDeliveryAddress() {
         return (freeAddressDraft || '').trim();
     }
-    function formatRemainingCounter(curLen, maxLen) {
-        const rem = Math.max(0, maxLen - curLen);
-        return `Осталось: ${rem}`;
+    function formatCharCounter(curLen, maxLen) {
+        return `${curLen} / ${maxLen}`;
     }
-    function applyCounterColor(el, rem) {
+    function setCounterElementState(el, visible, curLen, maxLen, isPhoneField = false) {
         if (!el) return;
-        if (rem <= 0) el.style.color = 'var(--danger)';
-        else if (rem <= 10) el.style.color = '#ffaa00';
-        else el.style.color = 'var(--text-secondary)';
+        if (!visible) {
+            el.style.display = 'none';
+            el.textContent = '';
+            return;
+        }
+        el.style.display = 'inline';
+        el.textContent = formatCharCounter(curLen, maxLen);
+        if (isPhoneField) {
+            if (curLen > maxLen) el.style.color = 'var(--danger)';
+            else if (curLen >= phoneMinLength) el.style.color = 'var(--accent-green)';
+            else el.style.color = 'var(--text-secondary)';
+        } else {
+            if (curLen > maxLen) el.style.color = 'var(--danger)';
+            else if (curLen >= maxLen) el.style.color = '#ffaa00';
+            else el.style.color = 'var(--text-secondary)';
+        }
     }
     function updateCheckoutCharCounters() {
         const isAddrTextMode = (deliveryMode === 'districts' || deliveryMode === 'free_address');
         const nInp = document.getElementById('checkout-customer-name');
         const nCnt = document.getElementById('checkout-name-counter');
         if (nInp) nInp.maxLength = nameMaxLength;
-        if (nCnt) {
-            const rem = Math.max(0, nameMaxLength - (customerNameDraft || '').length);
-            nCnt.style.display = showCounterName ? 'inline' : 'none';
-            nCnt.textContent = formatRemainingCounter((customerNameDraft || '').length, nameMaxLength);
-            applyCounterColor(nCnt, rem);
-        }
+        setCounterElementState(nCnt, showCounterName, (customerNameDraft || '').length, nameMaxLength, false);
         const pCnt = document.getElementById('checkout-phone-counter');
         const pHint = document.getElementById('checkout-phone-hint');
         const pInp = document.getElementById('checkout-customer-phone');
         if (pInp) pInp.maxLength = phoneMaxLength;
-        if (pCnt) {
-            const rem = Math.max(0, phoneMaxLength - (customerPhoneDraft || '').length);
-            pCnt.style.display = showCounterPhone ? 'inline' : 'none';
-            pCnt.textContent = formatRemainingCounter((customerPhoneDraft || '').length, phoneMaxLength);
-            applyCounterColor(pCnt, rem);
-        }
+        setCounterElementState(pCnt, showCounterPhone, (customerPhoneDraft || '').length, phoneMaxLength, true);
         if (pHint) {
             pHint.textContent = phoneMinLength === phoneMaxLength
                 ? `Ровно ${phoneMinLength} символов (включая +)`
@@ -8288,30 +8329,17 @@
         const maInp = document.getElementById('modal-free-address-input');
         if (aInp) aInp.maxLength = addressMaxLength;
         if (maInp) maInp.maxLength = addressMaxLength;
-        const aRem = Math.max(0, addressMaxLength - (freeAddressDraft || '').length);
         const aCnt = document.getElementById('checkout-address-counter');
-        if (aCnt) {
-            aCnt.style.display = (isAddrTextMode && showCounterAddress) ? 'inline' : 'none';
-            aCnt.textContent = formatRemainingCounter((freeAddressDraft || '').length, addressMaxLength);
-            applyCounterColor(aCnt, aRem);
-        }
+        setCounterElementState(aCnt, isAddrTextMode && showCounterAddress, (freeAddressDraft || '').length, addressMaxLength, false);
         const maCnt = document.getElementById('modal-address-counter');
-        if (maCnt) {
-            maCnt.style.display = (isAddrTextMode && showCounterAddress) ? 'inline' : 'none';
-            maCnt.textContent = formatRemainingCounter((freeAddressDraft || '').length, addressMaxLength);
-            applyCounterColor(maCnt, aRem);
-        }
+        setCounterElementState(maCnt, isAddrTextMode && showCounterAddress, (freeAddressDraft || '').length, addressMaxLength, false);
         const cInp = document.getElementById('checkout-address-comment');
         const cCnt = document.getElementById('checkout-comment-counter');
         if (cInp) cInp.maxLength = commentMaxLength;
-        if (cCnt) {
-            const rem = Math.max(0, commentMaxLength - (addressCommentDraft || '').length);
-            cCnt.style.display = showCounterComment ? 'inline' : 'none';
-            cCnt.textContent = formatRemainingCounter((addressCommentDraft || '').length, commentMaxLength);
-            applyCounterColor(cCnt, rem);
-        }
+        setCounterElementState(cCnt, showCounterComment, (addressCommentDraft || '').length, commentMaxLength, false);
     }
     function adminToggleFieldCounter(field) {
+        regionSettingsMutationEpoch++;
         isRegionSettingsDirty = true;
         if (field === 'name') {
             showCounterName = !showCounterName;
@@ -8366,6 +8394,8 @@
         if (nameInp && document.activeElement !== nameInp) nameInp.value = customerNameDraft;
         if (phoneInp && document.activeElement !== phoneInp) phoneInp.value = customerPhoneDraft;
         if (commentInp && document.activeElement !== commentInp) commentInp.value = addressCommentDraft;
+        const autofillChk = document.getElementById('checkout-save-autofill');
+        if (autofillChk) autofillChk.checked = Boolean(saveDeliveryDataEnabled);
         updateCheckoutCharCounters();
         renderCheckoutDateButtons();
         renderCheckoutPaymentButtons();
@@ -8576,7 +8606,7 @@
     let minOrderAmount = Number(localStorage.getItem('monkey_min_order_amount') || 0);
     let deliveryFee = Number(localStorage.getItem('monkey_delivery_fee') || 0);
     let freeDeliveryThreshold = Number(localStorage.getItem('monkey_free_delivery_threshold') || 0);
-    let freeAddressDraft = localStorage.getItem('monkey_free_address_draft') || '';
+    let freeAddressDraft = saveDeliveryDataEnabled ? (localStorage.getItem('monkey_free_address_draft') || '') : '';
     let smartBarEnabled = localStorage.getItem('monkey_smart_bar_enabled') !== '0';
     let smartBarLoop = localStorage.getItem('monkey_smart_bar_loop') === '1';
     let smartBarTarget = Number(localStorage.getItem('monkey_smart_bar_target') || 100);
@@ -8770,6 +8800,8 @@
         if (commentBox) commentBox.style.display = isExactMode ? 'block' : 'none';
         if (dateBlock) dateBlock.style.display = isExactMode ? 'block' : 'none';
         if (payBlock) payBlock.style.display = isExactMode ? 'block' : 'none';
+        const autofillBox = document.getElementById('checkout-autofill-box');
+        if (autofillBox) autofillBox.style.display = (isExactMode || deliveryMode === 'free_address') ? 'block' : 'none';
         if (addrCounter) addrCounter.style.display = ((isExactMode || deliveryMode === 'free_address') && showCounterAddress) ? 'inline' : 'none';
         if (timeHeading) timeHeading.innerText = isExactMode ? 'Временной интервал' : 'Удобное время';
         const cTitle = document.getElementById('checkout-method-title');
@@ -8814,7 +8846,9 @@
             if (mInp && document.activeElement === mInp) mInp.value = s;
         }
         freeAddressDraft = s;
-        localStorage.setItem('monkey_free_address_draft', freeAddressDraft);
+        if (saveDeliveryDataEnabled) {
+            try { localStorage.setItem('monkey_free_address_draft', freeAddressDraft); } catch (_) {}
+        }
         const cInp = document.getElementById('checkout-free-address-input');
         const mInp = document.getElementById('modal-free-address-input');
         if (cInp && document.activeElement !== cInp) cInp.value = freeAddressDraft;
@@ -9560,6 +9594,7 @@
         }
     }
     async function syncShopConfig() {
+        const syncRegionEpoch = regionSettingsMutationEpoch;
         try {
             const res = await apiFetch(`/api/shop_config`);
             if (res.ok) {
@@ -9583,7 +9618,7 @@
                     try { localStorage.setItem('monkey_day_tomorrow_enabled', deliveryDayTomorrowEnabled ? '1' : '0'); } catch (_) {}
                 }
                 ensureValidSelectedDeliveryDay();
-                if (!isRegionSettingsDirty) {
+                if (!isRegionSettingsDirty && syncRegionEpoch === regionSettingsMutationEpoch) {
                     if (cfg.name_max_length !== undefined) {
                         nameMaxLength = Math.max(1, Math.min(200, parseInt(cfg.name_max_length, 10) || 64));
                         try { localStorage.setItem('monkey_name_max_len', String(nameMaxLength)); } catch (_) {}
@@ -9943,7 +9978,7 @@
                         populateCategorySelects();
                     }
                 }
-                if (!isRegionSettingsDirty) {
+                if (!isRegionSettingsDirty && syncRegionEpoch === regionSettingsMutationEpoch) {
                     if (cfg.currency && CURRENCY_OPTIONS.includes(cfg.currency)) {
                         shopCurrency = cfg.currency;
                         localStorage.setItem('monkey_currency', shopCurrency);
@@ -10042,6 +10077,8 @@
                         }
                     }
                 }
+                const _scrollArea = document.querySelector('.content-area');
+                const _savedScrollTop = _scrollArea ? _scrollArea.scrollTop : 0;
                 updateShopClosedUI(); ensureValidSelectedStationAndTime(); filterProducts();
                 renderModalStations(modalCurrentLine); renderStations(currentLine);
                 renderCheckoutTimeSlots(); renderChangeTimeSlots();
@@ -10049,6 +10086,9 @@
                 const skipCartRender = activeEl && ['promo-input', 'admin-closed-msg-input', 'admin-open-time-input', 'admin-close-time-input', 'admin-logo-part1', 'admin-logo-part2', 'admin-splash-emoji', 'admin-welcome-text', 'admin-top-notice-text', 'admin-banner-interval', 'admin-banner-title', 'admin-banner-desc', 'admin-banner-badge', 'admin-news-channel-input', 'admin-reviews-channel-input', 'admin-support-input', 'admin-required-channel-input', 'admin-new-delivery-loc-input', 'admin-new-payment-method-input', 'admin-name-max-input', 'admin-phone-min-input', 'admin-phone-max-input', 'admin-address-max-input', 'admin-comment-max-input', 'admin-min-order-input', 'admin-delivery-fee-input', 'admin-free-delivery-input', 'checkout-free-address-input', 'modal-free-address-input', 'checkout-customer-name', 'checkout-customer-phone', 'checkout-address-comment'].includes(activeEl.id);
                 if (!skipCartRender) renderCart();
                 showRoleTabsIfAllowed(false); updateProfileAvatarUI();
+                if (_scrollArea && _savedScrollTop > 0) {
+                    _scrollArea.scrollTop = _savedScrollTop;
+                }
             }
         } catch (e) {}
     }
@@ -11040,12 +11080,7 @@
             customerPhoneDraft = finalCustomerPhone;
             addressCommentDraft = finalAddressComment;
             freeAddressDraft = addrVal;
-            try {
-                localStorage.setItem('monkey_customer_name_draft', customerNameDraft);
-                localStorage.setItem('monkey_customer_phone_draft', customerPhoneDraft);
-                localStorage.setItem('monkey_address_comment_draft', addressCommentDraft);
-                localStorage.setItem('monkey_free_address_draft', freeAddressDraft);
-            } catch (_) {}
+            persistDeliveryDraftsIfEnabled();
             finalLocation = addrVal;
             const availPay = (Array.isArray(paymentMethods) && paymentMethods.length > 0) ? paymentMethods : DEFAULT_PAYMENT_METHODS_CLIENT;
             finalPaymentMethod = availPay.includes(selectedPaymentMethod) ? selectedPaymentMethod : availPay[0];
@@ -11063,7 +11098,7 @@
                 return;
             }
             freeAddressDraft = addrVal;
-            localStorage.setItem('monkey_free_address_draft', freeAddressDraft);
+            persistDeliveryDraftsIfEnabled();
             finalLocation = addrVal;
         } else if (deliveryMode === 'pickup') {
             if (!finalLocation || !pickupLocations.includes(finalLocation)) {
@@ -11145,6 +11180,19 @@
         }
         activeOrders = deduplicateOrdersList([orderData, ...activeOrders]);
         localStorage.setItem('monkey_orders', JSON.stringify(activeOrders));
+        isCheckoutOpenInCartTab = false;
+        if (!saveDeliveryDataEnabled) {
+            customerNameDraft = '';
+            customerPhoneDraft = '';
+            addressCommentDraft = '';
+            freeAddressDraft = '';
+            persistDeliveryDraftsIfEnabled();
+            ['checkout-customer-name', 'checkout-customer-phone', 'checkout-free-address-input', 'modal-free-address-input', 'checkout-address-comment'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            updateCheckoutCharCounters();
+        }
         cart = {}; appliedPromoCode = ""; appliedPromoValue = 0; appliedPromoType = "rub"; promoMessage = ""; promoInputDraft = "";
         triggerHaptic('success');
         saveCart(); renderCart(); currentOrdersSubTab = 'active'; renderOrders(); switchScreen('orders');
@@ -11295,11 +11343,12 @@
             let showDeliveryDate = (ordMode === 'districts' || String(ord.delivery_date || '').trim().toLowerCase() === 'tomorrow');
             let dateRowHtml = showDeliveryDate ? `<div class="order-meta-row"><span>📅 Дата доставки:</span> <b>${formatDeliveryDateLabel(ord.delivery_date)}</b></div>` : '';
             let paymentRowHtml = ord.payment_method ? `<div class="order-meta-row"><span>💳 Оплата:</span> <b>${escapeHtml(ord.payment_method)}</b></div>` : '';
+            let cancelReasonRowHtml = (ord.status === 'cancelled' && ord.cancel_reason) ? `<div class="order-meta-row"><span>📝 Причина отмены:</span> <b style="color:var(--danger);">${escapeHtml(ord.cancel_reason)}</b></div>` : '';
             let timeLabelTxt = showDeliveryDate ? '⏰ Интервал:' : '⏰ Время:';
             html += `
                 <div class="order-card">
                     <div class="order-card-header"><span class="order-id-label">Заказ #${escapeHtml(ord.id)}</span>${statusHtml}</div>
-                    <div class="order-meta-grid">${createdAtHtml}${courierInfoHtml}${formatRowHtml}${cnameRowHtml}${cphoneRowHtml}<div class="order-meta-row"><span>${meta.orderRowLabel}</span> <b>${meta.formatLocation(ord.station)}</b></div>${commentRowHtml}${dateRowHtml}<div class="order-meta-row"><span>${timeLabelTxt}</span> <b>${escapeHtml(ord.time)}</b> ${timeNote}</div>${paymentRowHtml}</div>
+                    <div class="order-meta-grid">${createdAtHtml}${courierInfoHtml}${formatRowHtml}${cnameRowHtml}${cphoneRowHtml}<div class="order-meta-row"><span>${meta.orderRowLabel}</span> <b>${meta.formatLocation(ord.station)}</b></div>${commentRowHtml}${dateRowHtml}<div class="order-meta-row"><span>${timeLabelTxt}</span> <b>${escapeHtml(ord.time)}</b> ${timeNote}</div>${paymentRowHtml}${cancelReasonRowHtml}</div>
                     <div class="order-items-box">${itemsList}${promoNote}${delivNote}</div>
                     <div class="order-card-footer"><span style="font-size:12px; color:var(--text-secondary);">К оплате:</span><span class="order-total-price">${formatMoney(ord.total)}</span></div>
                     ${actionButtons}
@@ -12264,6 +12313,7 @@
     }
     async function adminSaveLocalization(silent = false) {
         if (!silent) document.activeElement?.blur();
+        regionSettingsMutationEpoch++;
         const primaryMode = enabledDeliveryModes[0] || 'metro';
         const compatLocations = primaryMode === 'pickup' ? pickupLocations : [];
         const nMaxRaw = parseInt(document.getElementById('admin-name-max-input')?.value ?? String(nameMaxLength), 10);
@@ -12648,6 +12698,54 @@
             if (btn) {
                 btn.disabled = false;
                 btn.innerText = "🧹 Очистить тестовые заказы и статистику";
+            }
+        }
+    }
+    async function adminWipeDatabase() {
+        document.activeElement?.blur();
+        const ok1 = await showCustomConfirm(
+            "Полностью удалить базу клиентов, все заказы, отзывы, купоны, прогресс, рассылки, чёрный список и старые бэкапы? Товары, категории и оформление магазина сохранятся.",
+            "Полная очистка базы данных",
+            true
+        );
+        if (!ok1) return;
+        const ok2 = await showCustomConfirm(
+            "Это действие необратимо — все данные о заказах и клиентах будут физически удалены из database.db (VACUUM). Продолжить?",
+            "Подтвердите очистку БД",
+            true
+        );
+        if (!ok2) return;
+        const btn = document.getElementById('admin-wipe-db-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = "⏳ Очистка базы данных...";
+        }
+        try {
+            await apiFetch(`/api/admin/wipe_database`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: Number(currentUserId) })
+            });
+            activeOrders = [];
+            cachedCourierOrders = [];
+            hiddenCourierOrderIds = [];
+            userPersonalCoupons = [];
+            userProgressState = { current_spent: 0, stage_index: 0 };
+            localStorage.setItem('monkey_orders', '[]');
+            localStorage.setItem('monkey_hidden_courier_orders', '[]');
+            renderOrders();
+            renderPromosScreen();
+            await syncShopConfig();
+            await loadAdminStats();
+            await loadBroadcastHistory();
+            if (document.getElementById('admin-tab-promos')?.style.display !== 'none') renderAdminPromos();
+            if (document.getElementById('admin-tab-roles')?.style.display !== 'none') loadAdminRoles();
+            showToast("🗑 База клиентов и заказов полностью очищена!");
+        } catch (e) {
+            showToast(e?.detail ? `⚠️ ${e.detail}` : "Ошибка полной очистки базы данных", true);
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "🗑 Полностью очистить базу клиентов и заказов (под передачу)";
             }
         }
     }
@@ -13972,6 +14070,7 @@
             let showDeliveryDateCourier = (ordMode === 'districts' || String(ord.delivery_date || '').trim().toLowerCase() === 'tomorrow');
             let dateCourierHtml = showDeliveryDateCourier ? `<div class="order-meta-row"><span>📅 Дата доставки:</span> <b>${formatDeliveryDateLabel(ord.delivery_date)}</b></div>` : '';
             let payCourierHtml = ord.payment_method ? `<div class="order-meta-row"><span>💳 Оплата:</span> <b>${escapeHtml(ord.payment_method)}</b></div>` : '';
+            let cancelReasonCourierHtml = (ord.status === 'cancelled' && ord.cancel_reason) ? `<div class="order-meta-row"><span>📝 Причина отмены:</span> <b style="color:var(--danger);">${escapeHtml(ord.cancel_reason)}</b></div>` : '';
             let timeCourierLabel = showDeliveryDateCourier ? '⏰ Интервал:' : '⏰ Время:';
             html += `
                 <div class="order-card">
@@ -13984,7 +14083,7 @@
                         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">${statusHtml}${deleteBtn}</div>
                     </div>
                     ${claimedBanner}
-                    <div class="order-meta-grid">${createdAtHtml}${formatRowCourierHtml}${cnameCourierHtml}${cphoneCourierHtml}<div class="order-meta-row"><span>${meta.orderRowLabel}</span> <b>${meta.formatLocation(ord.station)}</b></div>${commentCourierHtml}${dateCourierHtml}<div class="order-meta-row"><span>${timeCourierLabel}</span> <b>${escapeHtml(ord.time)}</b> ${timeNoteCourier}</div>${payCourierHtml}</div>
+                    <div class="order-meta-grid">${createdAtHtml}${formatRowCourierHtml}${cnameCourierHtml}${cphoneCourierHtml}<div class="order-meta-row"><span>${meta.orderRowLabel}</span> <b>${meta.formatLocation(ord.station)}</b></div>${commentCourierHtml}${dateCourierHtml}<div class="order-meta-row"><span>${timeCourierLabel}</span> <b>${escapeHtml(ord.time)}</b> ${timeNoteCourier}</div>${payCourierHtml}${cancelReasonCourierHtml}</div>
                     <div class="order-items-box">${itemsList}${promoBadgeCourier}${delivBadgeCourier}</div>
                     <div class="order-card-footer"><span style="font-size:12px; color:var(--text-secondary);">Итого к оплате:</span><span class="order-total-price">${formatMoney(ord.total)}</span></div>
                     ${courierActions}
@@ -13999,20 +14098,34 @@
     }
     async function updateOrderStatusByCourier(orderId, status) {
         const key = String(orderId).trim(), cancelledBy = status === 'cancelled' ? 'courier' : '';
-        cachedCourierOrders = cachedCourierOrders.map(o => String(o.id).trim() === key ? { ...o, id: key, status, cancelled_by: cancelledBy || o.cancelled_by || '' } : o);
+        let cancelReason = '';
+        if (status === 'cancelled') {
+            const rawReason = await showCustomPrompt(
+                'Укажите причину отмены заказа (покупатель увидит её в уведомлении):',
+                '',
+                'Причина отмены заказа'
+            );
+            if (rawReason === null) return;
+            cancelReason = String(rawReason || '').trim().slice(0, 300);
+            if (!cancelReason) {
+                showToast("⚠️ Укажите причину отмены заказа", true);
+                return;
+            }
+        }
+        cachedCourierOrders = cachedCourierOrders.map(o => String(o.id).trim() === key ? { ...o, id: key, status, cancelled_by: cancelledBy || o.cancelled_by || '', cancel_reason: cancelReason || o.cancel_reason || '' } : o);
         renderCourierCards(cachedCourierOrders);
-        activeOrders = activeOrders.map(o => String(o.id).trim() === key ? { ...o, id: key, status, cancelled_by: cancelledBy || o.cancelled_by || '' } : o);
+        activeOrders = activeOrders.map(o => String(o.id).trim() === key ? { ...o, id: key, status, cancelled_by: cancelledBy || o.cancelled_by || '', cancel_reason: cancelReason || o.cancel_reason || '' } : o);
         localStorage.setItem('monkey_orders', JSON.stringify(activeOrders)); renderOrders();
         try {
             await apiFetch(`/api/update_order_status`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    order_id: key, status, cancelled_by: cancelledBy,
+                    order_id: key, status, cancelled_by: cancelledBy, cancel_reason: cancelReason,
                     courier_id: Number(currentUserId), courier_name: currentUserName
                 })
             });
         } catch (e) {
-            showToast("⚠️ Статус не отправлен на сервер! Проверьте /seturl", true);
+            showToast(e?.detail ? `⚠️ ${e.detail}` : "⚠️ Статус не отправлен на сервер! Проверьте /seturl", true);
         }
         loadCourierOrders();
     }
@@ -14391,19 +14504,42 @@
         } catch (e) {}
     }
 
-    function switchScreen(screenName) {
+    let currentActiveScreen = 'catalog';
+    let isCheckoutOpenInCartTab = false;
+    const screenScrollPositions = {};
+    function exitCheckoutToCart() {
+        isCheckoutOpenInCartTab = false;
+        switchScreen('cart', { forceCartList: true });
+    }
+    function switchScreen(screenName, opts = {}) {
         triggerHaptic('selection');
+        const contentArea = document.querySelector('.content-area');
+        if (contentArea && currentActiveScreen) {
+            screenScrollPositions[currentActiveScreen] = contentArea.scrollTop;
+        }
+        if (Object.keys(cart).length === 0) {
+            isCheckoutOpenInCartTab = false;
+        }
+        let targetScreen = screenName;
+        if (targetScreen === 'cart' && !opts.forceCartList && isCheckoutOpenInCartTab && Object.keys(cart).length > 0) {
+            targetScreen = 'checkout';
+        }
+        if (targetScreen === 'checkout') {
+            isCheckoutOpenInCartTab = true;
+        }
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        document.getElementById(`screen-${screenName}`)?.classList.add('active');
+        document.getElementById(`screen-${targetScreen}`)?.classList.add('active');
+        currentActiveScreen = targetScreen;
         const navItems = document.querySelectorAll('.nav-item');
-        const mapIdx = { catalog: 0, cart: 1, orders: 2, promos: 3, profile: 4, courier: 5 };
-        if (navItems[mapIdx[screenName]]) navItems[mapIdx[screenName]].classList.add('active');
+        const mapIdx = { catalog: 0, cart: 1, checkout: 1, orders: 2, promos: 3, profile: 4, courier: 5 };
+        if (navItems[mapIdx[targetScreen]]) navItems[mapIdx[targetScreen]].classList.add('active');
         syncShopConfig();
-        if (screenName === 'orders') { syncClientOrdersStatus(); renderOrders(); }
-        if (screenName === 'promos') { syncUserRewards(); renderPromosScreen(); }
-        if (screenName === 'cart') { syncUserRewards(); renderCart(); }
-        if (screenName === 'profile') {
+        if (targetScreen === 'orders') { syncClientOrdersStatus(); renderOrders(); }
+        if (targetScreen === 'promos') { syncUserRewards(); renderPromosScreen(); }
+        if (targetScreen === 'cart') { syncUserRewards(); renderCart(); }
+        if (targetScreen === 'checkout') { updateLocationModeUI(); renderCheckoutTimeSlots(); }
+        if (targetScreen === 'profile') {
             updateProfileAvatarUI();
             renderProfileLinks();
             if (isCurrentUserOwner()) {
@@ -14412,8 +14548,19 @@
                 renderAdminStorePromosAndCouponSelect();
             }
         }
-        if (screenName === 'courier') loadCourierOrders();
-        if (typeof syncCatalogScrollArrowState === 'function') syncCatalogScrollArrowState();
+        if (targetScreen === 'courier') loadCourierOrders();
+        const savedScroll = screenScrollPositions[targetScreen] || 0;
+        if (contentArea) {
+            contentArea.scrollTop = savedScroll;
+            requestAnimationFrame(() => {
+                if (currentActiveScreen === targetScreen) {
+                    contentArea.scrollTop = savedScroll;
+                }
+                if (typeof syncCatalogScrollArrowState === 'function') syncCatalogScrollArrowState();
+            });
+        } else if (typeof syncCatalogScrollArrowState === 'function') {
+            syncCatalogScrollArrowState();
+        }
     }
     renderCatalogCategories();
     populateCategorySelects();
