@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+           ﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -4026,24 +4026,168 @@
         }
         body.fx-enhanced .bottom-nav {
             overflow: hidden;
-            border-color: var(--accent-soft-45);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 18px 42px -6px rgba(0, 0, 0, 0.72), 0 0 28px var(--accent-soft-24);
+            background:
+                radial-gradient(64% 120% at 14% 0%, var(--accent-soft-28) 0%, transparent 70%),
+                radial-gradient(56% 110% at 86% 100%, var(--icon-soft-25) 0%, transparent 72%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 65%),
+                var(--bottomnav-bg-glass);
+            border-color: var(--accent-soft-48);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.30), 0 18px 42px -6px rgba(0, 0, 0, 0.72), 0 0 28px var(--accent-soft-28);
         }
         body.fx-enhanced .bottom-nav::before {
             content: '';
             position: absolute;
-            top: -10px;
-            bottom: -10px;
+            top: -12px;
+            bottom: -12px;
             left: 0;
-            width: 34%;
-            background: linear-gradient(108deg, transparent 12%, rgba(255, 255, 255, 0.22) 50%, transparent 88%);
-            animation: fxTopBarGlint 6.8s ease-in-out 1.4s infinite;
+            width: 38%;
+            background: linear-gradient(108deg, transparent 10%, rgba(255, 255, 255, 0.16) 40%, rgba(255, 255, 255, 0.42) 50%, var(--accent-soft-36) 58%, transparent 88%);
+            animation: fxTopBarGlint 5.4s ease-in-out 1.2s infinite;
             pointer-events: none;
-            z-index: 0;
+            z-index: 1;
+        }
+        body.fx-enhanced .bottom-nav::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 170px;
+            height: 92px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, var(--accent-soft-36) 36%, transparent 72%);
+            filter: blur(12px);
+            animation: fxSunFlareDrift 8.5s ease-in-out 1.6s infinite alternate;
+            pointer-events: none;
+            z-index: 1;
         }
         body.fx-enhanced .bottom-nav > * {
             position: relative;
-            z-index: 1;
+            z-index: 2;
+        }
+        body.fx-enhanced .admin-section {
+            position: relative;
+            background:
+                radial-gradient(75% 130px at 18% 0%, var(--accent-soft-16) 0%, transparent 70%),
+                radial-gradient(65% 120px at 85% 100%, var(--icon-soft-12) 0%, transparent 70%),
+                var(--card-bg-glass);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.24), var(--glass-shadow), 0 0 24px var(--accent-soft-16);
+        }
+        /* Просторная, ровная вёрстка для вкладок «Товары» и «Вид» */
+        #admin-tab-products .shop-master-box,
+        #admin-tab-appearance .shop-master-box {
+            padding: 16px 15px;
+            margin-bottom: 20px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        #admin-tab-products .shop-master-box:last-child,
+        #admin-tab-appearance .shop-master-box:last-child {
+            margin-bottom: 6px;
+        }
+        .admin-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        [data-theme="light"] .admin-box-header {
+            border-bottom-color: rgba(17, 24, 19, 0.08);
+        }
+        .admin-box-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--accent-green);
+            letter-spacing: 0.15px;
+        }
+        .admin-sub-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 14px;
+            margin-top: 4px;
+            border-top: 1px dashed var(--border-color);
+        }
+        .admin-field-caption {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+        .admin-inner-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 11px 12px;
+        }
+        .admin-season-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .admin-season-grid .toggle-pill {
+            min-height: 44px;
+            padding: 10px 10px;
+            font-size: 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            white-space: normal;
+            line-height: 1.2;
+        }
+        #admin-tab-appearance #admin-splash-style-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        #admin-tab-appearance #admin-splash-style-grid .toggle-pill {
+            min-height: 42px;
+            padding: 10px 10px;
+            font-size: 11.5px;
+            border-radius: 11px;
+        }
+        #admin-tab-appearance .admin-banner-slide-card {
+            padding: 14px 13px;
+            margin-bottom: 14px;
+            gap: 10px;
+            border-radius: 14px;
+        }
+        #admin-tab-appearance .admin-banner-slide-card .promo-input,
+        #admin-tab-appearance .admin-banner-slide-card .admin-select,
+        #admin-tab-products .promo-input,
+        #admin-tab-products .admin-select,
+        #admin-tab-appearance .promo-input {
+            padding: 11px 12px;
+            font-size: 12.5px;
+        }
+        #admin-tab-products .img-upload-btn,
+        #admin-tab-appearance .img-upload-btn {
+            padding: 12px 14px;
+            margin-bottom: 0;
+        }
+        #admin-tab-products .img-preview-strip,
+        #admin-tab-appearance .img-preview-strip {
+            padding: 10px 12px;
+            margin-bottom: 0;
+        }
+        #admin-tab-products .admin-toggle-row {
+            padding: 11px 12px;
+            margin-bottom: 10px;
+            border-radius: 13px;
+            gap: 9px;
+        }
+        #admin-tab-products .admin-toggle-row .toggle-pill {
+            padding: 7px 10px;
+            font-size: 11px;
         }
         body.fx-enhanced .nav-item.active .nav-icon {
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 22px var(--icon-color), 0 0 10px var(--icon-glow);
@@ -4640,87 +4784,97 @@
                     </div>
                 </div>
                 <div id="admin-tab-products" style="display: none;">
-                    <div style="background:var(--bg-color); border:1px solid var(--border-color); border-radius:12px; padding:10px; margin-bottom:12px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:7px;">
-                            <span style="font-size:12px; font-weight:700; color:var(--accent-green);">📂 Вкладки категорий в каталоге</span>
+                    <div class="shop-master-box">
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">📂 Вкладки категорий в каталоге</span>
                         </div>
-                        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; margin-bottom:8px;">
-                            <button type="button" id="admin-cat-mode-square-btn" class="toggle-pill on" style="padding:7px 4px; font-size:10.5px; white-space:normal; line-height:1.15;" onclick="adminSetCategoryDisplayMode('square')">🖼 Квадраты</button>
-                            <button type="button" id="admin-cat-mode-pills-btn" class="toggle-pill off" style="padding:7px 4px; font-size:10.5px; white-space:normal; line-height:1.15;" onclick="adminSetCategoryDisplayMode('pills')">🏷 Плашки</button>
-                            <button type="button" id="admin-cat-mode-dropdown-btn" class="toggle-pill off" style="padding:7px 4px; font-size:10.5px; white-space:normal; line-height:1.15;" onclick="adminSetCategoryDisplayMode('dropdown')">📋 Список</button>
+                        <div class="admin-field-caption">Вид отображения категорий в магазине:</div>
+                        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+                            <button type="button" id="admin-cat-mode-square-btn" class="toggle-pill on" style="min-height:40px; padding:9px 6px; font-size:11px; white-space:normal; line-height:1.2;" onclick="adminSetCategoryDisplayMode('square')">🖼 Квадраты</button>
+                            <button type="button" id="admin-cat-mode-pills-btn" class="toggle-pill off" style="min-height:40px; padding:9px 6px; font-size:11px; white-space:normal; line-height:1.2;" onclick="adminSetCategoryDisplayMode('pills')">🏷 Плашки</button>
+                            <button type="button" id="admin-cat-mode-dropdown-btn" class="toggle-pill off" style="min-height:40px; padding:9px 6px; font-size:11px; white-space:normal; line-height:1.2;" onclick="adminSetCategoryDisplayMode('dropdown')">📋 Список</button>
                         </div>
-                        <div style="display:flex; gap:6px; margin-bottom:8px;">
-                            <input type="text" id="admin-new-cat-input" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Новая вкладка (напр. Снюс)" onkeydown="if(event.key==='Enter'){event.preventDefault(); adminAddCategory();}">
-                            <button type="button" class="promo-apply-btn" style="padding:8px 13px;" onclick="adminAddCategory()">+</button>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="admin-new-cat-input" class="promo-input" style="text-transform:none;" placeholder="Новая вкладка (напр. Снюс)" onkeydown="if(event.key==='Enter'){event.preventDefault(); adminAddCategory();}">
+                            <button type="button" class="promo-apply-btn" style="padding:10px 16px;" onclick="adminAddCategory()">+</button>
                         </div>
                         <input type="file" id="admin-cat-img-file-input" accept="image/*" style="display:none;" onchange="handleAdminCategoryImageFileSelect(this)">
-                        <div id="admin-categories-list" style="max-height:250px; overflow-y:auto;"></div>
+                        <div id="admin-categories-list" style="max-height:280px; overflow-y:auto; padding-right:2px;"></div>
                     </div>
-                    <div style="background:var(--bg-color); border:1px solid var(--border-color); border-radius:12px; padding:10px; margin-bottom:12px;">
-                        <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:6px;">➕ Добавить новый товар</div>
-                        <input type="text" id="admin-prod-title" class="promo-input" style="text-transform:none; width:100%; margin-bottom:6px;" placeholder="Название (напр. Brusko 20mg)">
-                        <input type="file" id="admin-prod-file" accept="image/*" style="display:none;" onchange="handleProductImageFileSelect(this, 'add')">
-                        <button type="button" class="img-upload-btn" onclick="document.getElementById('admin-prod-file').click()">
-                            📷 Выбрать фото из галереи / с ПК (без ссылок)
-                        </button>
-                        <div id="admin-prod-img-preview-box" class="img-preview-strip" style="display:none;">
-                            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                                <img id="admin-prod-img-preview" class="img-preview-thumb" src="" alt="Preview">
-                                <span style="font-size:12px; color:var(--accent-green); font-weight:600;">✅ Картинка загружена</span>
-                            </div>
-                            <button type="button" class="toggle-pill off" onclick="clearProductImage('add')">✕ Убрать</button>
+                    <div class="shop-master-box">
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">➕ Добавить новый товар</span>
                         </div>
-                        <input type="text" id="admin-prod-img" class="promo-input" style="text-transform:none; width:100%; margin-bottom:6px; font-size:12px;" placeholder="Или вставьте ссылку на картинку (необязательно)" oninput="syncImagePreviewFromInput('add')">
-                        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:11px; padding:8px; margin-bottom:6px;">
-                            <div style="font-size:11.5px; font-weight:700; color:var(--text-main); margin-bottom:5px;">🍓 Вкусы / цвета и их остатки (необязательно):</div>
-                            <div style="display:flex; gap:5px; margin-bottom:6px;">
-                                <input type="text" id="admin-prod-opts" class="promo-input" style="text-transform:none; font-size:12px; flex:1;" placeholder="Название (или через запятую: Кола, Манго)" onkeydown="if(event.key==='Enter'){event.preventDefault(); adminAddDraftNewProductOption();}">
-                                <input type="number" id="admin-prod-opt-qty" class="promo-input" style="text-transform:none; font-size:12px; width:64px; flex:0 0 64px; text-align:center;" placeholder="∞ шт" min="0" step="1">
-                                <button type="button" class="promo-apply-btn" style="padding:8px 11px;" onclick="adminAddDraftNewProductOption()">+</button>
-                            </div>
-                            <div id="admin-add-prod-options-list" style="max-height:130px; overflow-y:auto;"></div>
-                        </div>
-                        <div style="margin-bottom:6px;">
-                            <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:5px;">📂 Вкладки каталога (первая выбранная отображается в карточке):</div>
-                            <div id="admin-prod-cats-picker" class="multi-cats-picker"></div>
-                        </div>
-                        <div style="display:flex; gap:6px; margin-bottom:6px;">
-                            <input type="number" id="admin-prod-price" class="promo-input" style="text-transform:none; flex:1;" placeholder="Цена (напр. 15)" step="0.5">
-                            <input type="text" id="admin-prod-icon" class="promo-input" style="text-transform:none; width:52px; text-align:center;" value="🧪">
-                        </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
-                            <input type="number" id="admin-prod-stock-qty" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Кол-во в наличии (пусто = ∞)" min="0" step="1">
-                            <div style="display:flex; align-items:center; font-size:11px; color:var(--text-secondary); padding:0 4px;">«Мало» — кнопкой в списке</div>
-                        </div>
-                        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:11px; padding:8px 9px; margin-bottom:8px;">
-                            <div style="font-size:11.5px; font-weight:700; color:var(--text-main); margin-bottom:6px;">🔥 Где показывать товар:</div>
-                            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px;">
-                                <button type="button" id="admin-prod-promo-mode-0" class="toggle-pill on" style="font-size:10px; padding:6px 3px; white-space:normal; line-height:1.18; text-align:center;" onclick="setAddProdPromoMode(0)">🛍 Только каталог</button>
-                                <button type="button" id="admin-prod-promo-mode-2" class="toggle-pill off" style="font-size:10px; padding:6px 3px; white-space:normal; line-height:1.18; text-align:center;" onclick="setAddProdPromoMode(2)">🔥 Каталог + Акции</button>
-                                <button type="button" id="admin-prod-promo-mode-1" class="toggle-pill off" style="font-size:10px; padding:6px 3px; white-space:normal; line-height:1.18; text-align:center;" onclick="setAddProdPromoMode(1)">🎁 Только Акции</button>
-                            </div>
-                            <div id="admin-add-promo-card-config-box" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-color);">
-                                <div style="font-size:11.5px; font-weight:700; color:var(--accent-green); margin-bottom:6px;">🎁 Поведение акционной карточки:</div>
-                                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; margin-bottom:7px;">
-                                    <button type="button" id="add-promo-card-mode-standard" class="toggle-pill on" style="font-size:10px; padding:6px 3px; white-space:normal; line-height:1.18; text-align:center;" onclick="setAddProdPromoCardMode('standard')">📋 Обычный выбор</button>
-                                    <button type="button" id="add-promo-card-mode-instant" class="toggle-pill off" style="font-size:10px; padding:6px 3px; white-space:normal; line-height:1.18; text-align:center;" onclick="setAddProdPromoCardMode('instant')">⚡ Сразу в корзину</button>
-                                    <button type="button" id="add-promo-card-mode-combo" class="toggle-pill off" style="font-size:10px; padding:6px 3px; white-space:normal; line-height:1.18; text-align:center;" onclick="setAddProdPromoCardMode('combo')">🎛 Группы выбора</button>
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <input type="text" id="admin-prod-title" class="promo-input" style="text-transform:none; width:100%;" placeholder="Название товара (напр. Brusko 20mg)">
+                            <input type="file" id="admin-prod-file" accept="image/*" style="display:none;" onchange="handleProductImageFileSelect(this, 'add')">
+                            <button type="button" class="img-upload-btn" onclick="document.getElementById('admin-prod-file').click()">
+                                📷 Выбрать фото из галереи / с ПК
+                            </button>
+                            <div id="admin-prod-img-preview-box" class="img-preview-strip" style="display:none;">
+                                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                                    <img id="admin-prod-img-preview" class="img-preview-thumb" src="" alt="Preview">
+                                    <span style="font-size:12px; color:var(--accent-green); font-weight:600;">✅ Картинка загружена</span>
                                 </div>
-                                <div id="add-promo-card-instant-hint" style="display:none; font-size:11px; color:var(--text-secondary); background:var(--bg-color); border:1px solid var(--border-color); border-radius:9px; padding:7px 9px; line-height:1.35;">
+                                <button type="button" class="toggle-pill off" onclick="clearProductImage('add')">✕ Убрать</button>
+                            </div>
+                            <input type="text" id="admin-prod-img" class="promo-input" style="text-transform:none; width:100%;" placeholder="Или вставьте ссылку на картинку (необязательно)" oninput="syncImagePreviewFromInput('add')">
+                        </div>
+                        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:13px; padding:12px; display:flex; flex-direction:column; gap:9px;">
+                            <div style="font-size:12px; font-weight:700; color:var(--text-main);">🍓 Вкусы / цвета и их остатки (необязательно):</div>
+                            <div style="display:flex; gap:8px;">
+                                <input type="text" id="admin-prod-opts" class="promo-input" style="text-transform:none; flex:1;" placeholder="Название (или через запятую: Кола, Манго)" onkeydown="if(event.key==='Enter'){event.preventDefault(); adminAddDraftNewProductOption();}">
+                                <input type="number" id="admin-prod-opt-qty" class="promo-input" style="text-transform:none; width:68px; flex:0 0 68px; text-align:center;" placeholder="∞ шт" min="0" step="1">
+                                <button type="button" class="promo-apply-btn" style="padding:10px 14px;" onclick="adminAddDraftNewProductOption()">+</button>
+                            </div>
+                            <div id="admin-add-prod-options-list" style="max-height:150px; overflow-y:auto;"></div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:7px;">
+                            <div class="admin-field-caption">📂 Вкладки каталога (первая выбранная отображается в карточке):</div>
+                            <div id="admin-prod-cats-picker" class="multi-cats-picker" style="gap:8px; margin-bottom:0;"></div>
+                        </div>
+                        <div style="display:flex; gap:10px;">
+                            <input type="number" id="admin-prod-price" class="promo-input" style="text-transform:none; flex:1;" placeholder="Цена (напр. 15)" step="0.5">
+                            <input type="text" id="admin-prod-icon" class="promo-input" style="text-transform:none; width:60px; text-align:center;" value="🧪">
+                        </div>
+                        <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:10px; align-items:center;">
+                            <input type="number" id="admin-prod-stock-qty" class="promo-input" style="text-transform:none;" placeholder="Кол-во в наличии (пусто = ∞)" min="0" step="1">
+                            <div style="font-size:11.5px; color:var(--text-secondary); line-height:1.3;">«Мало» — включается кнопкой в списке ниже</div>
+                        </div>
+                        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:13px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+                            <div style="font-size:12px; font-weight:700; color:var(--text-main);">🔥 Где показывать товар:</div>
+                            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+                                <button type="button" id="admin-prod-promo-mode-0" class="toggle-pill on" style="min-height:42px; font-size:10.5px; padding:8px 5px; white-space:normal; line-height:1.2; text-align:center;" onclick="setAddProdPromoMode(0)">🛍 Только каталог</button>
+                                <button type="button" id="admin-prod-promo-mode-2" class="toggle-pill off" style="min-height:42px; font-size:10.5px; padding:8px 5px; white-space:normal; line-height:1.2; text-align:center;" onclick="setAddProdPromoMode(2)">🔥 Каталог + Акции</button>
+                                <button type="button" id="admin-prod-promo-mode-1" class="toggle-pill off" style="min-height:42px; font-size:10.5px; padding:8px 5px; white-space:normal; line-height:1.2; text-align:center;" onclick="setAddProdPromoMode(1)">🎁 Только Акции</button>
+                            </div>
+                            <div id="admin-add-promo-card-config-box" style="display:none; padding-top:10px; border-top:1px dashed var(--border-color);">
+                                <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:8px;">🎁 Поведение акционной карточки:</div>
+                                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-bottom:9px;">
+                                    <button type="button" id="add-promo-card-mode-standard" class="toggle-pill on" style="min-height:40px; font-size:10.5px; padding:8px 5px; white-space:normal; line-height:1.2; text-align:center;" onclick="setAddProdPromoCardMode('standard')">📋 Обычный выбор</button>
+                                    <button type="button" id="add-promo-card-mode-instant" class="toggle-pill off" style="min-height:40px; font-size:10.5px; padding:8px 5px; white-space:normal; line-height:1.2; text-align:center;" onclick="setAddProdPromoCardMode('instant')">⚡ Сразу в корзину</button>
+                                    <button type="button" id="add-promo-card-mode-combo" class="toggle-pill off" style="min-height:40px; font-size:10.5px; padding:8px 5px; white-space:normal; line-height:1.2; text-align:center;" onclick="setAddProdPromoCardMode('combo')">🎛 Группы выбора</button>
+                                </div>
+                                <div id="add-promo-card-instant-hint" style="display:none; font-size:11.5px; color:var(--text-secondary); background:var(--bg-color); border:1px solid var(--border-color); border-radius:10px; padding:9px 11px; line-height:1.4;">
                                     ⚡ При нажатии на акционную карточку или «+» товар сразу добавится в корзину без окна выбора.
                                 </div>
                                 <div id="add-promo-card-combo-builder" style="display:none;">
-                                    <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px; line-height:1.35;">
+                                    <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:8px; line-height:1.4;">
                                         Настройте несколько групп выбора для набора (например: <b>Цвет пода</b> и <b>Вкус жижи</b>):
                                     </div>
                                     <div id="admin-add-promo-groups-list"></div>
-                                    <button type="button" class="toggle-pill on" style="width:100%; padding:7px; font-size:11.5px; margin-top:4px;" onclick="adminAddPromoGroup('add')">➕ Добавить группу выбора</button>
+                                    <button type="button" class="toggle-pill on" style="width:100%; padding:9px; font-size:12px; margin-top:6px;" onclick="adminAddPromoGroup('add')">➕ Добавить группу выбора</button>
                                 </div>
                             </div>
                         </div>
-                        <button class="primary-btn" style="padding:9px; font-size:12.5px;" onclick="adminAddProduct()">Добавить товар</button>
+                        <button class="primary-btn" style="padding:12px; font-size:13px;" onclick="adminAddProduct()">Добавить товар</button>
                     </div>
-                    <div id="admin-products-list" style="max-height:320px; overflow-y:auto;"></div>
+                    <div class="shop-master-box">
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">🛍 Список товаров в магазине</span>
+                        </div>
+                        <div id="admin-products-list" style="max-height:380px; overflow-y:auto; padding-right:2px;"></div>
+                    </div>
                 </div>
                 <div id="admin-tab-promos" style="display: none;">
                     <div class="shop-master-box">
@@ -4795,18 +4949,20 @@
                 </div>
                 <div id="admin-tab-appearance" style="display: none;">
                     <div class="shop-master-box">
-                        <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">🏷 Логотип, загрузка и старт бота:</div>
-                        <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:4px;">⬆️ Название логотипа в верхней шапке магазина:</div>
-                        <div style="display:flex; gap:6px; margin-bottom:8px;">
-                            <input type="text" id="admin-logo-part1" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Часть 1 (напр. MONKEY)" oninput="handleAdminLogoTextLiveInput()">
-                            <input type="text" id="admin-logo-part2" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Часть 2 (напр. VAPE)" oninput="handleAdminLogoTextLiveInput()">
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">🏷 Логотип, загрузка и старт бота</span>
                         </div>
-                        <div style="margin-bottom:8px;">
-                            <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:5px;">📐 Вид логотипа в верхней шапке:</div>
-                            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; margin-bottom:7px;">
-                                <button type="button" class="toggle-pill on" id="logo-mode-btn-both" style="font-size:10px; padding:7px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="selectLogoDisplayMode('both')">🖼 Фото+Текст</button>
-                                <button type="button" class="toggle-pill off" id="logo-mode-btn-image_only" style="font-size:10px; padding:7px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="selectLogoDisplayMode('image_only')">🖼 Только фото</button>
-                                <button type="button" class="toggle-pill off" id="logo-mode-btn-text" style="font-size:10px; padding:7px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="selectLogoDisplayMode('text')">📝 Только текст</button>
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <div class="admin-field-caption">⬆️ Название логотипа в верхней шапке магазина:</div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                <input type="text" id="admin-logo-part1" class="promo-input" style="text-transform:none;" placeholder="Часть 1 (MONKEY)" oninput="handleAdminLogoTextLiveInput()">
+                                <input type="text" id="admin-logo-part2" class="promo-input" style="text-transform:none;" placeholder="Часть 2 (VAPE)" oninput="handleAdminLogoTextLiveInput()">
+                            </div>
+                            <div class="admin-field-caption" style="margin-top:2px;">📐 Вид логотипа в верхней шапке:</div>
+                            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+                                <button type="button" class="toggle-pill on" id="logo-mode-btn-both" style="min-height:38px; font-size:10.5px; padding:8px 5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="selectLogoDisplayMode('both')">🖼 Фото+Текст</button>
+                                <button type="button" class="toggle-pill off" id="logo-mode-btn-image_only" style="min-height:38px; font-size:10.5px; padding:8px 5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="selectLogoDisplayMode('image_only')">🖼 Только фото</button>
+                                <button type="button" class="toggle-pill off" id="logo-mode-btn-text" style="min-height:38px; font-size:10.5px; padding:8px 5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" onclick="selectLogoDisplayMode('text')">📝 Только текст</button>
                             </div>
                             <input type="file" id="admin-logo-img-file" accept="image/*" style="display:none;" onchange="handleLogoImageFileSelect(this)">
                             <input type="hidden" id="admin-logo-image">
@@ -4821,29 +4977,25 @@
                                 <button type="button" class="toggle-pill off" onclick="clearLogoImage()">✕ Убрать</button>
                             </div>
                         </div>
-                        <div style="margin-bottom:8px;">
-                            <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:4px;">🚀 Название при загрузке (если пусто — как в шапке):</div>
-                            <div style="display:flex; gap:6px;">
-                                <input type="text" id="admin-splash-title1" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Загрузка: часть 1 (напр. MONKEY)" oninput="handleAdminLogoTextLiveInput()">
-                                <input type="text" id="admin-splash-title2" class="promo-input" style="text-transform:none; font-size:12.5px;" placeholder="Загрузка: часть 2 (напр. SHOP)" oninput="handleAdminLogoTextLiveInput()">
+                        <div class="admin-sub-section">
+                            <div class="admin-field-caption">🚀 Название на экране загрузки (если пусто — как в шапке):</div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                <input type="text" id="admin-splash-title1" class="promo-input" style="text-transform:none;" placeholder="Часть 1 (MONKEY)" oninput="handleAdminLogoTextLiveInput()">
+                                <input type="text" id="admin-splash-title2" class="promo-input" style="text-transform:none;" placeholder="Часть 2 (SHOP)" oninput="handleAdminLogoTextLiveInput()">
                             </div>
-                        </div>
-                        <div style="margin-bottom:8px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">
-                                <span>✨ Вид экрана загрузки: <b id="admin-splash-style-current" style="color:var(--accent-green);">⚡ Неоновый</b></span>
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary); margin-top:4px;">
+                                <span>✨ Стиль экрана загрузки: <b id="admin-splash-style-current" style="color:var(--accent-green);">⚡ Неоновый</b></span>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;" id="admin-splash-style-grid">
+                            <div id="admin-splash-style-grid">
                                 <button type="button" class="toggle-pill on" id="splash-style-btn-energy" onclick="selectSplashStyle('energy')">🔥 Энергия (Макси)</button>
                                 <button type="button" class="toggle-pill" id="splash-style-btn-neon" onclick="selectSplashStyle('neon')">⚡ Неоновый</button>
                                 <button type="button" class="toggle-pill" id="splash-style-btn-orbit" onclick="selectSplashStyle('orbit')">🌀 Орбита</button>
                                 <button type="button" class="toggle-pill" id="splash-style-btn-pulse" onclick="selectSplashStyle('pulse')">💓 Пульс</button>
                                 <button type="button" class="toggle-pill" id="splash-style-btn-glass" onclick="selectSplashStyle('glass')">🔮 Стекло</button>
                                 <button type="button" class="toggle-pill" id="splash-style-btn-minimal" onclick="selectSplashStyle('minimal')">◻️ Минимал</button>
-                                <button type="button" class="toggle-pill on" style="grid-column:span 2; padding:8px;" onclick="previewSplashScreenNow()">👁 Предпросмотр экрана загрузки</button>
+                                <button type="button" class="toggle-pill on" style="grid-column:span 2; min-height:42px; font-size:12px;" onclick="previewSplashScreenNow()">👁 Предпросмотр экрана загрузки</button>
                             </div>
-                        </div>
-                        <div style="margin-bottom:8px;">
-                            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:5px;">🖼 Картинка (PNG / логотип) для экрана загрузки:</div>
+                            <div class="admin-field-caption" style="margin-top:4px;">🖼 Картинка (PNG / логотип) для экрана загрузки:</div>
                             <input type="file" id="admin-splash-img-file" accept="image/png,image/*" style="display:none;" onchange="handleSplashImageFileSelect(this)">
                             <input type="hidden" id="admin-splash-image">
                             <button type="button" class="img-upload-btn" onclick="document.getElementById('admin-splash-img-file').click()">
@@ -4857,79 +5009,81 @@
                                 <button type="button" class="toggle-pill off" onclick="clearSplashImage()">✕ Убрать</button>
                             </div>
                         </div>
-                        <div style="margin-bottom:8px;">
-                            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:4px;">💬 Приветствие бота по команде /start:</div>
-                            <textarea id="admin-welcome-text" class="broadcast-textarea" style="min-height:68px; margin-bottom:4px; font-size:12px;" placeholder="Здравствуйте, {user}! Добро пожаловать в {brand}..." oninput="isLogoTextDirty=true"></textarea>
-                            <div style="font-size:10.5px; color:var(--text-secondary); line-height:1.35;">Переменные: <b>{user}</b> (имя), <b>{brand}</b> (магазин). Теги: <b>&lt;b&gt;жирный&lt;/b&gt;</b>, <i>&lt;i&gt;курсив&lt;/i&gt;</i>, <u>&lt;u&gt;подчёрк.&lt;/u&gt;</u> (подробнее в «Команды»)</div>
+                        <div class="admin-sub-section">
+                            <div class="admin-field-caption">💬 Приветствие бота по команде /start:</div>
+                            <textarea id="admin-welcome-text" class="broadcast-textarea" style="min-height:80px; margin-bottom:0; font-size:12.5px;" placeholder="Здравствуйте, {user}! Добро пожаловать в {brand}..." oninput="isLogoTextDirty=true"></textarea>
+                            <div style="font-size:11px; color:var(--text-secondary); line-height:1.4;">Переменные: <b>{user}</b> (имя), <b>{brand}</b> (магазин). Теги: <b>&lt;b&gt;жирный&lt;/b&gt;</b>, <i>&lt;i&gt;курсив&lt;/i&gt;</i>, <u>&lt;u&gt;подчёрк.&lt;/u&gt;</u></div>
                         </div>
-                        <button type="button" class="primary-btn" style="padding:9px; font-size:12.5px;" onclick="adminSaveBranding()">💾 Сохранить бренд и приветствие</button>
+                        <button type="button" class="primary-btn" style="padding:12px; font-size:13px;" onclick="adminSaveBranding()">💾 Сохранить бренд и приветствие</button>
                     </div>
                     <div class="shop-master-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-                            <span style="font-size:12.5px; font-weight:700;">🎵 Мини-библиотека аудио 24/7</span>
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">🎵 Мини-библиотека аудио 24/7</span>
                             <button type="button" id="admin-music-toggle-btn" class="toggle-pill off" onclick="adminToggleMusicEnabled()">⚪ Выкл.</button>
                         </div>
                         <input type="file" id="admin-music-file" accept="audio/*" multiple style="display:none;" onchange="handleMusicFileSelect(this)">
-                        <div style="display:flex; flex-direction:column; gap:7px;">
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                                <button type="button" id="admin-loop-mode-sequence-btn" class="toggle-pill on" style="padding:7px 6px; font-size:11px;" onclick="adminSetAudioLoopMode('sequence')">🔁 По очереди по кругу</button>
-                                <button type="button" id="admin-loop-mode-single-btn" class="toggle-pill off" style="padding:7px 6px; font-size:11px;" onclick="adminSetAudioLoopMode('single')">🔂 Повторять 1 трек</button>
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+                                <button type="button" id="admin-loop-mode-sequence-btn" class="toggle-pill on" style="min-height:40px; padding:9px 8px; font-size:11.5px;" onclick="adminSetAudioLoopMode('sequence')">🔁 По очереди по кругу</button>
+                                <button type="button" id="admin-loop-mode-single-btn" class="toggle-pill off" style="min-height:40px; padding:9px 8px; font-size:11.5px;" onclick="adminSetAudioLoopMode('single')">🔂 Повторять 1 трек</button>
                             </div>
-                            <div id="admin-audio-tracks-list" style="max-height:190px; overflow-y:auto;"></div>
-                            <input type="text" id="admin-music-title-input" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Название нового трека..." oninput="isMusicDirty=true">
-                            <div style="display:grid; grid-template-columns:1.35fr 0.9fr 0.75fr; gap:6px;">
-                                <button type="button" class="toggle-pill on" style="padding:8px 6px; font-size:11px;" onclick="document.getElementById('admin-music-file').click()">🎧 Добавить трек</button>
-                                <button type="button" id="admin-music-pause-btn" class="toggle-pill off" style="padding:8px 6px; font-size:11px;" onclick="adminToggleMusicPause()">⏸ Пауза</button>
-                                <button type="button" class="toggle-pill off" style="padding:8px 6px; font-size:11px;" onclick="adminClearMusic()">🗑 Очистить</button>
+                            <div id="admin-audio-tracks-list" style="max-height:200px; overflow-y:auto;"></div>
+                            <input type="text" id="admin-music-title-input" class="promo-input" style="text-transform:none;" placeholder="Название нового трека..." oninput="isMusicDirty=true">
+                            <div style="display:grid; grid-template-columns:1.35fr 0.9fr 0.75fr; gap:8px;">
+                                <button type="button" class="toggle-pill on" style="min-height:40px; padding:9px 6px; font-size:11.5px;" onclick="document.getElementById('admin-music-file').click()">🎧 Добавить</button>
+                                <button type="button" id="admin-music-pause-btn" class="toggle-pill off" style="min-height:40px; padding:9px 6px; font-size:11.5px;" onclick="adminToggleMusicPause()">⏸ Пауза</button>
+                                <button type="button" class="toggle-pill off" style="min-height:40px; padding:9px 6px; font-size:11.5px;" onclick="adminClearMusic()">🗑 Очистить</button>
                             </div>
-                            <div style="display:flex; gap:6px; align-items:center;">
-                                <input type="text" id="admin-music-url-input" class="promo-input" style="text-transform:none; font-size:11.5px;" placeholder="Или вставьте ссылку на MP3..." oninput="isMusicDirty=true">
-                                <button type="button" class="promo-apply-btn" style="padding:8px 11px; font-size:11.5px;" title="Добавить по ссылке" onclick="adminAddAudioTrackByUrl()">+</button>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <input type="text" id="admin-music-url-input" class="promo-input" style="text-transform:none;" placeholder="Или вставьте ссылку на MP3..." oninput="isMusicDirty=true">
+                                <button type="button" class="promo-apply-btn" style="padding:10px 14px; font-size:12px;" title="Добавить по ссылке" onclick="adminAddAudioTrackByUrl()">+</button>
                             </div>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="font-size:11px; color:var(--text-secondary); white-space:nowrap;">🔊 Старт: <b id="admin-music-vol-label" style="color:var(--accent-green);">35%</b></span>
+                            <div class="admin-inner-row" style="gap:10px;">
+                                <span style="font-size:11.5px; color:var(--text-secondary); white-space:nowrap;">🔊 Старт: <b id="admin-music-vol-label" style="color:var(--accent-green);">35%</b></span>
                                 <input type="range" id="admin-music-vol-slider" min="0" max="100" value="35" style="flex:1; accent-color:var(--accent-green); cursor:pointer;" oninput="handleAdminMusicVolumeInput(this.value)" onchange="adminSaveAudioSettings(true)">
-                                <button type="button" class="promo-apply-btn" style="padding:7px 11px; font-size:11.5px;" onclick="adminSaveAudioSettings(false)">💾 Ок</button>
+                                <button type="button" class="promo-apply-btn" style="padding:8px 12px; font-size:11.5px;" onclick="adminSaveAudioSettings(false)">💾 Ок</button>
                             </div>
                         </div>
                     </div>
                     <div class="shop-master-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:12.5px; font-weight:700;">🏷 Табличка-анонс над баннером:</span>
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">🏷 Табличка-анонс над баннером</span>
                             <button type="button" id="admin-top-notice-toggle-btn" class="toggle-pill on" onclick="adminToggleTopNoticeEnabled()">🟢 Показана</button>
                         </div>
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:7px 10px;">
+                        <div class="admin-inner-row">
                             <span style="font-size:12px; color:var(--text-secondary);">⏱ Перелистывать вниз каждые (сек.):</span>
-                            <input type="number" id="admin-top-notice-interval" class="promo-input" style="text-transform:none; width:72px; text-align:center; padding:6px 8px; font-size:12.5px;" min="0" max="120" value="4" oninput="handleAdminTopNoticeIntervalInput(this.value)">
+                            <input type="number" id="admin-top-notice-interval" class="promo-input" style="text-transform:none; width:76px; text-align:center; padding:8px;" min="0" max="120" value="4" oninput="handleAdminTopNoticeIntervalInput(this.value)">
                         </div>
                         <div id="admin-top-notice-slides-list"></div>
-                        <button type="button" class="toggle-pill on" style="width:100%; padding:9px; font-size:12px; margin-bottom:8px;" onclick="adminAddTopNoticeSlide()">➕ Добавить слайд таблички</button>
-                        <button type="button" class="primary-btn" style="padding:9px; font-size:12.5px;" onclick="adminSaveTopNotice()">💾 Сохранить табличку</button>
+                        <button type="button" class="toggle-pill on" style="width:100%; min-height:42px; padding:10px; font-size:12.5px;" onclick="adminAddTopNoticeSlide()">➕ Добавить слайд таблички</button>
+                        <button type="button" class="primary-btn" style="padding:12px; font-size:13px;" onclick="adminSaveTopNotice()">💾 Сохранить табличку</button>
                     </div>
                     <div class="shop-master-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:12.5px; font-weight:700;">🎯 Промо-баннеры (карусель):</span>
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">🎯 Промо-баннеры (карусель)</span>
                             <button type="button" id="admin-banner-toggle-btn" class="toggle-pill on" onclick="adminToggleBannerEnabled()">🟢 Показаны</button>
                         </div>
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:7px 10px;">
+                        <div class="admin-inner-row">
                             <span style="font-size:12px; color:var(--text-secondary);">📏 Размер всех баннеров:</span>
-                            <div style="display:grid; grid-template-columns:repeat(3, 38px); gap:4px;">
-                                <button type="button" id="admin-global-banner-size-s" class="toggle-pill off" style="padding:5px 0; font-size:11.5px; text-align:center;" onclick="adminSetGlobalBannerSize('s')">S</button>
-                                <button type="button" id="admin-global-banner-size-m" class="toggle-pill off" style="padding:5px 0; font-size:11.5px; text-align:center;" onclick="adminSetGlobalBannerSize('m')">M</button>
-                                <button type="button" id="admin-global-banner-size-l" class="toggle-pill on" style="padding:5px 0; font-size:11.5px; text-align:center;" onclick="adminSetGlobalBannerSize('l')">L</button>
+                            <div style="display:grid; grid-template-columns:repeat(3, 44px); gap:6px;">
+                                <button type="button" id="admin-global-banner-size-s" class="toggle-pill off" style="min-height:34px; padding:6px 0; font-size:12px; text-align:center;" onclick="adminSetGlobalBannerSize('s')">S</button>
+                                <button type="button" id="admin-global-banner-size-m" class="toggle-pill off" style="min-height:34px; padding:6px 0; font-size:12px; text-align:center;" onclick="adminSetGlobalBannerSize('m')">M</button>
+                                <button type="button" id="admin-global-banner-size-l" class="toggle-pill on" style="min-height:34px; padding:6px 0; font-size:12px; text-align:center;" onclick="adminSetGlobalBannerSize('l')">L</button>
                             </div>
                         </div>
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:7px 10px;">
+                        <div class="admin-inner-row">
                             <span style="font-size:12px; color:var(--text-secondary);">⏱ Перелистывать каждые (сек.):</span>
-                            <input type="number" id="admin-banner-interval" class="promo-input" style="text-transform:none; width:72px; text-align:center; padding:6px 8px; font-size:12.5px;" min="0" max="120" value="5" oninput="handleAdminBannerIntervalInput(this.value)">
+                            <input type="number" id="admin-banner-interval" class="promo-input" style="text-transform:none; width:76px; text-align:center; padding:8px;" min="0" max="120" value="5" oninput="handleAdminBannerIntervalInput(this.value)">
                         </div>
                         <div id="admin-banners-list"></div>
-                        <button type="button" class="toggle-pill on" style="width:100%; padding:9px; font-size:12px; margin-bottom:8px;" onclick="adminAddBannerSlide()">➕ Добавить баннер</button>
-                        <button type="button" class="primary-btn" style="padding:9px; font-size:12.5px;" onclick="adminSaveBanner()">💾 Сохранить все баннеры</button>
+                        <button type="button" class="toggle-pill on" style="width:100%; min-height:42px; padding:10px; font-size:12.5px;" onclick="adminAddBannerSlide()">➕ Добавить баннер</button>
+                        <button type="button" class="primary-btn" style="padding:12px; font-size:13px;" onclick="adminSaveBanner()">💾 Сохранить все баннеры</button>
                     </div>
                     <div class="shop-master-box">
-                        <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">🌦 Сезонный эффект на экране:</div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">🌦 Сезонный эффект на экране</span>
+                        </div>
+                        <div class="admin-season-grid">
                             <button type="button" class="toggle-pill" id="season-btn-none" style="background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);" onclick="adminSetSeason('none')">🚫 Выключен</button>
                             <button type="button" class="toggle-pill" id="season-btn-winter" style="background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);" onclick="adminSetSeason('winter')">❄️ Зима (Снег)</button>
                             <button type="button" class="toggle-pill" id="season-btn-autumn" style="background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);" onclick="adminSetSeason('autumn')">🍂 Осень (Листья)</button>
@@ -4945,80 +5099,82 @@
                         </div>
                     </div>
                     <div class="shop-master-box">
-                        <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">🔥 Цвет обводки и подсветки «ХИТ»:</div>
-                        <button type="button" onclick="openHitColorModal()" style="width:100%; display:flex; align-items:center; justify-content:space-between; background:var(--card-bg); border:1px solid var(--border-color); color:var(--text-main); padding:10px 12px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer;">
-                            <span style="display:flex; align-items:center; gap:9px;">
-                                <span id="current-hit-color-dot" style="width:20px; height:20px; border-radius:50%; border:1.5px solid rgba(150,150,150,0.5); display:inline-block;"></span>
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">🔥 Цвет обводки и подсветки «ХИТ»</span>
+                        </div>
+                        <button type="button" onclick="openHitColorModal()" style="width:100%; display:flex; align-items:center; justify-content:space-between; background:var(--card-bg); border:1px solid var(--border-color); color:var(--text-main); padding:13px 14px; border-radius:13px; font-size:13px; font-weight:600; cursor:pointer;">
+                            <span style="display:flex; align-items:center; gap:10px;">
+                                <span id="current-hit-color-dot" style="width:22px; height:22px; border-radius:50%; border:1.5px solid rgba(150,150,150,0.5); display:inline-block;"></span>
                                 <span id="current-hit-color-label">Золото</span>
                             </span>
-                            <span style="color:var(--accent-green); font-size:12px;">Выбрать цвет ▸</span>
+                            <span style="color:var(--accent-green); font-size:12.5px;">Выбрать цвет ▸</span>
                         </button>
                     </div>
                     <div class="shop-master-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-                            <span style="font-size:12.5px; font-weight:700;">🔞 Окно проверки возраста:</span>
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">🔞 Окно проверки возраста</span>
                             <button type="button" id="admin-age-check-toggle-btn" class="toggle-pill on" onclick="adminToggleAgeCheckEnabled()">🟢 Включено</button>
                         </div>
-                        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:7px 10px;">
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <div class="admin-inner-row">
                                 <span style="font-size:12px; color:var(--text-secondary);">Минимальный возраст (лет):</span>
-                                <input type="number" id="admin-age-min-years" class="promo-input" style="text-transform:none; width:72px; text-align:center; padding:6px 8px; font-size:12.5px;" min="14" max="99" value="18" oninput="handleAdminAgeSettingsInput()">
+                                <input type="number" id="admin-age-min-years" class="promo-input" style="text-transform:none; width:76px; text-align:center; padding:8px;" min="14" max="99" value="18" oninput="handleAdminAgeSettingsInput()">
                             </div>
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:7px 10px;">
+                            <div class="admin-inner-row">
                                 <span style="font-size:12px; color:var(--text-secondary);">🎨 Цвет окна:</span>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <span class="swatch-circle" style="width:20px; height:20px; background:#131b14;" onclick="setAdminAgeBgColor('#131b14')"></span>
-                                    <span class="swatch-circle" style="width:20px; height:20px; background:#0b0f0c;" onclick="setAdminAgeBgColor('#0b0f0c')"></span>
-                                    <span class="swatch-circle" style="width:20px; height:20px; background:#0f1926;" onclick="setAdminAgeBgColor('#0f1926')"></span>
-                                    <span class="swatch-circle" style="width:20px; height:20px; background:#181124;" onclick="setAdminAgeBgColor('#181124')"></span>
-                                    <label class="color-wheel-label" style="width:22px; height:22px;" title="Любой цвет">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="swatch-circle" style="width:22px; height:22px; background:#131b14;" onclick="setAdminAgeBgColor('#131b14')"></span>
+                                    <span class="swatch-circle" style="width:22px; height:22px; background:#0b0f0c;" onclick="setAdminAgeBgColor('#0b0f0c')"></span>
+                                    <span class="swatch-circle" style="width:22px; height:22px; background:#0f1926;" onclick="setAdminAgeBgColor('#0f1926')"></span>
+                                    <span class="swatch-circle" style="width:22px; height:22px; background:#181124;" onclick="setAdminAgeBgColor('#181124')"></span>
+                                    <label class="color-wheel-label" style="width:24px; height:24px;" title="Любой цвет">
                                         <input type="color" id="admin-age-bg-color" value="#131b14" oninput="setAdminAgeBgColor(this.value)" onchange="setAdminAgeBgColor(this.value)">
                                     </label>
                                 </div>
                             </div>
-                            <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:8px 10px;">
-                                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">
+                            <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:12px; padding:11px 12px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary); margin-bottom:7px;">
                                     <span>💧 Непрозрачность окна:</span>
                                     <b id="admin-age-opacity-label" style="color:var(--accent-green);">95%</b>
                                 </div>
                                 <input type="range" id="admin-age-opacity-slider" min="15" max="100" value="95" style="width:100%; accent-color:var(--accent-green); cursor:pointer;" oninput="handleAdminAgeOpacityInput(this.value)">
                             </div>
                         </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                            <button type="button" class="toggle-pill on" style="padding:9px; font-size:12px;" onclick="previewAgeConsentModalNow()">👁 Предпросмотр</button>
-                            <button type="button" class="primary-btn" style="padding:9px; font-size:12px;" onclick="adminSaveAgeSettings()">💾 Сохранить</button>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+                            <button type="button" class="toggle-pill on" style="min-height:42px; padding:10px; font-size:12px;" onclick="previewAgeConsentModalNow()">👁 Предпросмотр</button>
+                            <button type="button" class="primary-btn" style="padding:11px; font-size:12.5px;" onclick="adminSaveAgeSettings()">💾 Сохранить</button>
                         </div>
                     </div>
                     <div class="shop-master-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-                            <span style="font-size:12.5px; font-weight:700;">🌫 Приветствие при входе (туман):</span>
+                        <div class="admin-box-header">
+                            <span class="admin-box-title">🌫 Приветствие при входе (туман)</span>
                             <button type="button" id="admin-welcome-ov-toggle-btn" class="toggle-pill on" onclick="adminToggleWelcomeOverlayEnabled()">🟢 Включено</button>
                         </div>
-                        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
-                            <input type="text" id="admin-welcome-ov-text" class="promo-input" style="text-transform:none; width:100%; font-size:12.5px;" placeholder="Вас приветствует Monkey Shop" oninput="handleAdminWelcomeOverlayInput()">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:7px 10px;">
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <input type="text" id="admin-welcome-ov-text" class="promo-input" style="text-transform:none; width:100%;" placeholder="Вас приветствует Monkey Shop" oninput="handleAdminWelcomeOverlayInput()">
+                            <div class="admin-inner-row">
                                 <span style="font-size:12px; color:var(--text-secondary);">🎨 Цвет фона:</span>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <span class="swatch-circle" style="width:20px; height:20px; background:#0b0f0c;" onclick="setAdminWelcomeOverlayBgColor('#0b0f0c')"></span>
-                                    <span class="swatch-circle" style="width:20px; height:20px; background:#131b14;" onclick="setAdminWelcomeOverlayBgColor('#131b14')"></span>
-                                    <span class="swatch-circle" style="width:20px; height:20px; background:#0f1926;" onclick="setAdminWelcomeOverlayBgColor('#0f1926')"></span>
-                                    <span class="swatch-circle" style="width:20px; height:20px; background:#181124;" onclick="setAdminWelcomeOverlayBgColor('#181124')"></span>
-                                    <label class="color-wheel-label" style="width:22px; height:22px;" title="Любой цвет">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="swatch-circle" style="width:22px; height:22px; background:#0b0f0c;" onclick="setAdminWelcomeOverlayBgColor('#0b0f0c')"></span>
+                                    <span class="swatch-circle" style="width:22px; height:22px; background:#131b14;" onclick="setAdminWelcomeOverlayBgColor('#131b14')"></span>
+                                    <span class="swatch-circle" style="width:22px; height:22px; background:#0f1926;" onclick="setAdminWelcomeOverlayBgColor('#0f1926')"></span>
+                                    <span class="swatch-circle" style="width:22px; height:22px; background:#181124;" onclick="setAdminWelcomeOverlayBgColor('#181124')"></span>
+                                    <label class="color-wheel-label" style="width:24px; height:24px;" title="Любой цвет">
                                         <input type="color" id="admin-welcome-ov-bg-color" value="#0b0f0c" oninput="setAdminWelcomeOverlayBgColor(this.value)" onchange="setAdminWelcomeOverlayBgColor(this.value)">
                                     </label>
                                 </div>
                             </div>
-                            <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:8px 10px;">
-                                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">
+                            <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:12px; padding:11px 12px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary); margin-bottom:7px;">
                                     <span>💧 Непрозрачность фона (0% = прозрачный):</span>
                                     <b id="admin-welcome-ov-opacity-label" style="color:var(--accent-green);">40%</b>
                                 </div>
                                 <input type="range" id="admin-welcome-ov-opacity-slider" min="0" max="100" value="40" style="width:100%; accent-color:var(--accent-green); cursor:pointer;" oninput="handleAdminWelcomeOverlayOpacityInput(this.value)">
                             </div>
                         </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                            <button type="button" class="toggle-pill on" style="padding:9px; font-size:12px;" onclick="playWelcomeMistOverlay(true)">👁 Предпросмотр</button>
-                            <button type="button" class="primary-btn" style="padding:9px; font-size:12px;" onclick="adminSaveWelcomeOverlay()">💾 Сохранить</button>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+                            <button type="button" class="toggle-pill on" style="min-height:42px; padding:10px; font-size:12px;" onclick="playWelcomeMistOverlay(true)">👁 Предпросмотр</button>
+                            <button type="button" class="primary-btn" style="padding:11px; font-size:12.5px;" onclick="adminSaveWelcomeOverlay()">💾 Сохранить</button>
                         </div>
                     </div>
                 </div>
@@ -5078,7 +5234,7 @@
                         <div style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px;" id="admin-currency-grid"></div>
                     </div>
                     <div class="shop-master-box">
-                        <div style="font-size:12.5px; font-weight:700; margin-bottom:3px;">🚚 Форматы получения заказа:</div>
+                        <div style="font-size:12.5px; font-weight:700; margin-bottom:3px;">Форматы получения заказа:</div>
                         <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px;">Можно включить сразу несколько форматов — покупатель выберет удобный при оформлении.</div>
                         <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:10px;" id="admin-delivery-mode-grid"></div>
                         <div id="admin-district-locs-wrapper" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color);">
@@ -5093,7 +5249,7 @@
                             <div id="admin-payment-methods-list" style="max-height:170px; overflow-y:auto;"></div>
                         </div>
                         <div id="admin-pickup-locs-wrapper" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color);">
-                            <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:6px;" id="admin-delivery-locs-title">📦 Список пунктов выдачи:</div>
+                            <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:6px;" id="admin-delivery-locs-title">Список пунктов выдачи:</div>
                             <div style="display:flex; gap:6px; margin-bottom:8px;">
                                 <input type="text" id="admin-new-delivery-loc-input" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Новый пункт выдачи (напр. ТЦ Призма)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); adminAddDeliveryLocation();}">
                                 <button type="button" class="promo-apply-btn" style="padding:8px 13px;" onclick="adminAddDeliveryLocation()">+</button>
@@ -6006,11 +6162,12 @@
         const box = document.getElementById('admin-logo-img-preview-box');
         const prevImg = document.getElementById('admin-logo-img-preview');
         const clean = (imgVal || '').trim();
+        const displaySrc = sanitizeSafeUrl(normalizeBackendImageUrl(clean), true);
         if (hiddenInp) hiddenInp.value = clean;
         if (box && prevImg) {
-            if (clean) {
+            if (displaySrc) {
                 box.style.display = 'flex';
-                prevImg.src = clean;
+                prevImg.src = displaySrc;
             } else {
                 box.style.display = 'none';
                 prevImg.src = '';
@@ -9604,10 +9761,10 @@
     const CURRENCY_OPTIONS = ['р.', '₽', '₸', '$', '₴'];
     const ALL_DELIVERY_MODE_IDS = ['metro', 'districts', 'pickup', 'free_address'];
     const DELIVERY_MODE_OPTIONS = [
-        { id: 'metro', shortLabel: '🚇 Метро', label: '🚇 Станции метро' },
+        { id: 'metro', shortLabel: 'Метро', label: 'Станции метро' },
         { id: 'districts', shortLabel: 'Доставка до квартиры', label: 'Доставка прямо до квартиры' },
-        { id: 'pickup', shortLabel: '📦 Пункт выдачи', label: '📦 Пункты выдачи' },
-        { id: 'free_address', shortLabel: '✍️ По адресу', label: '✍️ Свободный ввод адреса' }
+        { id: 'pickup', shortLabel: 'Пункт выдачи', label: 'Пункты выдачи' },
+        { id: 'free_address', shortLabel: 'По адресу', label: 'Свободный ввод адреса' }
     ];
     let shopCurrency = localStorage.getItem('monkey_currency') || 'р.';
     let enabledDeliveryModes = (() => {
@@ -9705,14 +9862,15 @@
                 checkoutDesc: 'Заполните данные для доставки ниже',
                 checkoutHeading: 'Точный адрес (улица, дом, подъезд, этаж, кв.)',
                 cartRowLabel: 'Адрес доставки:',
-                orderRowLabel: '📍 Адрес доставки:',
+                orderRowLabel: 'Адрес доставки:',
                 emptyFallback: 'Указывается при оформлении',
                 formatLocation: (val) => val ? escapeHtml(val) : 'Указывается при оформлении'
             };
         }
         if (mode === 'pickup') {
             return {
-                badge: '📦',
+                badge: '',
+                badgeHtml: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`,
                 modeName: 'Пункт выдачи',
                 subLabel: 'Пункт выдачи',
                 modalTitle: 'Выбрать локацию',
@@ -9722,14 +9880,15 @@
                 checkoutDesc: 'Получение заказа в выбранной точке',
                 checkoutHeading: 'Пункт выдачи',
                 cartRowLabel: 'Пункт выдачи:',
-                orderRowLabel: '📦 Пункт выдачи:',
+                orderRowLabel: 'Пункт выдачи:',
                 emptyFallback: 'Выбрать пункт выдачи',
                 formatLocation: (val) => val ? escapeHtml(val) : 'Выбрать пункт выдачи'
             };
         }
         if (mode === 'free_address') {
             return {
-                badge: '🏠',
+                badge: '',
+                badgeHtml: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`,
                 modeName: 'Доставка по адресу',
                 subLabel: 'Адрес доставки',
                 modalTitle: 'Выбрать локацию',
@@ -9739,13 +9898,14 @@
                 checkoutDesc: 'Курьер привезёт заказ по указанному адресу',
                 checkoutHeading: 'Адрес доставки',
                 cartRowLabel: 'Адрес доставки:',
-                orderRowLabel: '📍 Адрес:',
+                orderRowLabel: 'Адрес:',
                 emptyFallback: 'Указать адрес',
                 formatLocation: (val) => val ? escapeHtml(val) : 'Указывается при оформлении'
             };
         }
         return {
             badge: 'M',
+            badgeHtml: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6l8 8 8-8v13"></path></svg>`,
             modeName: 'Встреча в метро',
             subLabel: 'Станция метро',
             modalTitle: 'Выбрать локацию',
@@ -9755,7 +9915,7 @@
             checkoutDesc: 'Передача из рук в руки • Наличные или перевод',
             checkoutHeading: 'Ветка и станция встречи',
             cartRowLabel: 'Станция встречи:',
-            orderRowLabel: '🚇 Станция:',
+            orderRowLabel: 'Станция:',
             emptyFallback: 'Выбрать станцию',
             formatLocation: (val) => val ? (String(val).startsWith('м.') ? escapeHtml(val) : 'м. ' + escapeHtml(val)) : 'Выбрать станцию'
         };
@@ -12705,7 +12865,7 @@
             const meta = getDeliveryMeta(ordMode);
             let itemsList = ord.items.map(i => `<div>• ${escapeHtml(i.title)} × ${i.qty}</div>`).join('');
             let promoNote = ord.promo_code ? `<div style="font-size:11.5px; color:var(--accent-green); margin-top:4px;">🎟 Промокод ${escapeHtml(ord.promo_code)} (-${formatMoney(ord.discount || 0)})</div>` : '';
-            let delivNote = Number(ord.delivery_fee || 0) > 0 ? `<div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">🚚 Доставка: ${formatMoney(ord.delivery_fee)}</div>` : '';
+            let delivNote = Number(ord.delivery_fee || 0) > 0 ? `<div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">Доставка: ${formatMoney(ord.delivery_fee)}</div>` : '';
             const safeOrdId = escapeJsAttr(ord.id);
             let actionButtons = ord.status === 'active'
                 ? `<div class="order-actions-row"><button class="order-btn-secondary" onclick="openTimeModal('${safeOrdId}')">⏰ Изменить время</button><button class="order-btn-danger" onclick="cancelOrderByClient('${safeOrdId}')">✕ Отменить</button></div>`
@@ -12713,7 +12873,7 @@
             let timeNote = ord.time_changed ? '<span style="font-size:11px; color:var(--accent-green); font-weight:600;">(перенесено)</span>' : '';
             let createdAtHtml = ord.created_at ? `<div class="order-meta-row"><span>📅 Оформлен:</span> <b>${escapeHtml(ord.created_at)}</b></div>` : '';
             let courierInfoHtml = ord.claimed_by_name ? `<div class="order-meta-row"><span>🛵 Курьер:</span> <b style="color:var(--accent-green);">${escapeHtml(ord.claimed_by_name)}</b></div>` : '';
-            let formatRowHtml = `<div class="order-meta-row"><span>🚚 Формат:</span> <b>${escapeHtml(meta.modeName)}</b></div>`;
+            let formatRowHtml = `<div class="order-meta-row"><span>Формат:</span> <b>${escapeHtml(meta.modeName)}</b></div>`;
             let cnameRowHtml = ord.customer_name ? `<div class="order-meta-row"><span>👤 Получатель:</span> <b>${escapeHtml(ord.customer_name)}</b></div>` : '';
             let cphoneRowHtml = ord.customer_phone ? `<div class="order-meta-row"><span>📞 Телефон:</span> <b>${escapeHtml(ord.customer_phone)}</b></div>` : '';
             let commentRowHtml = ord.address_comment ? `<div class="order-meta-row"><span>💬 Комментарий:</span> <b>${escapeHtml(ord.address_comment)}</b></div>` : '';
@@ -13461,7 +13621,7 @@
             locsWrapper.style.display = enabledDeliveryModes.includes('pickup') ? 'block' : 'none';
         }
         if (locsTitle) {
-            locsTitle.innerText = '📦 Список пунктов выдачи:';
+            locsTitle.innerText = 'Список пунктов выдачи:';
         }
         if (locsInp) {
             locsInp.placeholder = 'Новый пункт выдачи (напр. ТЦ Призма)...';
@@ -14340,7 +14500,7 @@
             const hasCustomImg = Boolean((c.image_url || '').trim());
             const thumbHtml = buildCategoryTileMediaHtml(c.id, c.name, c.image_url);
             return `
-                <div class="admin-toggle-row" style="padding:7px 9px;">
+                <div class="admin-toggle-row" style="padding:10px 11px;">
                     <div style="width:36px; height:36px; border-radius:10px; background:var(--tile-surface); border:1px solid var(--surface-border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
                         ${thumbHtml}
                     </div>
@@ -14531,13 +14691,13 @@
                 : `📦 Остаток: <b>∞</b>`;
             const catsBadgeHtml = `<div style="font-size:10.5px; color:var(--text-secondary); display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;"><span>${leftMeta}</span><span>${stockInfoTxt}</span></div>`;
             return `
-                <div class="admin-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+                <div class="admin-toggle-row" style="flex-direction:column; align-items:stretch; gap:10px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                         <span style="font-weight:600; ${!isAvail ? 'text-decoration:line-through; color:var(--text-secondary);' : ''}">${p.image_url ? '🖼' : escapeHtml(p.icon)} ${escapeHtml(p.title)}</span>
                         <span style="color:var(--accent-green); font-weight:700; white-space:nowrap;">${priceLabel}</span>
                     </div>
                     ${catsBadgeHtml}
-                    <div style="display:flex; gap:5px; justify-content:flex-end; flex-wrap:wrap;">
+                    <div style="display:flex; gap:7px; justify-content:flex-end; flex-wrap:wrap;">
                         <button class="toggle-pill ${isAvail ? 'on' : 'off'}" onclick="adminToggleProduct(${p.id}, 'available')">${isAvail ? 'В наличии' : 'Нет'}</button>
                         <button class="toggle-pill ${promoMode > 0 ? 'on' : ''}" style="${promoMode === 0 ? 'background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);' : ''}" onclick="adminToggleProduct(${p.id}, 'promo_only')">${promoMode === 2 ? '🔥 Везде' : (promoMode === 1 ? '🎁 Только акции' : '🛍 Каталог')}</button>
                         <button class="toggle-pill ${isHit ? 'on' : ''}" style="${!isHit ? 'background:var(--card-bg); color:var(--text-secondary); border:1px solid var(--border-color);' : ''}" onclick="adminToggleProduct(${p.id}, 'hit')">🔥 Хит</button>
@@ -15503,7 +15663,7 @@
             const meta = getDeliveryMeta(ordMode);
             let itemsList = ord.items.map(i => `<div>• ${escapeHtml(i.title)} × ${i.qty} (${formatMoney(i.price * i.qty)})</div>`).join('');
             let promoBadgeCourier = ord.promo_code ? `<div style="color:var(--accent-green); margin-top:4px;">🎟 Промокод: ${escapeHtml(ord.promo_code)} (-${formatMoney(ord.discount || 0)})</div>` : '';
-            let delivBadgeCourier = Number(ord.delivery_fee || 0) > 0 ? `<div style="color:var(--text-secondary); margin-top:3px;">🚚 Доставка: ${formatMoney(ord.delivery_fee)}</div>` : '';
+            let delivBadgeCourier = Number(ord.delivery_fee || 0) > 0 ? `<div style="color:var(--text-secondary); margin-top:3px;">Доставка: ${formatMoney(ord.delivery_fee)}</div>` : '';
             let statusHtml = `<span class="order-status-pill active">Активен</span>`;
             if (ord.status === 'cancelled') statusHtml = `<span class="order-status-pill cancelled">${getCancelledLabel(ord)}</span>`;
             else if (ord.status === 'completed') statusHtml = `<span class="order-status-pill completed">Выдан</span>`;
@@ -15556,7 +15716,7 @@
             }
             let timeNoteCourier = ord.time_changed ? '<span style="font-size:11px; color:var(--accent-green); font-weight:600;">(перенесено)</span>' : '';
             let createdAtHtml = ord.created_at ? `<div class="order-meta-row"><span>📅 Оформлен:</span> <b>${escapeHtml(ord.created_at)}</b></div>` : '';
-            let formatRowCourierHtml = `<div class="order-meta-row"><span>🚚 Формат:</span> <b>${escapeHtml(meta.modeName)}</b></div>`;
+            let formatRowCourierHtml = `<div class="order-meta-row"><span>Формат:</span> <b>${escapeHtml(meta.modeName)}</b></div>`;
             let cnameCourierHtml = ord.customer_name ? `<div class="order-meta-row"><span>👤 Имя:</span> <b>${escapeHtml(ord.customer_name)}</b></div>` : '';
             const cleanTelHref = String(ord.customer_phone || '').replace(/[^\d+]/g, '');
             let cphoneCourierHtml = ord.customer_phone ? `<div class="order-meta-row"><span>📞 Телефон:</span> ${cleanTelHref ? `<a href="tel:${escapeHtml(cleanTelHref)}" style="color:var(--accent-green); font-weight:700; text-decoration:none; user-select:all;">${escapeHtml(ord.customer_phone)}</a>` : `<b style="user-select:all;">${escapeHtml(ord.customer_phone)}</b>`}</div>` : '';
