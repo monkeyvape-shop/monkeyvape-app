@@ -2191,7 +2191,119 @@
         [data-theme="light"] .sheet-handle { background-color: rgba(17, 24, 19, 0.18); }
         @keyframes slideUp { from { transform: translateY(100%); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
         .modal-title { font-size: 17px; font-weight: 800; letter-spacing: 0.2px; margin-bottom: 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
-        #modal-product-title { margin-bottom: 15px; line-height: 1.36; }
+        #modal-product-title { margin-bottom: 8px; line-height: 1.32; }
+        .modal-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            min-height: 34px;
+        }
+        .modal-top-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+        .modal-icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--surface-border);
+            box-shadow: inset 0 1px 0 var(--glass-highlight);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+        }
+        .modal-icon-btn:hover {
+            border-color: var(--accent-soft-55);
+            color: var(--text-main);
+        }
+        .modal-icon-btn:active { transform: scale(0.92); }
+        .modal-product-media {
+            position: relative;
+            width: 100%;
+            height: 176px;
+            border-radius: 18px;
+            background:
+                radial-gradient(82% 58% at 50% 14%, rgba(255, 255, 255, 0.085) 0%, transparent 72%),
+                radial-gradient(circle at 50% 45%, var(--card-hover) 0%, var(--img-box-bg) 100%);
+            border: 1px solid var(--surface-border);
+            box-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 14px;
+            font-size: 56px;
+        }
+        .modal-product-media.emoji-only {
+            height: 124px;
+        }
+        .modal-product-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .modal-product-price-pill {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 12px;
+            background: rgba(8, 12, 9, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-soft-48);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+            z-index: 2;
+        }
+        .modal-product-price-pill .cur {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--accent-green);
+        }
+        .modal-product-price-pill .old {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: line-through;
+        }
+        .checkout-back-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 13px 16px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, var(--card-bg-glass) 0%, var(--bg-color-glass) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--surface-border);
+            box-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 16px rgba(0, 0, 0, 0.24);
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+        .checkout-back-btn:hover {
+            border-color: var(--accent-soft-55);
+        }
+        .checkout-back-btn:active {
+            transform: scale(0.97);
+        }
         .modal-title-category { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
         .combo-group-block {
             background: var(--bg-color-glass-soft);
@@ -3639,19 +3751,29 @@
     <div class="modal-overlay" id="option-modal" onclick="closeModal(event)">
         <div class="modal-card" id="option-modal-card" style="position:relative;" onclick="event.stopPropagation()">
             <div class="sheet-handle"></div>
-            <button type="button" id="modal-share-prod-btn" title="Скопировать ссылку на товар" onclick="copyCurrentProductShareLink()" style="position:absolute; top:16px; right:18px; width:34px; height:34px; border-radius:11px; background:rgba(255,255,255,0.08); border:1px solid var(--border-color); color:var(--text-secondary); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; transition:transform 0.14s ease, border-color 0.2s ease, color 0.2s ease;">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="15 14 20 9 15 4"></polyline>
-                    <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
-                </svg>
-            </button>
-            <div id="modal-hit-badge" style="display:none; font-size:11px; font-weight:800; margin-bottom:6px; padding-right:42px;">🔥 ХИТ ПРОДАЖ</div>
-            <div class="modal-title" id="modal-product-title" style="padding-right:42px;">Название товара</div>
-            <div class="modal-subtitle" id="modal-subtitle-text" style="padding-right:42px;">Выберите параметр:</div>
+            <div class="modal-header-bar">
+                <div id="modal-hit-badge" style="display:none; font-size:11.5px; font-weight:800; letter-spacing:0.3px;">🔥 ХИТ ПРОДАЖ</div>
+                <div class="modal-top-actions">
+                    <button type="button" id="modal-share-prod-btn" class="modal-icon-btn" title="Скопировать ссылку на товар" onclick="copyCurrentProductShareLink()">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 14 20 9 15 4"></polyline>
+                            <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
+                        </svg>
+                    </button>
+                    <button type="button" id="modal-close-prod-btn" class="modal-icon-btn" title="Закрыть" aria-label="Закрыть" onclick="closeModalDirect()">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-product-media" id="modal-product-media"></div>
+            <div class="modal-title" id="modal-product-title">Название товара</div>
+            <div class="modal-subtitle" id="modal-subtitle-text">Выберите параметр:</div>
             <div class="options-grid" id="modal-options-grid"></div>
             <button class="primary-btn" id="modal-add-cart-btn" onclick="confirmAddToCart()">Добавить в корзину</button>
             <button id="modal-notify-btn" onclick="subscribeToSelectedOption()" style="display:none; width:100%; background:rgba(255,170,0,0.16); border:1px solid #ffaa00; color:#ffaa00; padding:14px; border-radius:16px; font-size:14px; font-weight:700; cursor:pointer;">🔔 Узнать о поступлении</button>
-            <button onclick="closeModalDirect()" style="background:none; border:none; color:var(--text-secondary); width:100%; margin-top:14px; font-size:13px; cursor:pointer;">Отмена</button>
         </div>
     </div>
     <!-- Окно выбора цвета обводки и подсветки ХИТ -->
@@ -4747,7 +4869,13 @@
                 </div>
             </div>
             <button type="button" id="checkout-submit-btn" class="primary-btn" style="margin-top: 6px;" onclick="confirmOrderFinal()">Подтвердить и отправить заказ</button>
-            <button onclick="exitCheckoutToCart()" style="background:none; border:none; color:var(--text-secondary); width:100%; margin-top:14px; font-size:13px; cursor:pointer;">← Вернуться в корзину</button>
+            <button type="button" class="checkout-back-btn" onclick="exitCheckoutToCart()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Вернуться в корзину</span>
+            </button>
         </div>
     </div>
     <div class="bottom-nav">
@@ -10435,6 +10563,17 @@
         const prodCatNames = prodCatIds
             .map(cid => shopCategories.find(c => c.id === cid)?.name || '')
             .filter(Boolean);
+        const modalMediaEl = document.getElementById('modal-product-media');
+        if (modalMediaEl) {
+            const hasPhoto = Boolean((prod.image_url || '').trim());
+            modalMediaEl.classList.toggle('emoji-only', !hasPhoto);
+            const fallbackIcon = escapeHtml(prod.icon || '🛍');
+            const mediaInner = hasPhoto ? buildProductImgTag(prod.image_url, prod.title, fallbackIcon) : `<span>${fallbackIcon}</span>`;
+            const hasOldPr = Number(prod.old_price || 0) > Number(prod.price);
+            const pricePillHtml = `<div class="modal-product-price-pill">${hasOldPr ? `<span class="old">${formatMoney(prod.old_price)}</span>` : ''}<span class="cur">${formatMoney(prod.price)}</span></div>`;
+            modalMediaEl.innerHTML = `${mediaInner}${pricePillHtml}`;
+            if (hasPhoto) hydrateProtectedImages();
+        }
         const modalTitleEl = document.getElementById('modal-product-title');
         if (modalTitleEl) {
             modalTitleEl.innerHTML = prodCatNames.length > 0
