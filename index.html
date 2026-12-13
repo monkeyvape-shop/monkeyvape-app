@@ -1,4 +1,4 @@
-           ﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -862,8 +862,8 @@
             display: flex;
             gap: 10px;
             overflow-x: auto;
-            margin: -10px -14px 6px -14px;
-            padding: 12px 14px 14px 14px;
+            margin: -16px -18px -4px -18px;
+            padding: 20px 18px 24px 18px;
             scrollbar-width: none;
             -ms-overflow-style: none;
             scroll-behavior: smooth;
@@ -871,8 +871,8 @@
         .categories-scroll::-webkit-scrollbar { display: none; height: 0; }
         .categories-scroll.mode-square {
             gap: 11px;
-            margin: -10px -14px 5px -14px;
-            padding: 12px 14px 12px 14px;
+            margin: -16px -18px -4px -18px;
+            padding: 20px 18px 20px 18px;
         }
         .cat-chip {
             background: linear-gradient(180deg, var(--card-bg-glass) 0%, var(--card-bg-glass-light) 100%);
@@ -2435,6 +2435,8 @@
             max-width: 480px;
             max-height: 85vh;
             overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
             background:
                 radial-gradient(90% 140px at 50% 0%, var(--accent-soft-16) 0%, transparent 72%),
                 var(--card-bg-glass-strong);
@@ -3048,7 +3050,15 @@
         .metro-tab.active-green { border-color: #00b84a; color: #00b84a; background: rgba(0,204,68,0.12); }
         .metro-tab.active-blue { border-color: #0088ff; color: #0088ff; background: rgba(0,136,255,0.12); }
         .metro-tab.active-red { border-color: #ff3333; color: #ff3333; background: rgba(255,51,51,0.12); }
-        .stations-list { display: flex; flex-direction: column; gap: 9px; max-height: 240px; overflow-y: auto; margin-bottom: 18px; padding-right: 4px; }
+        .stations-list { display: flex; flex-direction: column; gap: 10px; max-height: 240px; overflow-y: auto; margin-bottom: 20px; padding-right: 0; }
+        .modal-location-picker-section {
+            margin-top: 6px;
+        }
+        .modal-location-picker-section.has-mode-switcher {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--border-color);
+        }
         .station-item { position: relative; overflow: hidden; background-color: var(--card-bg-glass); border: 1px solid var(--border-color); box-shadow: inset 0 1px 0 var(--glass-highlight); padding: 12px 16px; border-radius: 13px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease; }
         .station-item:active { transform: scale(0.98); }
         .station-item.selected { border-color: var(--accent-green); background-color: var(--accent-green-glow); color: var(--accent-green); font-weight: 700; }
@@ -3967,26 +3977,38 @@
             box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 64px var(--accent-soft-36);
         }
         @keyframes fxSunFlareDrift {
-            0% { transform: translate(-25%, -50%) scale(0.92); opacity: 0.42; }
-            50% { transform: translate(65%, -35%) scale(1.18); opacity: 0.85; }
-            100% { transform: translate(155%, -55%) scale(0.9); opacity: 0.36; }
+            0% { transform: translate(0%, -50%) scale(0.92); opacity: 0.35; }
+            50% { transform: translate(120%, -50%) scale(1.12); opacity: 0.78; }
+            100% { transform: translate(230%, -50%) scale(0.9); opacity: 0.32; }
         }
         @keyframes fxTopBarGlint {
-            0% { transform: translateX(-160%) skewX(-28deg); opacity: 0; }
-            18% { opacity: 0.72; }
-            42% { transform: translateX(310%) skewX(-28deg); opacity: 0; }
-            100% { transform: translateX(310%) skewX(-28deg); opacity: 0; }
+            0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+            14% { opacity: 0.62; }
+            36% { opacity: 0.55; }
+            48% { transform: translateX(300%) skewX(-24deg); opacity: 0; }
+            100% { transform: translateX(300%) skewX(-24deg); opacity: 0; }
+        }
+        @keyframes fxCardFlareDrift {
+            0% { transform: translate(-18%, -12%) scale(0.9); opacity: 0.36; }
+            50% { transform: translate(45%, 18%) scale(1.14); opacity: 0.72; }
+            100% { transform: translate(92%, -8%) scale(0.92); opacity: 0.34; }
+        }
+        @keyframes fxCardGlintSweep {
+            0% { transform: translateX(-155%) skewX(-22deg); opacity: 0; }
+            15% { opacity: 0.48; }
+            40% { transform: translateX(255%) skewX(-22deg); opacity: 0; }
+            100% { transform: translateX(255%) skewX(-22deg); opacity: 0; }
         }
         body.fx-enhanced .top-bar {
             position: relative;
             overflow: hidden;
             background:
-                radial-gradient(64% 120% at 14% 0%, var(--accent-soft-28) 0%, transparent 70%),
-                radial-gradient(56% 110% at 86% 100%, var(--icon-soft-25) 0%, transparent 72%),
-                linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 65%),
+                radial-gradient(58% 90% at 16% 50%, var(--accent-soft-24) 0%, transparent 72%),
+                radial-gradient(52% 90% at 84% 50%, var(--icon-soft-25) 0%, transparent 74%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 75%),
                 var(--topbar-bg-glass);
-            border-bottom-color: var(--accent-soft-48);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.30), 0 10px 28px -8px rgba(0, 0, 0, 0.55), 0 1px 24px var(--accent-soft-24);
+            border-bottom-color: var(--accent-soft-45);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 24px -8px rgba(0, 0, 0, 0.52);
         }
         body.fx-enhanced .top-bar > * {
             position: relative;
@@ -3995,12 +4017,14 @@
         body.fx-enhanced .top-bar::before {
             content: '';
             position: absolute;
-            top: -12px;
-            bottom: -12px;
+            top: 0;
+            bottom: 0;
             left: 0;
-            width: 38%;
-            background: linear-gradient(108deg, transparent 10%, rgba(255, 255, 255, 0.16) 40%, rgba(255, 255, 255, 0.42) 50%, var(--accent-soft-36) 58%, transparent 88%);
-            animation: fxTopBarGlint 5.4s ease-in-out infinite;
+            width: 34%;
+            background: linear-gradient(108deg, transparent 8%, rgba(255, 255, 255, 0.08) 34%, rgba(255, 255, 255, 0.24) 50%, var(--accent-soft-28) 62%, transparent 92%);
+            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+            animation: fxTopBarGlint 6.2s ease-in-out infinite;
             pointer-events: none;
             z-index: 1;
         }
@@ -4008,13 +4032,13 @@
             content: '';
             position: absolute;
             top: 50%;
-            left: 0;
-            width: 170px;
-            height: 92px;
+            left: -20px;
+            width: 148px;
+            height: 44px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, var(--accent-soft-36) 36%, transparent 72%);
-            filter: blur(12px);
-            animation: fxSunFlareDrift 8.5s ease-in-out infinite alternate;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.24) 0%, var(--accent-soft-28) 42%, transparent 74%);
+            filter: blur(11px);
+            animation: fxSunFlareDrift 9.2s ease-in-out infinite alternate;
             pointer-events: none;
             z-index: 1;
         }
@@ -4022,27 +4046,29 @@
         body.fx-enhanced .top-bar .header-search-wrap,
         body.fx-enhanced .top-bar .theme-toggle-btn {
             border-color: var(--accent-soft-45);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.32), 0 0 16px var(--accent-soft-16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 12px var(--accent-soft-16);
         }
         body.fx-enhanced .bottom-nav {
             overflow: hidden;
             background:
-                radial-gradient(64% 120% at 14% 0%, var(--accent-soft-28) 0%, transparent 70%),
-                radial-gradient(56% 110% at 86% 100%, var(--icon-soft-25) 0%, transparent 72%),
-                linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 65%),
+                radial-gradient(58% 90% at 16% 50%, var(--accent-soft-24) 0%, transparent 72%),
+                radial-gradient(52% 90% at 84% 50%, var(--icon-soft-25) 0%, transparent 74%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 75%),
                 var(--bottomnav-bg-glass);
-            border-color: var(--accent-soft-48);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.30), 0 18px 42px -6px rgba(0, 0, 0, 0.72), 0 0 28px var(--accent-soft-28);
+            border-color: var(--accent-soft-45);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.26), 0 16px 38px -6px rgba(0, 0, 0, 0.72), 0 0 24px var(--accent-soft-24);
         }
         body.fx-enhanced .bottom-nav::before {
             content: '';
             position: absolute;
-            top: -12px;
-            bottom: -12px;
+            top: 0;
+            bottom: 0;
             left: 0;
-            width: 38%;
-            background: linear-gradient(108deg, transparent 10%, rgba(255, 255, 255, 0.16) 40%, rgba(255, 255, 255, 0.42) 50%, var(--accent-soft-36) 58%, transparent 88%);
-            animation: fxTopBarGlint 5.4s ease-in-out 1.2s infinite;
+            width: 34%;
+            background: linear-gradient(108deg, transparent 8%, rgba(255, 255, 255, 0.08) 34%, rgba(255, 255, 255, 0.24) 50%, var(--accent-soft-28) 62%, transparent 92%);
+            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+            animation: fxTopBarGlint 6.2s ease-in-out 1.4s infinite;
             pointer-events: none;
             z-index: 1;
         }
@@ -4050,13 +4076,13 @@
             content: '';
             position: absolute;
             top: 50%;
-            left: 0;
-            width: 170px;
-            height: 92px;
+            left: -20px;
+            width: 148px;
+            height: 44px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, var(--accent-soft-36) 36%, transparent 72%);
-            filter: blur(12px);
-            animation: fxSunFlareDrift 8.5s ease-in-out 1.6s infinite alternate;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.24) 0%, var(--accent-soft-28) 42%, transparent 74%);
+            filter: blur(11px);
+            animation: fxSunFlareDrift 9.2s ease-in-out 1.8s infinite alternate;
             pointer-events: none;
             z-index: 1;
         }
@@ -4070,17 +4096,20 @@
                 radial-gradient(75% 130px at 18% 0%, var(--accent-soft-16) 0%, transparent 70%),
                 radial-gradient(65% 120px at 85% 100%, var(--icon-soft-12) 0%, transparent 70%),
                 var(--card-bg-glass);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.24), var(--glass-shadow), 0 0 24px var(--accent-soft-16);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.24), var(--glass-shadow), 0 0 22px var(--accent-soft-16);
         }
         /* Просторная, ровная вёрстка для вкладок «Товары» и «Вид» */
         #admin-tab-products .shop-master-box,
         #admin-tab-appearance .shop-master-box {
-            padding: 16px 15px;
+            padding: 16px 14px;
             margin-bottom: 20px;
             border-radius: 16px;
             display: flex;
             flex-direction: column;
             gap: 12px;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
         }
         #admin-tab-products .shop-master-box:last-child,
         #admin-tab-appearance .shop-master-box:last-child {
@@ -4093,6 +4122,7 @@
             gap: 10px;
             padding-bottom: 10px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            min-width: 0;
         }
         [data-theme="light"] .admin-box-header {
             border-bottom-color: rgba(17, 24, 19, 0.08);
@@ -4102,6 +4132,7 @@
             font-weight: 800;
             color: var(--accent-green);
             letter-spacing: 0.15px;
+            min-width: 0;
         }
         .admin-sub-section {
             display: flex;
@@ -4110,6 +4141,7 @@
             padding-top: 14px;
             margin-top: 4px;
             border-top: 1px dashed var(--border-color);
+            min-width: 0;
         }
         .admin-field-caption {
             font-size: 12px;
@@ -4121,20 +4153,29 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            padding: 11px 12px;
+            padding: 10px 11px;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        .admin-inner-row > * {
+            min-width: 0;
         }
         .admin-season-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
         }
         .admin-season-grid .toggle-pill {
             min-height: 44px;
-            padding: 10px 10px;
+            min-width: 0;
+            width: 100%;
+            padding: 10px 8px;
             font-size: 12px;
             border-radius: 12px;
             display: flex;
@@ -4146,20 +4187,26 @@
         }
         #admin-tab-appearance #admin-splash-style-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
         }
         #admin-tab-appearance #admin-splash-style-grid .toggle-pill {
             min-height: 42px;
-            padding: 10px 10px;
+            min-width: 0;
+            width: 100%;
+            padding: 10px 8px;
             font-size: 11.5px;
             border-radius: 11px;
+            white-space: normal;
+            line-height: 1.2;
         }
         #admin-tab-appearance .admin-banner-slide-card {
             padding: 14px 13px;
             margin-bottom: 14px;
             gap: 10px;
             border-radius: 14px;
+            min-width: 0;
+            max-width: 100%;
         }
         #admin-tab-appearance .admin-banner-slide-card .promo-input,
         #admin-tab-appearance .admin-banner-slide-card .admin-select,
@@ -4190,15 +4237,40 @@
             font-size: 11px;
         }
         body.fx-enhanced .nav-item.active .nav-icon {
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 22px var(--icon-color), 0 0 10px var(--icon-glow);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 18px var(--icon-color), 0 0 8px var(--icon-glow);
         }
+        /* Карточки товаров каталога с бликами и солнечными зайчиками в режиме Макси-блики */
         body.fx-enhanced .product-card {
-            border-color: var(--accent-soft-28);
+            background:
+                radial-gradient(85% 65% at 15% 0%, var(--accent-soft-16) 0%, transparent 72%),
+                radial-gradient(75% 60% at 90% 100%, var(--icon-soft-12) 0%, transparent 72%),
+                linear-gradient(168deg, var(--card-bg-glass) 0%, var(--card-bg-glass) 100%);
+            border-color: var(--accent-soft-36);
             box-shadow:
-                inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
-                inset 0 0 18px var(--accent-soft-12),
-                0 14px 30px -8px rgba(0, 0, 0, 0.52),
-                0 0 18px var(--accent-soft-12);
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+                inset 0 0 16px var(--accent-soft-12),
+                0 12px 26px -8px rgba(0, 0, 0, 0.52),
+                0 0 14px var(--accent-soft-12);
+        }
+        body.fx-enhanced .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 48%;
+            background: linear-gradient(110deg, transparent 10%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0.22) 50%, var(--accent-soft-24) 62%, transparent 90%);
+            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+            animation: fxCardGlintSweep 6.8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+        body.fx-enhanced .product-card:nth-child(2n)::before {
+            animation-delay: 2.1s;
+        }
+        body.fx-enhanced .product-card:nth-child(3n)::before {
+            animation-delay: 3.7s;
         }
         body.fx-enhanced .product-card::after {
             content: '';
@@ -4210,26 +4282,144 @@
             background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), var(--accent-green), rgba(255, 255, 255, 0.55), transparent);
             pointer-events: none;
             z-index: 3;
-            opacity: 0.72;
+            opacity: 0.78;
+        }
+        body.fx-enhanced .product-img-container::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: -15%;
+            width: 96px;
+            height: 62px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.26) 0%, var(--accent-soft-28) 42%, transparent 74%);
+            filter: blur(11px);
+            animation: fxCardFlareDrift 8.6s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 2;
+        }
+        body.fx-enhanced .product-card:nth-child(2n) .product-img-container::before {
+            animation-delay: 2.8s;
         }
         body.fx-enhanced .product-card:hover {
             box-shadow:
                 inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
-                inset 0 0 22px var(--accent-soft-16),
-                0 18px 36px -8px rgba(0, 0, 0, 0.58),
-                0 0 28px var(--accent-soft-45);
+                inset 0 0 20px var(--accent-soft-16),
+                0 16px 32px -8px rgba(0, 0, 0, 0.58),
+                0 0 20px var(--accent-soft-36);
+        }
+        /* Модальная карточка товара (и другие модальные карточки) с бликами и солнечными зайчиками */
+        .fx-modal-glare-layer {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 220px;
+            overflow: hidden;
+            pointer-events: none;
+            border-top-left-radius: inherit;
+            border-top-right-radius: inherit;
+            z-index: 0;
+        }
+        body.fx-enhanced .fx-modal-glare-layer {
+            display: block;
+        }
+        body.fx-enhanced .fx-modal-glare-layer::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            bottom: 10px;
+            left: 0;
+            width: 42%;
+            background: linear-gradient(108deg, transparent 10%, rgba(255, 255, 255, 0.08) 36%, rgba(255, 255, 255, 0.22) 50%, var(--accent-soft-28) 62%, transparent 90%);
+            -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+            animation: fxTopBarGlint 6.4s ease-in-out infinite;
+        }
+        body.fx-enhanced .fx-modal-glare-layer::after {
+            content: '';
+            position: absolute;
+            top: 56px;
+            left: -10px;
+            width: 190px;
+            height: 78px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.24) 0%, var(--accent-soft-36) 40%, transparent 74%);
+            filter: blur(16px);
+            animation: fxSunFlareDrift 9.4s ease-in-out infinite alternate;
+        }
+        body.fx-enhanced .modal-card > *:not(.fx-modal-glare-layer) {
+            position: relative;
+            z-index: 1;
+        }
+        body.fx-enhanced .modal-card {
+            background:
+                radial-gradient(85% 160px at 20% 0%, var(--accent-soft-24) 0%, transparent 72%),
+                radial-gradient(75% 140px at 85% 6%, var(--icon-soft-12) 0%, transparent 72%),
+                var(--card-bg-glass-strong);
+            border-color: var(--accent-soft-48);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 -18px 48px rgba(0, 0, 0, 0.62), 0 0 28px var(--accent-soft-24);
+        }
+        body.fx-enhanced .modal-product-media {
+            border-color: var(--accent-soft-45);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 12px 28px -8px rgba(0, 0, 0, 0.55), 0 0 20px var(--accent-soft-16);
+        }
+        body.fx-enhanced .modal-product-media::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            width: 44%;
+            background: linear-gradient(110deg, transparent 10%, rgba(255, 255, 255, 0.14) 40%, rgba(255, 255, 255, 0.34) 50%, var(--accent-soft-24) 60%, transparent 90%);
+            animation: fxCardGlintSweep 5.8s ease-in-out 0.8s infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+        body.fx-enhanced .modal-product-media::after {
+            content: '';
+            position: absolute;
+            top: 12%;
+            left: -10%;
+            width: 140px;
+            height: 76px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.26) 0%, var(--accent-soft-28) 44%, transparent 74%);
+            filter: blur(14px);
+            animation: fxCardFlareDrift 8.2s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 2;
+        }
+        body.fx-enhanced .modal-icon-btn {
+            border-color: var(--accent-soft-36);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 0 12px var(--accent-soft-12);
+        }
+        body.fx-enhanced .option-btn {
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.24);
+        }
+        body.fx-enhanced .option-btn.selected {
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.36), 0 0 18px var(--accent-soft-45);
+        }
+        /* Переносим внешнее свечение баннера и плашки на внешний контейнер, чтобы не обрезалось overflow:hidden */
+        body.fx-enhanced .promo-banner-carousel {
+            box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.55), 0 0 22px var(--accent-soft-24);
         }
         body.fx-enhanced .promo-banner {
             border-color: var(--accent-soft-62);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.30), 0 14px 34px -8px rgba(0, 0, 0, 0.55), 0 0 26px var(--accent-soft-24);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.30);
         }
         body.fx-enhanced .promo-banner::before {
-            background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.26) 48%, transparent 74%);
-            animation: fxSheenSweep 5.5s ease-in-out infinite;
+            background: linear-gradient(110deg, transparent 18%, rgba(255, 255, 255, 0.22) 48%, transparent 78%);
+            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+            animation: fxSheenSweep 5.8s ease-in-out infinite;
+        }
+        body.fx-enhanced .top-notice-flip-stage {
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45), 0 0 16px var(--accent-soft-24);
         }
         body.fx-enhanced .top-notice-card {
             border-color: var(--accent-soft-62);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 8px 24px -4px rgba(0, 0, 0, 0.45), 0 0 20px var(--accent-soft-24);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28);
         }
         body.fx-enhanced .primary-btn {
             animation: fxGlowBreathe 3.4s ease-in-out infinite;
@@ -4239,8 +4429,8 @@
             position: absolute;
             inset: 0;
             width: 55%;
-            background: linear-gradient(110deg, transparent 10%, rgba(255, 255, 255, 0.45) 50%, transparent 90%);
-            animation: fxSheenSweep 4.6s ease-in-out infinite;
+            background: linear-gradient(110deg, transparent 10%, rgba(255, 255, 255, 0.36) 50%, transparent 90%);
+            animation: fxSheenSweep 4.8s ease-in-out infinite;
             pointer-events: none;
         }
         body.fx-enhanced .cat-dropdown-trigger,
@@ -4248,20 +4438,19 @@
         body.fx-enhanced .profile-bento-card,
         body.fx-enhanced .profile-support-card,
         body.fx-enhanced .order-card,
-        body.fx-enhanced .cart-summary,
-        body.fx-enhanced .modal-card {
+        body.fx-enhanced .cart-summary {
             border-color: var(--accent-soft-36);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.26), 0 16px 36px -8px rgba(0, 0, 0, 0.56), 0 0 22px var(--accent-soft-16);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.26), 0 14px 32px -8px rgba(0, 0, 0, 0.54), 0 0 18px var(--accent-soft-16);
         }
         body.fx-enhanced .cat-chip.active,
         body.fx-enhanced .cat-tile.active .cat-tile-box {
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.65), 0 0 24px var(--accent-soft-62), 0 6px 16px rgba(0, 0, 0, 0.35);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.65), 0 0 15px var(--accent-soft-55), 0 4px 12px rgba(0, 0, 0, 0.32);
         }
         body.fx-enhanced .cat-dd-icon-box:not(.muted) {
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.62), 0 0 24px var(--accent-soft-70);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.62), 0 0 18px var(--accent-soft-62);
         }
         body.fx-enhanced .profile-avatar {
-            box-shadow: 0 0 0 3px var(--accent-soft-36), 0 0 34px var(--accent-soft-60);
+            box-shadow: 0 0 0 3px var(--accent-soft-36), 0 0 26px var(--accent-soft-55);
         }
     </style>
 </head>
@@ -4439,22 +4628,25 @@
     <!-- Выбор локации / адреса доставки -->
     <div class="modal-overlay" id="metro-modal" onclick="closeMetroModal(event)">
         <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="fx-modal-glare-layer" aria-hidden="true"></div>
             <div class="sheet-handle"></div>
             <div class="modal-title" id="metro-modal-title">Выбрать локацию</div>
             <div class="modal-subtitle" id="metro-modal-subtitle">Выберите удобное место для получения заказа</div>
             <div class="checkout-modes-grid" id="modal-delivery-modes-grid" style="display:none;"></div>
-            <div class="metro-tabs" id="modal-metro-tabs">
-                <div class="metro-tab active-green" onclick="switchModalMetroLine('green', this)">Зеленая ветка</div>
-                <div class="metro-tab" onclick="switchModalMetroLine('blue', this)">Синяя ветка</div>
-                <div class="metro-tab" onclick="switchModalMetroLine('red', this)">Красная ветка</div>
-            </div>
-            <div class="stations-list" id="modal-stations-list-container"></div>
-            <div id="modal-free-address-box" style="display:none; margin-bottom:18px;">
-                <div class="anketa-label-row" id="modal-address-label-row">
-                    <span id="modal-exact-address-label" style="font-size:12px; font-weight:700; color:var(--accent-green);">Точный адрес (улица, дом, подъезд, этаж, кв.):</span>
-                    <span class="anketa-char-counter" id="modal-address-counter">0 / 180</span>
+            <div id="modal-location-picker-section" class="modal-location-picker-section">
+                <div class="metro-tabs" id="modal-metro-tabs">
+                    <div class="metro-tab active-green" onclick="switchModalMetroLine('green', this)">Зеленая ветка</div>
+                    <div class="metro-tab" onclick="switchModalMetroLine('blue', this)">Синяя ветка</div>
+                    <div class="metro-tab" onclick="switchModalMetroLine('red', this)">Красная ветка</div>
                 </div>
-                <input type="text" id="modal-free-address-input" class="promo-input" maxlength="180" style="text-transform:none; width:100%;" placeholder="Улица, дом, подъезд, этаж, квартира..." oninput="handleFreeAddressInput(this.value)">
+                <div class="stations-list" id="modal-stations-list-container"></div>
+                <div id="modal-free-address-box" style="display:none; margin-bottom:20px;">
+                    <div class="anketa-label-row" id="modal-address-label-row">
+                        <span id="modal-exact-address-label" style="font-size:12px; font-weight:700; color:var(--accent-green);">Точный адрес (улица, дом, подъезд, этаж, кв.):</span>
+                        <span class="anketa-char-counter" id="modal-address-counter">0 / 180</span>
+                    </div>
+                    <input type="text" id="modal-free-address-input" class="promo-input" maxlength="180" style="text-transform:none; width:100%;" placeholder="Улица, дом, подъезд, этаж, квартира..." oninput="handleFreeAddressInput(this.value)">
+                </div>
             </div>
             <button class="primary-btn" id="metro-modal-confirm-btn" onclick="closeMetroModalDirect()">Подтвердить локацию</button>
         </div>
@@ -4462,6 +4654,7 @@
     <!-- Выбор вкуса/опции товара или подписка на поступление -->
     <div class="modal-overlay" id="option-modal" onclick="closeModal(event)">
         <div class="modal-card" id="option-modal-card" style="position:relative;" onclick="event.stopPropagation()">
+            <div class="fx-modal-glare-layer" aria-hidden="true"></div>
             <div class="sheet-handle"></div>
             <div class="modal-header-bar">
                 <div id="modal-hit-badge" class="modal-hit-pill" style="display:none;">🔥 ХИТ ПРОДАЖ</div>
@@ -5022,26 +5215,26 @@
                             <button type="button" id="admin-music-toggle-btn" class="toggle-pill off" onclick="adminToggleMusicEnabled()">⚪ Выкл.</button>
                         </div>
                         <input type="file" id="admin-music-file" accept="audio/*" multiple style="display:none;" onchange="handleMusicFileSelect(this)">
-                        <div style="display:flex; flex-direction:column; gap:10px;">
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
-                                <button type="button" id="admin-loop-mode-sequence-btn" class="toggle-pill on" style="min-height:40px; padding:9px 8px; font-size:11.5px;" onclick="adminSetAudioLoopMode('sequence')">🔁 По очереди по кругу</button>
-                                <button type="button" id="admin-loop-mode-single-btn" class="toggle-pill off" style="min-height:40px; padding:9px 8px; font-size:11.5px;" onclick="adminSetAudioLoopMode('single')">🔂 Повторять 1 трек</button>
+                        <div style="display:flex; flex-direction:column; gap:10px; min-width:0;">
+                            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+                                <button type="button" id="admin-loop-mode-sequence-btn" class="toggle-pill on" style="min-height:42px; min-width:0; width:100%; padding:8px 6px; font-size:11px; white-space:normal; line-height:1.2; text-align:center;" onclick="adminSetAudioLoopMode('sequence')">🔁 По очереди по кругу</button>
+                                <button type="button" id="admin-loop-mode-single-btn" class="toggle-pill off" style="min-height:42px; min-width:0; width:100%; padding:8px 6px; font-size:11px; white-space:normal; line-height:1.2; text-align:center;" onclick="adminSetAudioLoopMode('single')">🔂 Повторять 1 трек</button>
                             </div>
                             <div id="admin-audio-tracks-list" style="max-height:200px; overflow-y:auto;"></div>
-                            <input type="text" id="admin-music-title-input" class="promo-input" style="text-transform:none;" placeholder="Название нового трека..." oninput="isMusicDirty=true">
-                            <div style="display:grid; grid-template-columns:1.35fr 0.9fr 0.75fr; gap:8px;">
-                                <button type="button" class="toggle-pill on" style="min-height:40px; padding:9px 6px; font-size:11.5px;" onclick="document.getElementById('admin-music-file').click()">🎧 Добавить</button>
-                                <button type="button" id="admin-music-pause-btn" class="toggle-pill off" style="min-height:40px; padding:9px 6px; font-size:11.5px;" onclick="adminToggleMusicPause()">⏸ Пауза</button>
-                                <button type="button" class="toggle-pill off" style="min-height:40px; padding:9px 6px; font-size:11.5px;" onclick="adminClearMusic()">🗑 Очистить</button>
+                            <input type="text" id="admin-music-title-input" class="promo-input" style="text-transform:none; width:100%;" placeholder="Название нового трека..." oninput="isMusicDirty=true">
+                            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:7px;">
+                                <button type="button" class="toggle-pill on" style="min-height:40px; min-width:0; width:100%; padding:8px 4px; font-size:11px; overflow:hidden; text-overflow:ellipsis;" onclick="document.getElementById('admin-music-file').click()">🎧 Добавить</button>
+                                <button type="button" id="admin-music-pause-btn" class="toggle-pill off" style="min-height:40px; min-width:0; width:100%; padding:8px 4px; font-size:11px; overflow:hidden; text-overflow:ellipsis;" onclick="adminToggleMusicPause()">⏸ Пауза</button>
+                                <button type="button" class="toggle-pill off" style="min-height:40px; min-width:0; width:100%; padding:8px 4px; font-size:11px; overflow:hidden; text-overflow:ellipsis;" onclick="adminClearMusic()">🗑 Очистить</button>
                             </div>
-                            <div style="display:flex; gap:8px; align-items:center;">
-                                <input type="text" id="admin-music-url-input" class="promo-input" style="text-transform:none;" placeholder="Или вставьте ссылку на MP3..." oninput="isMusicDirty=true">
-                                <button type="button" class="promo-apply-btn" style="padding:10px 14px; font-size:12px;" title="Добавить по ссылке" onclick="adminAddAudioTrackByUrl()">+</button>
+                            <div style="display:flex; gap:8px; align-items:center; min-width:0;">
+                                <input type="text" id="admin-music-url-input" class="promo-input" style="text-transform:none; min-width:0; flex:1;" placeholder="Или вставьте ссылку на MP3..." oninput="isMusicDirty=true">
+                                <button type="button" class="promo-apply-btn" style="padding:10px 14px; font-size:12px; flex-shrink:0;" title="Добавить по ссылке" onclick="adminAddAudioTrackByUrl()">+</button>
                             </div>
-                            <div class="admin-inner-row" style="gap:10px;">
-                                <span style="font-size:11.5px; color:var(--text-secondary); white-space:nowrap;">🔊 Старт: <b id="admin-music-vol-label" style="color:var(--accent-green);">35%</b></span>
-                                <input type="range" id="admin-music-vol-slider" min="0" max="100" value="35" style="flex:1; accent-color:var(--accent-green); cursor:pointer;" oninput="handleAdminMusicVolumeInput(this.value)" onchange="adminSaveAudioSettings(true)">
-                                <button type="button" class="promo-apply-btn" style="padding:8px 12px; font-size:11.5px;" onclick="adminSaveAudioSettings(false)">💾 Ок</button>
+                            <div class="admin-inner-row" style="gap:8px;">
+                                <span style="font-size:11px; color:var(--text-secondary); white-space:nowrap; flex-shrink:0;">🔊 Старт: <b id="admin-music-vol-label" style="color:var(--accent-green);">35%</b></span>
+                                <input type="range" id="admin-music-vol-slider" min="0" max="100" value="35" style="flex:1 1 0; min-width:0; width:100%; accent-color:var(--accent-green); cursor:pointer;" oninput="handleAdminMusicVolumeInput(this.value)" onchange="adminSaveAudioSettings(true)">
+                                <button type="button" class="promo-apply-btn" style="padding:8px 10px; font-size:11px; flex-shrink:0;" onclick="adminSaveAudioSettings(false)">💾 Ок</button>
                             </div>
                         </div>
                     </div>
@@ -5140,9 +5333,9 @@
                                 <input type="range" id="admin-age-opacity-slider" min="15" max="100" value="95" style="width:100%; accent-color:var(--accent-green); cursor:pointer;" oninput="handleAdminAgeOpacityInput(this.value)">
                             </div>
                         </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
-                            <button type="button" class="toggle-pill on" style="min-height:42px; padding:10px; font-size:12px;" onclick="previewAgeConsentModalNow()">👁 Предпросмотр</button>
-                            <button type="button" class="primary-btn" style="padding:11px; font-size:12.5px;" onclick="adminSaveAgeSettings()">💾 Сохранить</button>
+                        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:9px;">
+                            <button type="button" class="toggle-pill on" style="min-height:42px; min-width:0; width:100%; padding:10px 6px; font-size:12px;" onclick="previewAgeConsentModalNow()">👁 Предпросмотр</button>
+                            <button type="button" class="primary-btn" style="min-width:0; padding:11px 6px; font-size:12.5px;" onclick="adminSaveAgeSettings()">💾 Сохранить</button>
                         </div>
                     </div>
                     <div class="shop-master-box">
@@ -5172,9 +5365,9 @@
                                 <input type="range" id="admin-welcome-ov-opacity-slider" min="0" max="100" value="40" style="width:100%; accent-color:var(--accent-green); cursor:pointer;" oninput="handleAdminWelcomeOverlayOpacityInput(this.value)">
                             </div>
                         </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
-                            <button type="button" class="toggle-pill on" style="min-height:42px; padding:10px; font-size:12px;" onclick="playWelcomeMistOverlay(true)">👁 Предпросмотр</button>
-                            <button type="button" class="primary-btn" style="padding:11px; font-size:12.5px;" onclick="adminSaveWelcomeOverlay()">💾 Сохранить</button>
+                        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:9px;">
+                            <button type="button" class="toggle-pill on" style="min-height:42px; min-width:0; width:100%; padding:10px 6px; font-size:12px;" onclick="playWelcomeMistOverlay(true)">👁 Предпросмотр</button>
+                            <button type="button" class="primary-btn" style="min-width:0; padding:11px 6px; font-size:12.5px;" onclick="adminSaveWelcomeOverlay()">💾 Сохранить</button>
                         </div>
                     </div>
                 </div>
@@ -9939,6 +10132,10 @@
             box.style.display = showSwitcher ? 'grid' : 'none';
             box.innerHTML = buttonsHtml;
         });
+        const modalLocSection = document.getElementById('modal-location-picker-section');
+        if (modalLocSection) {
+            modalLocSection.classList.toggle('has-mode-switcher', showSwitcher);
+        }
     }
     function selectBuyerDeliveryMode(mode) {
         if (!ALL_DELIVERY_MODE_IDS.includes(mode)) return;
