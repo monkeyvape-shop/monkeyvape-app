@@ -1005,12 +1005,15 @@
             color: var(--accent-green);
             font-weight: 700;
         }
-        /* Выпадающий список категорий */
+        /* Выпадающий список категорий (поверх нижних блоков) */
         .cat-dropdown-wrap {
             position: relative;
             width: 100%;
             margin-bottom: 12px;
-            z-index: 15;
+            z-index: 45;
+        }
+        .cat-dropdown-wrap.open {
+            z-index: 85;
         }
         .cat-dropdown-trigger {
             width: 100%;
@@ -1107,16 +1110,23 @@
         }
         .cat-dropdown-menu {
             display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            z-index: 90;
+            max-height: 56vh;
+            overflow-y: auto;
             flex-direction: column;
             gap: 4px;
-            margin-top: 8px;
+            margin-top: 0;
             padding: 8px;
             border-radius: 20px;
             background: linear-gradient(180deg, var(--card-bg-glass-strong) 0%, var(--bg-color-glass) 100%);
-            backdrop-filter: blur(22px) saturate(145%);
-            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            backdrop-filter: blur(26px) saturate(155%);
+            -webkit-backdrop-filter: blur(26px) saturate(155%);
             border: 1px solid var(--surface-border);
-            box-shadow: inset 0 1px 0 var(--glass-highlight), 0 18px 40px -6px rgba(0, 0, 0, 0.56);
+            box-shadow: inset 0 1px 0 var(--glass-highlight), 0 22px 48px -4px rgba(0, 0, 0, 0.72);
         }
         .cat-dropdown-wrap.open .cat-dropdown-menu {
             display: flex;
@@ -3956,13 +3966,84 @@
                 var(--bg-color);
             box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 64px var(--accent-soft-36);
         }
+        @keyframes fxSunFlareDrift {
+            0% { transform: translate(-25%, -50%) scale(0.92); opacity: 0.42; }
+            50% { transform: translate(65%, -35%) scale(1.18); opacity: 0.85; }
+            100% { transform: translate(155%, -55%) scale(0.9); opacity: 0.36; }
+        }
+        @keyframes fxTopBarGlint {
+            0% { transform: translateX(-160%) skewX(-28deg); opacity: 0; }
+            18% { opacity: 0.72; }
+            42% { transform: translateX(310%) skewX(-28deg); opacity: 0; }
+            100% { transform: translateX(310%) skewX(-28deg); opacity: 0; }
+        }
         body.fx-enhanced .top-bar {
-            border-bottom-color: var(--accent-soft-36);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 10px 28px -8px rgba(0, 0, 0, 0.55), 0 1px 20px var(--accent-soft-16);
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(64% 120% at 14% 0%, var(--accent-soft-28) 0%, transparent 70%),
+                radial-gradient(56% 110% at 86% 100%, var(--icon-soft-25) 0%, transparent 72%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 65%),
+                var(--topbar-bg-glass);
+            border-bottom-color: var(--accent-soft-48);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.30), 0 10px 28px -8px rgba(0, 0, 0, 0.55), 0 1px 24px var(--accent-soft-24);
+        }
+        body.fx-enhanced .top-bar > * {
+            position: relative;
+            z-index: 2;
+        }
+        body.fx-enhanced .top-bar::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            bottom: -12px;
+            left: 0;
+            width: 38%;
+            background: linear-gradient(108deg, transparent 10%, rgba(255, 255, 255, 0.16) 40%, rgba(255, 255, 255, 0.42) 50%, var(--accent-soft-36) 58%, transparent 88%);
+            animation: fxTopBarGlint 5.4s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        body.fx-enhanced .top-bar::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 170px;
+            height: 92px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, var(--accent-soft-36) 36%, transparent 72%);
+            filter: blur(12px);
+            animation: fxSunFlareDrift 8.5s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 1;
+        }
+        body.fx-enhanced .top-bar .metro-selector-btn,
+        body.fx-enhanced .top-bar .header-search-wrap,
+        body.fx-enhanced .top-bar .theme-toggle-btn {
+            border-color: var(--accent-soft-45);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.32), 0 0 16px var(--accent-soft-16);
         }
         body.fx-enhanced .bottom-nav {
-            border-color: var(--accent-soft-36);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.24), 0 18px 42px -6px rgba(0, 0, 0, 0.72), 0 0 26px var(--accent-soft-24);
+            overflow: hidden;
+            border-color: var(--accent-soft-45);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 18px 42px -6px rgba(0, 0, 0, 0.72), 0 0 28px var(--accent-soft-24);
+        }
+        body.fx-enhanced .bottom-nav::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            bottom: -10px;
+            left: 0;
+            width: 34%;
+            background: linear-gradient(108deg, transparent 12%, rgba(255, 255, 255, 0.22) 50%, transparent 88%);
+            animation: fxTopBarGlint 6.8s ease-in-out 1.4s infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        body.fx-enhanced .bottom-nav > * {
+            position: relative;
+            z-index: 1;
         }
         body.fx-enhanced .nav-item.active .nav-icon {
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 22px var(--icon-color), 0 0 10px var(--icon-glow);
@@ -4695,6 +4776,22 @@
                             <div id="admin-promo-only-prods-list"></div>
                         </div>
                     </div>
+                    <div class="shop-master-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                            <span style="font-size:12.5px; font-weight:700;">📊 Последовательный прогресс-бар наград:</span>
+                            <button type="button" id="admin-smart-bar-toggle-btn" class="toggle-pill on" onclick="adminToggleSmartBarEnabled()">🟢 Включён</button>
+                        </div>
+                        <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px; line-height:1.35;">
+                            Этапы идут по очереди: при достижении суммы покупателю начисляется личный купон во вкладку «Акции → Личные купоны», а прогресс переходит на следующий этап.
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:8px;">
+                            <button type="button" id="admin-smart-bar-limit-btn" class="toggle-pill on" style="padding:7px 5px; font-size:11px;" onclick="adminSetSmartBarLoopMode(false)">🏁 С лимитом (до конца)</button>
+                            <button type="button" id="admin-smart-bar-loop-btn" class="toggle-pill off" style="padding:7px 5px; font-size:11px;" onclick="adminSetSmartBarLoopMode(true)">🔄 По кругу</button>
+                        </div>
+                        <div id="admin-smart-bar-stages-list" style="margin-bottom:8px;"></div>
+                        <button type="button" class="toggle-pill on" style="width:100%; padding:8px; font-size:12px; margin-bottom:8px;" onclick="adminAddSmartBarStage()">➕ Добавить этап награды</button>
+                        <button type="button" class="primary-btn" style="padding:10px; font-size:12.5px;" onclick="adminSaveSmartBar()">💾 Сохранить этапы прогресс-бара</button>
+                    </div>
                 </div>
                 <div id="admin-tab-appearance" style="display: none;">
                     <div class="shop-master-box">
@@ -4762,7 +4859,7 @@
                         </div>
                         <div style="margin-bottom:8px;">
                             <div style="font-size:12px; color:var(--text-secondary); margin-bottom:4px;">💬 Приветствие бота по команде /start:</div>
-                            <textarea id="admin-welcome-text" class="broadcast-textarea" style="min-height:68px; margin-bottom:4px; font-size:12px;" placeholder="Здравствуйте, {user}! Добро пожаловать в {brand}..."></textarea>
+                            <textarea id="admin-welcome-text" class="broadcast-textarea" style="min-height:68px; margin-bottom:4px; font-size:12px;" placeholder="Здравствуйте, {user}! Добро пожаловать в {brand}..." oninput="isLogoTextDirty=true"></textarea>
                             <div style="font-size:10.5px; color:var(--text-secondary); line-height:1.35;">Переменные: <b>{user}</b> (имя), <b>{brand}</b> (магазин). Теги: <b>&lt;b&gt;жирный&lt;/b&gt;</b>, <i>&lt;i&gt;курсив&lt;/i&gt;</i>, <u>&lt;u&gt;подчёрк.&lt;/u&gt;</u> (подробнее в «Команды»)</div>
                         </div>
                         <button type="button" class="primary-btn" style="padding:9px; font-size:12.5px;" onclick="adminSaveBranding()">💾 Сохранить бренд и приветствие</button>
@@ -4938,6 +5035,13 @@
                         </div>
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--border-color);">
                             <div style="min-width:0;">
+                                <div style="font-size:12px; font-weight:700; color:var(--text-main);">📍 Выбор адреса / локации в шапке</div>
+                                <div style="font-size:10.5px; color:var(--text-secondary);" id="admin-header-loc-hint">Можно скрыть (адрес всегда доступен при оформлении)</div>
+                            </div>
+                            <button type="button" id="admin-header-loc-vis-btn" class="toggle-pill on" onclick="adminToggleHeaderLocationVisibility()">🟢 Показана</button>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--border-color);">
+                            <div style="min-width:0;">
                                 <div style="font-size:12px; font-weight:700; color:var(--text-main);">🌗 Кнопка ЧБ темы (Светлая / Тёмная)</div>
                                 <div style="font-size:10.5px; color:var(--text-secondary);">Скрывает кнопку смены темы в шапке</div>
                             </div>
@@ -5088,22 +5192,6 @@
                             </div>
                         </div>
                         <button type="button" class="primary-btn" style="padding:10px; font-size:12.5px;" onclick="adminSaveDeliveryPricing()">💾 Сохранить тарифы доставки</button>
-                    </div>
-                    <div class="shop-master-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-                            <span style="font-size:12.5px; font-weight:700;">📊 Последовательный прогресс-бар наград:</span>
-                            <button type="button" id="admin-smart-bar-toggle-btn" class="toggle-pill on" onclick="adminToggleSmartBarEnabled()">🟢 Включён</button>
-                        </div>
-                        <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px; line-height:1.35;">
-                            Этапы идут по очереди: при достижении суммы покупателю начисляется личный купон во вкладку «Акции → Личные купоны», а прогресс переходит на следующий этап.
-                        </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:8px;">
-                            <button type="button" id="admin-smart-bar-limit-btn" class="toggle-pill on" style="padding:7px 5px; font-size:11px;" onclick="adminSetSmartBarLoopMode(false)">🏁 С лимитом (до конца)</button>
-                            <button type="button" id="admin-smart-bar-loop-btn" class="toggle-pill off" style="padding:7px 5px; font-size:11px;" onclick="adminSetSmartBarLoopMode(true)">🔄 По кругу</button>
-                        </div>
-                        <div id="admin-smart-bar-stages-list" style="margin-bottom:8px;"></div>
-                        <button type="button" class="toggle-pill on" style="width:100%; padding:8px; font-size:12px; margin-bottom:8px;" onclick="adminAddSmartBarStage()">➕ Добавить этап награды</button>
-                        <button type="button" class="primary-btn" style="padding:10px; font-size:12.5px;" onclick="adminSaveSmartBar()">💾 Сохранить этапы прогресс-бара</button>
                     </div>
                 </div>
                 <!-- Вкладка управления Telegram-каналами (Новости, Отзывы, Поддержка) -->
@@ -5591,6 +5679,47 @@
     let isUiThemeDirty = false;
     let isCustomThemeModified = localStorage.getItem('monkey_custom_ui_active') === '1';
     let currentAppTheme = localStorage.getItem('monkey_theme') || 'dark';
+    // Глобальная защита всех полей ввода от сброса при кликах на экран, переходах между полями и фоновой синхронизации
+    document.addEventListener('input', (evt) => {
+        const t = evt.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) {
+            if (t.dataset) t.dataset.userDirty = '1';
+        }
+    }, true);
+    document.addEventListener('change', (evt) => {
+        const t = evt.target;
+        if (t && (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && (t.type === 'time' || t.type === 'color' || t.type === 'range')))) {
+            if (t.dataset) t.dataset.userDirty = '1';
+        }
+    }, true);
+    function isInputUserDirty(el) {
+        return Boolean(el && (document.activeElement === el || el.dataset?.userDirty === '1'));
+    }
+    function setInputValueSafe(el, nextVal) {
+        if (!el || isInputUserDirty(el)) return;
+        const strVal = nextVal === undefined || nextVal === null ? '' : String(nextVal);
+        if (el.value !== strVal) el.value = strVal;
+    }
+    function hasDirtyInputInside(selector) {
+        const root = typeof selector === 'string' ? document.querySelector(selector) : selector;
+        if (!root) return false;
+        if (root.contains(document.activeElement) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return true;
+        return Boolean(root.querySelector('[data-user-dirty="1"]'));
+    }
+    function clearDirtyInputs(target) {
+        if (Array.isArray(target)) {
+            target.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.dataset) delete el.dataset.userDirty;
+            });
+            return;
+        }
+        if (typeof target === 'string') {
+            document.querySelectorAll(target).forEach(el => {
+                if (el && el.dataset) delete el.dataset.userDirty;
+            });
+        }
+    }
     let toastTimerId = null;
     function showToast(message, isError = false) {
         const el = document.getElementById('app-toast');
@@ -6125,13 +6254,13 @@
         const inpSp1 = document.getElementById('admin-splash-title1');
         const inpSp2 = document.getElementById('admin-splash-title2');
         const inpWel = document.getElementById('admin-welcome-text');
-        if (inp1 && document.activeElement !== inp1) inp1.value = rawP1;
-        if (inp2 && document.activeElement !== inp2) inp2.value = rawP2;
-        if (inpSp1 && document.activeElement !== inpSp1) inpSp1.value = splashTitle1;
-        if (inpSp2 && document.activeElement !== inpSp2) inpSp2.value = splashTitle2;
+        setInputValueSafe(inp1, rawP1);
+        setInputValueSafe(inp2, rawP2);
+        setInputValueSafe(inpSp1, splashTitle1);
+        setInputValueSafe(inpSp2, splashTitle2);
         if (!isLogoImageDirty) syncLogoImagePreview(lImg);
         if (!isSplashImageDirty) syncSplashImagePreview(imgSrc);
-        if (inpWel && document.activeElement !== inpWel) inpWel.value = welcomeText;
+        setInputValueSafe(inpWel, welcomeText);
         applySplashStyleUI();
     }
     applyLogoBranding();
@@ -7423,11 +7552,11 @@
             admBtn.className = `toggle-pill ${topNotice?.enabled ? 'on' : 'off'}`;
             admBtn.innerText = topNotice?.enabled ? '🟢 Показана' : '🔴 Скрыта';
         }
-        if (admInt && document.activeElement !== admInt) {
-            admInt.value = String(topNotice?.interval ?? 4);
-        }
+        setInputValueSafe(admInt, String(topNotice?.interval ?? 4));
         const activeEl = document.activeElement;
-        const isEditingTn = activeEl?.classList?.contains('admin-top-notice-field') || (activeEl?.tagName === 'SELECT' && activeEl?.closest('#admin-top-notice-slides-list'));
+        const isEditingTn = activeEl?.classList?.contains('admin-top-notice-field')
+            || (activeEl?.tagName === 'SELECT' && activeEl?.closest('#admin-top-notice-slides-list'))
+            || hasDirtyInputInside('#admin-top-notice-slides-list');
         if (!isEditingTn) {
             renderAdminTopNoticeSlidesList();
         }
@@ -7680,11 +7809,11 @@
             }
         });
         const intInp = document.getElementById('admin-banner-interval');
-        if (intInp && document.activeElement !== intInp) {
-            intInp.value = String(bannerIntervalSec);
-        }
+        setInputValueSafe(intInp, String(bannerIntervalSec));
         const activeTag = document.activeElement?.tagName;
-        const isEditingBannerField = document.activeElement?.classList?.contains('admin-banner-field') || activeTag === 'SELECT';
+        const isEditingBannerField = document.activeElement?.classList?.contains('admin-banner-field')
+            || activeTag === 'SELECT'
+            || hasDirtyInputInside('#admin-banners-list');
         if (!isEditingBannerField) {
             renderAdminBannersList();
         }
@@ -7782,8 +7911,12 @@
                     slides: slides
                 })
             });
-            isBannerDirty = false;
-            if (!silent) showToast("✅ Табличка над баннером сохранена!");
+            if (!silent) {
+                clearDirtyInputs(['admin-top-notice-interval']);
+                clearDirtyInputs('#admin-top-notice-slides-list input, #admin-top-notice-slides-list select');
+                isBannerDirty = false;
+                showToast("✅ Табличка над баннером сохранена!");
+            }
         } catch (e) {
             if (!silent) showToast("Ошибка сохранения таблички на сервере", true);
         }
@@ -7889,9 +8022,9 @@
         const nInp = document.getElementById('admin-news-channel-input');
         const rInp = document.getElementById('admin-reviews-channel-input');
         const sInp = document.getElementById('admin-support-input');
-        if (nInp && document.activeElement !== nInp) nInp.value = newsChannelUrl;
-        if (rInp && document.activeElement !== rInp) rInp.value = reviewsChannelUrl;
-        if (sInp && document.activeElement !== sInp) sInp.value = supportUsername;
+        setInputValueSafe(nInp, newsChannelUrl);
+        setInputValueSafe(rInp, reviewsChannelUrl);
+        setInputValueSafe(sInp, supportUsername);
     }
     // ----- ТАБЛО «ПОДДЕРЖАТЬ ПРОЕКТ» (STARS + КРИПТОВАЛЮТА) -----
     let donateConfig = (() => {
@@ -8090,7 +8223,7 @@
             </div>
         `;
     }
-    function renderAdminDonateTab() {
+    function renderAdminDonateTab(forceList = false) {
         const enBtn = document.getElementById('admin-donate-enabled-btn');
         const stBtn = document.getElementById('admin-donate-stars-btn');
         const titleInp = document.getElementById('admin-donate-title-input');
@@ -8105,10 +8238,10 @@
             stBtn.className = `toggle-pill ${donateConfig.stars_enabled ? 'on' : 'off'}`;
             stBtn.innerText = donateConfig.stars_enabled ? '🟢 Включён' : '⚪ Выключен';
         }
-        if (titleInp && document.activeElement !== titleInp) titleInp.value = donateConfig.title || 'Поддержать проект';
-        if (subInp && document.activeElement !== subInp) subInp.value = donateConfig.subtitle || '';
-        if (userInp && document.activeElement !== userInp) userInp.value = donateConfig.stars_username || '';
-        if (listEl) {
+        setInputValueSafe(titleInp, donateConfig.title || 'Поддержать проект');
+        setInputValueSafe(subInp, donateConfig.subtitle || '');
+        setInputValueSafe(userInp, donateConfig.stars_username || '');
+        if (listEl && (forceList || !hasDirtyInputInside('#admin-donate-wallets-list'))) {
             const wallets = Array.isArray(donateConfig.wallets) ? donateConfig.wallets : [];
             if (!wallets.length) {
                 listEl.innerHTML = '<div style="font-size:11.5px; color:var(--text-secondary); padding:4px 0;">Криптокошельки пока не добавлены — выбери шаблон выше</div>';
@@ -8171,14 +8304,14 @@
         const tmp = donateConfig.wallets[idx];
         donateConfig.wallets[idx] = donateConfig.wallets[target];
         donateConfig.wallets[target] = tmp;
-        renderAdminDonateTab();
+        renderAdminDonateTab(true);
         renderProfileDonateBoard();
     }
     function adminDeleteDonateWallet(idx) {
         if (!donateConfig.wallets) return;
         isDonateDirty = true;
         donateConfig.wallets.splice(idx, 1);
-        renderAdminDonateTab();
+        renderAdminDonateTab(true);
         renderProfileDonateBoard();
     }
     async function adminSaveDonateConfig() {
@@ -8215,6 +8348,8 @@
                 donateConfig = data.donate_config;
                 try { localStorage.setItem('monkey_donate_config', JSON.stringify(donateConfig)); } catch (_) {}
             }
+            clearDirtyInputs(['admin-donate-title-input', 'admin-donate-subtitle-input', 'admin-donate-stars-user-input']);
+            clearDirtyInputs('#admin-donate-wallets-list input');
             isDonateDirty = false;
             renderAdminDonateTab();
             renderProfileDonateBoard();
@@ -8235,6 +8370,7 @@
     let uiOptionsMutationEpoch = 0;
     let searchBarMode = localStorage.getItem('monkey_search_bar_mode') || 'catalog';
     if (searchBarMode !== 'catalog' && searchBarMode !== 'header') searchBarMode = 'catalog';
+    let headerLocationEnabled = localStorage.getItem('monkey_header_location_enabled') !== '0';
     let themeToggleEnabled = localStorage.getItem('monkey_theme_toggle_enabled') !== '0';
     let enhancedFxEnabled = localStorage.getItem('monkey_enhanced_fx_enabled') === '1';
 
@@ -8284,13 +8420,14 @@
     }
     function applyUiDisplayOptions() {
         const isHeaderSearch = searchBarMode === 'header';
+        const showTopLoc = !isHeaderSearch && Boolean(headerLocationEnabled);
         const catSearchBox = document.getElementById('catalog-search-box');
         const hdrSearchWrap = document.getElementById('header-search-wrap');
         const topMetroBtn = document.getElementById('topbar-metro-btn');
         const themeBtn = document.getElementById('theme-toggle-btn');
         if (catSearchBox) catSearchBox.style.display = isHeaderSearch ? 'none' : '';
         if (hdrSearchWrap) hdrSearchWrap.classList.toggle('active', isHeaderSearch);
-        if (topMetroBtn) topMetroBtn.style.display = isHeaderSearch ? 'none' : 'flex';
+        if (topMetroBtn) topMetroBtn.style.display = showTopLoc ? 'flex' : 'none';
         if (!isHeaderSearch) {
             document.getElementById('app-top-bar')?.classList.remove('header-search-expanded');
         }
@@ -8305,6 +8442,19 @@
         const scHdrBtn = document.getElementById('admin-search-mode-header-btn');
         if (scCatBtn) scCatBtn.className = `toggle-pill ${!isHeaderSearch ? 'on' : 'off'}`;
         if (scHdrBtn) scHdrBtn.className = `toggle-pill ${isHeaderSearch ? 'on' : 'off'}`;
+        const hdrLocBtn = document.getElementById('admin-header-loc-vis-btn');
+        const hdrLocHint = document.getElementById('admin-header-loc-hint');
+        if (hdrLocBtn) {
+            hdrLocBtn.className = `toggle-pill ${showTopLoc ? 'on' : 'off'}`;
+            hdrLocBtn.innerText = isHeaderSearch
+                ? '⚪ Автоскрыта'
+                : (headerLocationEnabled ? '🟢 Показана' : '🔴 Скрыта');
+        }
+        if (hdrLocHint) {
+            hdrLocHint.innerText = isHeaderSearch
+                ? 'Скрыта автоматически, пока поиск находится в шапке'
+                : 'Можно скрыть (адрес всегда доступен при оформлении)';
+        }
         const thVisBtn = document.getElementById('admin-theme-toggle-vis-btn');
         if (thVisBtn) {
             thVisBtn.className = `toggle-pill ${themeToggleEnabled ? 'on' : 'off'}`;
@@ -8364,6 +8514,10 @@
                 searchBarMode = data.search_bar_mode;
                 try { localStorage.setItem('monkey_search_bar_mode', searchBarMode); } catch (_) {}
             }
+            if (data?.header_location_enabled !== undefined) {
+                headerLocationEnabled = Boolean(data.header_location_enabled);
+                try { localStorage.setItem('monkey_header_location_enabled', headerLocationEnabled ? '1' : '0'); } catch (_) {}
+            }
             if (data?.theme_toggle_enabled !== undefined) {
                 themeToggleEnabled = Boolean(data.theme_toggle_enabled);
                 try { localStorage.setItem('monkey_theme_toggle_enabled', themeToggleEnabled ? '1' : '0'); } catch (_) {}
@@ -8386,6 +8540,27 @@
         saveAdminUiOptions(
             { search_bar_mode: mode },
             mode === 'header' ? "🔍 Поиск перенесён в шапку вместо доставки" : "🛍 Поиск возвращён в каталог"
+        );
+    }
+    function adminToggleHeaderLocationVisibility() {
+        if (searchBarMode === 'header') {
+            headerLocationEnabled = !headerLocationEnabled;
+            try { localStorage.setItem('monkey_header_location_enabled', headerLocationEnabled ? '1' : '0'); } catch (_) {}
+            applyUiDisplayOptions();
+            saveAdminUiOptions(
+                { header_location_enabled: headerLocationEnabled },
+                headerLocationEnabled
+                    ? "📍 Адрес в шапке включён (появится, когда поиск вернётся в каталог)"
+                    : "📍 Выбор адреса в шапке отключён"
+            );
+            return;
+        }
+        headerLocationEnabled = !headerLocationEnabled;
+        try { localStorage.setItem('monkey_header_location_enabled', headerLocationEnabled ? '1' : '0'); } catch (_) {}
+        applyUiDisplayOptions();
+        saveAdminUiOptions(
+            { header_location_enabled: headerLocationEnabled },
+            headerLocationEnabled ? "📍 Выбор адреса в шапке показан" : "📍 Выбор адреса в шапке скрыт"
         );
     }
     function adminToggleThemeButtonVisibility() {
@@ -9630,7 +9805,7 @@
         const topBadge = document.getElementById('topbar-loc-badge');
         const topLabel = document.getElementById('current-metro-label');
         if (topBtn) {
-            topBtn.style.display = 'flex';
+            topBtn.style.display = (searchBarMode !== 'header' && headerLocationEnabled) ? 'flex' : 'none';
         }
         if (topBadge) {
             if (meta.badgeHtml) topBadge.innerHTML = meta.badgeHtml;
@@ -9808,9 +9983,9 @@
             admBtn.className = `toggle-pill ${ageCheckEnabled ? 'on' : 'off'}`;
             admBtn.innerText = ageCheckEnabled ? '🟢 Включено' : '⚪ Выключено';
         }
-        if (admYears && document.activeElement !== admYears) admYears.value = String(years);
-        if (admColor && document.activeElement !== admColor) admColor.value = bgHex;
-        if (admOpSlider && document.activeElement !== admOpSlider) admOpSlider.value = String(opPct);
+        setInputValueSafe(admYears, String(years));
+        setInputValueSafe(admColor, bgHex);
+        setInputValueSafe(admOpSlider, String(opPct));
         if (admOpLbl) admOpLbl.innerText = `${opPct}%`;
     }
     function adminToggleAgeCheckEnabled() {
@@ -9888,6 +10063,7 @@
                     opacity: ageModalOpacity
                 })
             });
+            clearDirtyInputs(['admin-age-min-years', 'admin-age-bg-color', 'admin-age-opacity-slider']);
             isAgeSettingsDirty = false;
             if (!silent) showToast("✅ Настройки окна возраста сохранены!");
         } catch (e) {
@@ -9940,9 +10116,9 @@
             admBtn.className = `toggle-pill ${welcomeOverlayEnabled ? 'on' : 'off'}`;
             admBtn.innerText = welcomeOverlayEnabled ? '🟢 Включено' : '⚪ Выключено';
         }
-        if (admTxt && document.activeElement !== admTxt) admTxt.value = txt;
-        if (admColor && document.activeElement !== admColor) admColor.value = bgHex;
-        if (admOpSlider && document.activeElement !== admOpSlider) admOpSlider.value = String(opPct);
+        setInputValueSafe(admTxt, txt);
+        setInputValueSafe(admColor, bgHex);
+        setInputValueSafe(admOpSlider, String(opPct));
         if (admOpLbl) admOpLbl.innerText = `${opPct}%`;
     }
     function dismissWelcomeMistOverlay() {
@@ -10026,6 +10202,7 @@
                     opacity: welcomeOverlayOpacity
                 })
             });
+            clearDirtyInputs(['admin-welcome-ov-text', 'admin-welcome-ov-bg-color', 'admin-welcome-ov-opacity-slider']);
             isWelcomeOverlayDirty = false;
             if (!silent) showToast("✅ Приветствие при входе сохранено!");
         } catch (e) {
@@ -10906,6 +11083,14 @@
                             uiOptsChanged = true;
                         }
                     }
+                    if (cfg.header_location_enabled !== undefined) {
+                        const nextHdrLoc = Boolean(cfg.header_location_enabled);
+                        if (headerLocationEnabled !== nextHdrLoc) {
+                            headerLocationEnabled = nextHdrLoc;
+                            try { localStorage.setItem('monkey_header_location_enabled', headerLocationEnabled ? '1' : '0'); } catch (_) {}
+                            uiOptsChanged = true;
+                        }
+                    }
                     if (cfg.theme_toggle_enabled !== undefined) {
                         const nextThemeBtn = Boolean(cfg.theme_toggle_enabled);
                         if (themeToggleEnabled !== nextThemeBtn) {
@@ -11008,7 +11193,7 @@
                         freeDeliveryThreshold = Number(cfg.free_delivery_threshold || 0);
                         localStorage.setItem('monkey_free_delivery_threshold', String(freeDeliveryThreshold));
                     }
-                    if (cfg.smart_bar && typeof cfg.smart_bar === 'object') {
+                    if (!isSmartBarDirty && !hasDirtyInputInside('#admin-smart-bar-stages-list') && cfg.smart_bar && typeof cfg.smart_bar === 'object') {
                         smartBarEnabled = cfg.smart_bar.enabled !== false;
                         if (cfg.smart_bar.loop !== undefined) { smartBarLoop = Boolean(cfg.smart_bar.loop); try { localStorage.setItem('monkey_smart_bar_loop', smartBarLoop ? '1' : '0'); } catch (_) {} }
                         smartBarTarget = Number(cfg.smart_bar.target || 0);
@@ -11022,6 +11207,7 @@
                             localStorage.setItem('monkey_smart_bar_target', String(smartBarTarget));
                             localStorage.setItem('monkey_smart_bar_reward', smartBarReward);
                         } catch (_) {}
+                        renderAdminSmartBarSection(false);
                     }
                     if (Array.isArray(cfg.store_promos)) {
                         storePromos = cfg.store_promos;
@@ -11070,7 +11256,8 @@
                 renderModalStations(modalCurrentLine); renderStations(currentLine);
                 renderCheckoutTimeSlots(); renderChangeTimeSlots();
                 const activeEl = document.activeElement;
-                const skipCartRender = activeEl && ['promo-input', 'admin-closed-msg-input', 'admin-open-time-input', 'admin-close-time-input', 'admin-logo-part1', 'admin-logo-part2', 'admin-splash-emoji', 'admin-welcome-text', 'admin-top-notice-text', 'admin-banner-interval', 'admin-banner-title', 'admin-banner-desc', 'admin-banner-badge', 'admin-news-channel-input', 'admin-reviews-channel-input', 'admin-support-input', 'admin-required-channel-input', 'admin-new-delivery-loc-input', 'admin-new-payment-method-input', 'admin-name-min-input', 'admin-name-max-input', 'admin-phone-min-input', 'admin-phone-max-input', 'admin-address-min-input', 'admin-address-max-input', 'admin-comment-min-input', 'admin-comment-max-input', 'admin-min-order-input', 'admin-delivery-fee-input', 'admin-free-delivery-input', 'checkout-free-address-input', 'modal-free-address-input', 'checkout-customer-name', 'checkout-customer-phone', 'checkout-address-comment'].includes(activeEl.id);
+                const isAnyFormFocused = activeEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName);
+                const skipCartRender = isAnyFormFocused || (activeEl && ['promo-input', 'admin-closed-msg-input', 'admin-open-time-input', 'admin-close-time-input', 'admin-logo-part1', 'admin-logo-part2', 'admin-splash-emoji', 'admin-welcome-text', 'admin-top-notice-text', 'admin-banner-interval', 'admin-banner-title', 'admin-banner-desc', 'admin-banner-badge', 'admin-news-channel-input', 'admin-reviews-channel-input', 'admin-support-input', 'admin-required-channel-input', 'admin-new-delivery-loc-input', 'admin-new-payment-method-input', 'admin-name-min-input', 'admin-name-max-input', 'admin-phone-min-input', 'admin-phone-max-input', 'admin-address-min-input', 'admin-address-max-input', 'admin-comment-min-input', 'admin-comment-max-input', 'admin-min-order-input', 'admin-delivery-fee-input', 'admin-free-delivery-input', 'checkout-free-address-input', 'modal-free-address-input', 'checkout-customer-name', 'checkout-customer-phone', 'checkout-address-comment'].includes(activeEl.id));
                 if (!skipCartRender) renderCart();
                 showRoleTabsIfAllowed(false); updateProfileAvatarUI();
                 if (_scrollArea && _savedScrollTop > 0) {
@@ -13100,7 +13287,7 @@
         const btn = document.getElementById('admin-shop-toggle-btn');
         const input = document.getElementById('admin-closed-msg-input');
         if (btn) { btn.className = `toggle-pill ${isShopOpen ? 'on' : 'off'}`; btn.innerText = isShopOpen ? '🟢 Открыт' : '🔴 Закрыт'; }
-        if (input && document.activeElement !== input && !input.value) input.value = shopClosedMessage;
+        if (input && !isInputUserDirty(input) && !input.value) input.value = shopClosedMessage;
         const schedBtn = document.getElementById('admin-schedule-toggle-btn');
         const openInp = document.getElementById('admin-open-time-input');
         const closeInp = document.getElementById('admin-close-time-input');
@@ -13108,8 +13295,8 @@
             schedBtn.className = `toggle-pill ${autoScheduleEnabled ? 'on' : 'off'}`;
             schedBtn.innerText = autoScheduleEnabled ? '🟢 Включён' : '⚪ Выключен';
         }
-        if (openInp && document.activeElement !== openInp) openInp.value = shopOpenTime || '10:00';
-        if (closeInp && document.activeElement !== closeInp) closeInp.value = shopCloseTime || '22:00';
+        setInputValueSafe(openInp, shopOpenTime || '10:00');
+        setInputValueSafe(closeInp, shopCloseTime || '22:00');
     }
     async function adminToggleAutoSchedule() {
         document.activeElement?.blur();
@@ -13153,6 +13340,7 @@
             const data = await res.json();
             if (data?.open_time) shopOpenTime = data.open_time;
             if (data?.close_time) shopCloseTime = data.close_time;
+            clearDirtyInputs(['admin-open-time-input', 'admin-close-time-input']);
             isScheduleDirty = false;
             renderAdminShopMaster();
             showToast(fromToggle
@@ -13184,6 +13372,7 @@
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ user_id: Number(currentUserId), is_open: isShopOpen, closed_message: msg })
             });
+            clearDirtyInputs(['admin-closed-msg-input']);
             showToast("✅ Текст закрытия сохранён!");
         } catch (e) { showToast("Ошибка связи с сервером!", true); }
     }
@@ -13199,6 +13388,7 @@
         if (tab === 'stats') loadAdminStats();
         if (tab === 'appearance') { renderAdminAppearance(); applyLogoBranding(); applyPromoBannerUI(); }
         if (tab === 'interface') renderAdminInterfaceTab();
+        if (tab === 'promos') { renderAdminPromos(); renderAdminStorePromosAndCouponSelect(); renderAdminSmartBarSection(false); }
         if (tab === 'region') renderAdminRegionTab();
         if (tab === 'products') { renderAdminCategories(); populateCategorySelects(); renderAdminProducts(); }
         if (tab === 'channels') { renderAdminChannelsTab(); renderProfileLinks(); }
@@ -13235,14 +13425,14 @@
         const aMaxInp = document.getElementById('admin-address-max-input');
         const cMinInp = document.getElementById('admin-comment-min-input');
         const cMaxInp = document.getElementById('admin-comment-max-input');
-        if (nMinInp && document.activeElement !== nMinInp) nMinInp.value = nameMinLength;
-        if (nMaxInp && document.activeElement !== nMaxInp) nMaxInp.value = nameMaxLength;
-        if (pMinInp && document.activeElement !== pMinInp) pMinInp.value = phoneMinLength;
-        if (pMaxInp && document.activeElement !== pMaxInp) pMaxInp.value = phoneMaxLength;
-        if (aMinInp && document.activeElement !== aMinInp) aMinInp.value = addressMinLength;
-        if (aMaxInp && document.activeElement !== aMaxInp) aMaxInp.value = addressMaxLength;
-        if (cMinInp && document.activeElement !== cMinInp) cMinInp.value = commentMinLength;
-        if (cMaxInp && document.activeElement !== cMaxInp) cMaxInp.value = commentMaxLength;
+        setInputValueSafe(nMinInp, nameMinLength);
+        setInputValueSafe(nMaxInp, nameMaxLength);
+        setInputValueSafe(pMinInp, phoneMinLength);
+        setInputValueSafe(pMaxInp, phoneMaxLength);
+        setInputValueSafe(aMinInp, addressMinLength);
+        setInputValueSafe(aMaxInp, addressMaxLength);
+        setInputValueSafe(cMinInp, commentMinLength);
+        setInputValueSafe(cMaxInp, commentMaxLength);
         [
             ['admin-counter-toggle-name', showCounterName],
             ['admin-counter-toggle-phone', showCounterPhone],
@@ -13292,9 +13482,12 @@
         const minInp = document.getElementById('admin-min-order-input');
         const feeInp = document.getElementById('admin-delivery-fee-input');
         const freeInp = document.getElementById('admin-free-delivery-input');
-        if (minInp && document.activeElement !== minInp) minInp.value = minOrderAmount || 0;
-        if (feeInp && document.activeElement !== feeInp) feeInp.value = deliveryFee || 0;
-        if (freeInp && document.activeElement !== freeInp) freeInp.value = freeDeliveryThreshold || 0;
+        setInputValueSafe(minInp, minOrderAmount || 0);
+        setInputValueSafe(feeInp, deliveryFee || 0);
+        setInputValueSafe(freeInp, freeDeliveryThreshold || 0);
+    }
+    let isSmartBarDirty = false;
+    function renderAdminSmartBarSection(forceList = false) {
         const sbBtn = document.getElementById('admin-smart-bar-toggle-btn');
         if (sbBtn) {
             sbBtn.className = `toggle-pill ${smartBarEnabled ? 'on' : 'off'}`;
@@ -13304,7 +13497,9 @@
         const sbLoopBtn = document.getElementById('admin-smart-bar-loop-btn');
         if (sbLimitBtn) sbLimitBtn.className = `toggle-pill ${!smartBarLoop ? 'on' : 'off'}`;
         if (sbLoopBtn) sbLoopBtn.className = `toggle-pill ${smartBarLoop ? 'on' : 'off'}`;
-        renderAdminSmartBarStagesList();
+        if (forceList || !hasDirtyInputInside('#admin-smart-bar-stages-list')) {
+            renderAdminSmartBarStagesList();
+        }
     }
     function renderAdminSmartBarStagesList() {
         const box = document.getElementById('admin-smart-bar-stages-list');
@@ -13339,12 +13534,12 @@
     }
     function adminUpdateSmartBarStage(idx, field, val) {
         if (!smartBarStages[idx]) return;
-        isRegionSettingsDirty = true;
+        isSmartBarDirty = true;
         if (field === 'target') smartBarStages[idx].target = Math.max(0, parseFloat(val) || 0);
         else smartBarStages[idx][field] = String(val ?? '');
     }
     function adminAddSmartBarStage() {
-        isRegionSettingsDirty = true;
+        isSmartBarDirty = true;
         if (!Array.isArray(smartBarStages)) smartBarStages = [];
         smartBarStages.push({
             id: `st_${Date.now()}_${smartBarStages.length}`,
@@ -13352,34 +13547,34 @@
             reward_title: smartBarStages.length === 0 ? 'Бесплатная жижа' : 'Бесплатный под',
             reward_category: smartBarStages.length === 0 ? 'liquid' : (shopCategories[1]?.id || 'all')
         });
-        renderAdminSmartBarStagesList();
+        renderAdminSmartBarSection(true);
     }
     function adminDeleteSmartBarStage(idx) {
         if (!smartBarStages) return;
-        isRegionSettingsDirty = true;
+        isSmartBarDirty = true;
         smartBarStages.splice(idx, 1);
-        renderAdminSmartBarStagesList();
+        renderAdminSmartBarSection(true);
     }
     async function adminToggleSmartBarEnabled() {
-        isRegionSettingsDirty = true;
+        isSmartBarDirty = true;
         smartBarEnabled = !smartBarEnabled;
         try { localStorage.setItem('monkey_smart_bar_enabled', smartBarEnabled ? '1' : '0'); } catch (_) {}
-        renderAdminRegionTab();
+        renderAdminSmartBarSection(false);
         renderCart();
         await adminSaveSmartBar(true);
     }
     async function adminSetSmartBarLoopMode(loopVal) {
-        isRegionSettingsDirty = true;
+        isSmartBarDirty = true;
         smartBarLoop = Boolean(loopVal);
         try { localStorage.setItem('monkey_smart_bar_loop', smartBarLoop ? '1' : '0'); } catch (_) {}
-        renderAdminRegionTab();
+        renderAdminSmartBarSection(false);
         renderCart();
         if (document.getElementById('screen-promos')?.classList.contains('active')) renderPromosScreen();
         await adminSaveSmartBar(true);
         showToast(smartBarLoop ? "🔄 Прогресс-бар: по кругу" : "🏁 Прогресс-бар: с лимитом до конца");
     }
     async function adminSaveSmartBar(silent = false) {
-        document.activeElement?.blur();
+        if (!silent) document.activeElement?.blur();
         const validStages = (smartBarStages || []).filter(s => Number(s.target) > 0 && String(s.reward_title || '').trim());
         smartBarStages = validStages;
         smartBarTarget = validStages[0]?.target || 0;
@@ -13391,7 +13586,11 @@
             localStorage.setItem('monkey_smart_bar_target', String(smartBarTarget));
             localStorage.setItem('monkey_smart_bar_reward', smartBarReward);
         } catch (_) {}
-        renderAdminRegionTab();
+        if (!silent) {
+            clearDirtyInputs('#admin-smart-bar-stages-list input, #admin-smart-bar-stages-list select');
+            isSmartBarDirty = false;
+        }
+        renderAdminSmartBarSection(!silent);
         renderCart();
         try {
             await apiFetch(`/api/admin/smart_bar`, {
@@ -13405,8 +13604,11 @@
                     stages: smartBarStages
                 })
             });
-            isRegionSettingsDirty = false;
-            if (!silent) showToast("✅ Этапы прогресс-бара сохранены!");
+            if (!silent) {
+                isSmartBarDirty = false;
+                clearDirtyInputs('#admin-smart-bar-stages-list input, #admin-smart-bar-stages-list select');
+                showToast("✅ Этапы прогресс-бара сохранены!");
+            }
         } catch (e) {
             if (!silent) showToast("Ошибка сохранения прогресс-бара на сервере", true);
         }
@@ -13513,22 +13715,24 @@
         regionSettingsMutationEpoch++;
         const primaryMode = enabledDeliveryModes[0] || 'metro';
         const compatLocations = primaryMode === 'pickup' ? pickupLocations : [];
-        const nMinRaw = parseInt(document.getElementById('admin-name-min-input')?.value ?? String(nameMinLength), 10);
-        const nMaxRaw = parseInt(document.getElementById('admin-name-max-input')?.value ?? String(nameMaxLength), 10);
-        const pMinRaw = parseInt(document.getElementById('admin-phone-min-input')?.value ?? String(phoneMinLength), 10);
-        const pMaxRaw = parseInt(document.getElementById('admin-phone-max-input')?.value ?? String(phoneMaxLength), 10);
-        const aMinRaw = parseInt(document.getElementById('admin-address-min-input')?.value ?? String(addressMinLength), 10);
-        const aMaxRaw = parseInt(document.getElementById('admin-address-max-input')?.value ?? String(addressMaxLength), 10);
-        const cMinRaw = parseInt(document.getElementById('admin-comment-min-input')?.value ?? String(commentMinLength), 10);
-        const cMaxRaw = parseInt(document.getElementById('admin-comment-max-input')?.value ?? String(commentMaxLength), 10);
-        nameMinLength = Math.max(0, Math.min(200, isNaN(nMinRaw) ? 1 : nMinRaw));
-        nameMaxLength = Math.max(Math.max(1, nameMinLength), Math.min(200, isNaN(nMaxRaw) ? 64 : nMaxRaw));
-        phoneMinLength = Math.max(1, Math.min(30, isNaN(pMinRaw) ? 10 : pMinRaw));
-        phoneMaxLength = Math.max(phoneMinLength, Math.min(30, isNaN(pMaxRaw) ? 15 : pMaxRaw));
-        addressMinLength = Math.max(0, Math.min(500, isNaN(aMinRaw) ? 1 : aMinRaw));
-        addressMaxLength = Math.max(Math.max(1, addressMinLength), Math.min(500, isNaN(aMaxRaw) ? 180 : aMaxRaw));
-        commentMinLength = Math.max(0, Math.min(1000, isNaN(cMinRaw) ? 0 : cMinRaw));
-        commentMaxLength = Math.max(Math.max(1, commentMinLength), Math.min(1000, isNaN(cMaxRaw) ? 250 : cMaxRaw));
+        if (!silent) {
+            const nMinRaw = parseInt(document.getElementById('admin-name-min-input')?.value ?? String(nameMinLength), 10);
+            const nMaxRaw = parseInt(document.getElementById('admin-name-max-input')?.value ?? String(nameMaxLength), 10);
+            const pMinRaw = parseInt(document.getElementById('admin-phone-min-input')?.value ?? String(phoneMinLength), 10);
+            const pMaxRaw = parseInt(document.getElementById('admin-phone-max-input')?.value ?? String(phoneMaxLength), 10);
+            const aMinRaw = parseInt(document.getElementById('admin-address-min-input')?.value ?? String(addressMinLength), 10);
+            const aMaxRaw = parseInt(document.getElementById('admin-address-max-input')?.value ?? String(addressMaxLength), 10);
+            const cMinRaw = parseInt(document.getElementById('admin-comment-min-input')?.value ?? String(commentMinLength), 10);
+            const cMaxRaw = parseInt(document.getElementById('admin-comment-max-input')?.value ?? String(commentMaxLength), 10);
+            nameMinLength = Math.max(0, Math.min(200, isNaN(nMinRaw) ? 1 : nMinRaw));
+            nameMaxLength = Math.max(Math.max(1, nameMinLength), Math.min(200, isNaN(nMaxRaw) ? 64 : nMaxRaw));
+            phoneMinLength = Math.max(1, Math.min(30, isNaN(pMinRaw) ? 10 : pMinRaw));
+            phoneMaxLength = Math.max(phoneMinLength, Math.min(30, isNaN(pMaxRaw) ? 15 : pMaxRaw));
+            addressMinLength = Math.max(0, Math.min(500, isNaN(aMinRaw) ? 1 : aMinRaw));
+            addressMaxLength = Math.max(Math.max(1, addressMinLength), Math.min(500, isNaN(aMaxRaw) ? 180 : aMaxRaw));
+            commentMinLength = Math.max(0, Math.min(1000, isNaN(cMinRaw) ? 0 : cMinRaw));
+            commentMaxLength = Math.max(Math.max(1, commentMinLength), Math.min(1000, isNaN(cMaxRaw) ? 250 : cMaxRaw));
+        }
         const cleanPayMethods = (Array.isArray(paymentMethods) && paymentMethods.length > 0) ? paymentMethods : [...DEFAULT_PAYMENT_METHODS_CLIENT];
         try {
             localStorage.setItem('monkey_name_min_len', String(nameMinLength));
@@ -13642,7 +13846,15 @@
                 paymentMethods = data.payment_methods;
                 localStorage.setItem('monkey_payment_methods', JSON.stringify(paymentMethods));
             }
-            isRegionSettingsDirty = false;
+            if (!silent) {
+                clearDirtyInputs([
+                    'admin-name-min-input', 'admin-name-max-input',
+                    'admin-phone-min-input', 'admin-phone-max-input',
+                    'admin-address-min-input', 'admin-address-max-input',
+                    'admin-comment-min-input', 'admin-comment-max-input'
+                ]);
+                if (!hasDirtyInputInside('#admin-tab-region')) isRegionSettingsDirty = false;
+            }
             ensureValidSelectedStationAndTime();
             updateCheckoutCharCounters();
             renderAdminRegionTab();
@@ -13676,7 +13888,8 @@
                     free_delivery_threshold: freeThr
                 })
             });
-            isRegionSettingsDirty = false;
+            clearDirtyInputs(['admin-min-order-input', 'admin-delivery-fee-input', 'admin-free-delivery-input']);
+            if (!hasDirtyInputInside('#admin-tab-region')) isRegionSettingsDirty = false;
             showToast("✅ Тарифы доставки и минимальный чек сохранены!");
         } catch (e) {
             showToast("Ошибка сохранения тарифов на сервере", true);
@@ -13735,6 +13948,7 @@
                 splashImage = savedB.splash_image;
                 localStorage.setItem('monkey_splash_image', splashImage);
             }
+            clearDirtyInputs(['admin-logo-part1', 'admin-logo-part2', 'admin-splash-title1', 'admin-splash-title2', 'admin-welcome-text']);
             isLogoTextDirty = false;
             isLogoImageDirty = false;
             isSplashStyleDirty = false;
@@ -13798,8 +14012,12 @@
                     top_notice: topNotice
                 })
             });
-            isBannerDirty = false;
-            if (!silent) showToast("✅ Баннеры и настройки витрины сохранены!");
+            if (!silent) {
+                clearDirtyInputs(['admin-banner-interval']);
+                clearDirtyInputs('#admin-banners-list input, #admin-banners-list textarea, #admin-banners-list select');
+                isBannerDirty = false;
+                showToast("✅ Баннеры и настройки витрины сохранены!");
+            }
         } catch (e) {
             if (!silent) showToast("Ошибка сохранения баннеров на сервере", true);
         }
@@ -13821,9 +14039,7 @@
             chkBtn.className = `toggle-pill ${channelCheckEnabled ? 'on' : 'off'}`;
             chkBtn.innerText = channelCheckEnabled ? '🟢 Включено' : '⚪ Выключено';
         }
-        if (reqInp && document.activeElement !== reqInp) {
-            reqInp.value = requiredChannel || '';
-        }
+        setInputValueSafe(reqInp, requiredChannel || '');
     }
     function adminToggleChannelVisibility(which) {
         channelsMutationEpoch++;
@@ -13900,7 +14116,10 @@
             localStorage.setItem('monkey_show_support_card', showSupportCard ? '1' : '0');
             localStorage.setItem('monkey_channel_check_enabled', channelCheckEnabled ? '1' : '0');
             localStorage.setItem('monkey_required_channel', requiredChannel);
-            isChannelsDirty = false;
+            if (!silent) {
+                clearDirtyInputs(['admin-news-channel-input', 'admin-reviews-channel-input', 'admin-support-input', 'admin-required-channel-input']);
+                isChannelsDirty = false;
+            }
             renderAdminChannelsTab();
             renderProfileLinks();
             if (!silent) showToast("✅ Настройки каналов и подписки сохранены!");
