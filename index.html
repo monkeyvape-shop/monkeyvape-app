@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -940,12 +940,20 @@
         .top-notice-flip-stage {
             position: relative;
             width: 100%;
-            min-height: 36px;
+            height: 44px;
+            min-height: 44px;
+            max-height: 44px;
+            overflow: hidden;
+            border-radius: 999px;
             transform-style: preserve-3d;
         }
         .top-notice-card {
             width: 100%;
-            min-height: 36px;
+            height: 44px;
+            min-height: 44px;
+            max-height: 44px;
+            overflow: hidden;
+            box-sizing: border-box;
             background:
                 radial-gradient(55% 120% at 50% 50%, var(--accent-soft-24) 0%, transparent 78%),
                 linear-gradient(180deg, var(--card-bg-glass-strong) 0%, var(--card-bg-glass) 100%);
@@ -954,7 +962,7 @@
             border: 1px solid var(--accent-soft-45);
             box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 20px -6px rgba(0, 0, 0, 0.42);
             border-radius: 999px;
-            padding: 8px 24px;
+            padding: 5px 26px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1047,12 +1055,19 @@
             flex-shrink: 0;
         }
         .top-notice-text {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
             color: var(--text-main);
             letter-spacing: 0.2px;
-            line-height: 1.3;
+            line-height: 1.24;
             word-break: break-word;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-height: 30px;
         }
         .promo-banner-carousel {
             position: relative;
@@ -2278,6 +2293,56 @@
             color: rgba(255, 255, 255, 0.6);
             text-decoration: line-through;
         }
+        .modal-soldout-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 10px;
+            background: rgba(255, 51, 51, 0.16);
+            border: 1px solid rgba(255, 51, 51, 0.55);
+            color: #ff5c5c;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+        .modal-media-soldout-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 5px 11px;
+            border-radius: 10px;
+            background: rgba(220, 38, 38, 0.92);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+            z-index: 2;
+        }
+        .modal-notify-big-btn {
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(255, 196, 54, 0.24) 0%, rgba(255, 160, 0, 0.16) 100%);
+            border: 1.5px solid #ffaa00;
+            color: #ffbe3b;
+            padding: 15px 16px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px -4px rgba(255, 170, 0, 0.28);
+            transition: transform 0.14s ease, filter 0.15s ease;
+        }
+        .modal-notify-big-btn:active { transform: scale(0.97); }
         .checkout-back-btn {
             width: 100%;
             margin-top: 10px;
@@ -3753,6 +3818,7 @@
             <div class="sheet-handle"></div>
             <div class="modal-header-bar">
                 <div id="modal-hit-badge" style="display:none; font-size:11.5px; font-weight:800; letter-spacing:0.3px;">🔥 ХИТ ПРОДАЖ</div>
+                <div id="modal-soldout-badge" class="modal-soldout-pill" style="display:none;">Нет в наличии</div>
                 <div class="modal-top-actions">
                     <button type="button" id="modal-share-prod-btn" class="modal-icon-btn" title="Скопировать ссылку на товар" onclick="copyCurrentProductShareLink()">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -3773,7 +3839,7 @@
             <div class="modal-subtitle" id="modal-subtitle-text">Выберите параметр:</div>
             <div class="options-grid" id="modal-options-grid"></div>
             <button class="primary-btn" id="modal-add-cart-btn" onclick="confirmAddToCart()">Добавить в корзину</button>
-            <button id="modal-notify-btn" onclick="subscribeToSelectedOption()" style="display:none; width:100%; background:rgba(255,170,0,0.16); border:1px solid #ffaa00; color:#ffaa00; padding:14px; border-radius:16px; font-size:14px; font-weight:700; cursor:pointer;">🔔 Узнать о поступлении</button>
+            <button type="button" id="modal-notify-btn" class="modal-notify-big-btn" onclick="subscribeToSelectedOption()" style="display:none;">🔔 Жду — сообщить о поступлении</button>
         </div>
     </div>
     <!-- Окно выбора цвета обводки и подсветки ХИТ -->
@@ -4053,7 +4119,7 @@
                     <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
                         <button type="button" id="admin-send-backup-btn" class="primary-btn" style="padding:11px 12px; font-size:12.5px;" onclick="adminSendBackup()">📥 Скачать бэкап и отчёт в Telegram</button>
                         <button type="button" id="admin-clear-orders-btn" onclick="adminClearTestOrders()" style="width:100%; background:rgba(255,51,51,0.12); border:1px solid var(--danger); color:var(--danger); padding:11px 12px; border-radius:14px; font-size:12.5px; font-weight:700; cursor:pointer;">🧹 Очистить тестовые заказы и статистику</button>
-                        <button type="button" id="admin-wipe-db-btn" onclick="adminWipeDatabase()" style="width:100%; background:rgba(255,51,51,0.22); border:1.5px solid var(--danger); color:#ff6b6b; padding:11px 12px; border-radius:14px; font-size:12.5px; font-weight:800; cursor:pointer;">🗑 Полностью очистить базу клиентов и заказов (под передачу)</button>
+                        <button type="button" id="admin-wipe-db-btn" onclick="adminWipeDatabase()" style="width:100%; background:rgba(255,51,51,0.22); border:1.5px solid var(--danger); color:#ff6b6b; padding:11px 12px; border-radius:14px; font-size:12.5px; font-weight:800; cursor:pointer;">🗑 Полностью очистить базу клиентов и заказов</button>
                     </div>
                 </div>
                 <div id="admin-tab-products" style="display: none;">
@@ -4585,16 +4651,25 @@
                         <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px; line-height:1.4;">
                             Эти карточки отображаются у всех покупателей во вкладке <b>«Профиль»</b>, а ссылки на отзывы и новости автоматически приходят покупателю после выдачи заказа.
                         </div>
-                        <div style="margin-bottom:8px;">
-                            <div style="font-size:12px; font-weight:700; margin-bottom:4px;">✈️ Telegram-канал (Новости):</div>
+                        <div style="margin-bottom:9px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+                                <span style="font-size:12px; font-weight:700;">✈️ Telegram-канал (Новости):</span>
+                                <button type="button" id="admin-show-news-btn" class="toggle-pill on" onclick="adminToggleChannelVisibility('news')">🟢 Показана</button>
+                            </div>
                             <input type="text" id="admin-news-channel-input" class="promo-input" style="text-transform:none; width:100%; font-size:12.5px;" placeholder="https://t.me/ваш_канал или @канал" oninput="isChannelsDirty=true">
                         </div>
-                        <div style="margin-bottom:8px;">
-                            <div style="font-size:12px; font-weight:700; margin-bottom:4px;">✅ Канал / чат с отзывами:</div>
+                        <div style="margin-bottom:9px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+                                <span style="font-size:12px; font-weight:700;">✅ Канал / чат с отзывами:</span>
+                                <button type="button" id="admin-show-reviews-btn" class="toggle-pill on" onclick="adminToggleChannelVisibility('reviews')">🟢 Показана</button>
+                            </div>
                             <input type="text" id="admin-reviews-channel-input" class="promo-input" style="text-transform:none; width:100%; font-size:12.5px;" placeholder="https://t.me/ваши_отзывы или @отзывы" oninput="isChannelsDirty=true">
                         </div>
                         <div style="margin-bottom:10px;">
-                            <div style="font-size:12px; font-weight:700; margin-bottom:4px;">💬 Менеджер поддержки (@username):</div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+                                <span style="font-size:12px; font-weight:700;">💬 Менеджер поддержки (@username):</span>
+                                <button type="button" id="admin-show-support-btn" class="toggle-pill on" onclick="adminToggleChannelVisibility('support')">🟢 Показана</button>
+                            </div>
                             <input type="text" id="admin-support-input" class="promo-input" style="text-transform:none; width:100%; font-size:12.5px;" placeholder="@warat_24" oninput="isChannelsDirty=true">
                         </div>
                         <div style="border-top:1px solid var(--border-color); margin:10px 0; padding-top:10px;">
@@ -4676,9 +4751,9 @@
                         <button type="button" class="orders-tab-btn active" id="admin-time-day-today" onclick="switchAdminTimeDay('today')">Сегодня</button>
                         <button type="button" class="orders-tab-btn" id="admin-time-day-tomorrow" onclick="switchAdminTimeDay('tomorrow')">Завтра</button>
                     </div>
-                    <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px; line-height:1.35;">Включайте и отключайте временные интервалы отдельно для доставки на <b>Сегодня</b> и <b>Завтра</b>.</div>
+                    <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px; line-height:1.35;">Включайте и отключайте время доставки отдельно для <b>Сегодня</b> и <b>Завтра</b>.</div>
                     <div style="display:flex; gap:6px; margin-bottom:10px;">
-                        <input type="text" id="admin-new-time-input" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Новый интервал (напр. 10:00 - 15:00)">
+                        <input type="text" id="admin-new-time-input" class="promo-input" style="text-transform:none; font-size:12px;" placeholder="Новое время (напр. 10:00 - 15:00)">
                         <button type="button" class="promo-apply-btn" style="padding:9px 12px;" onclick="adminAddTimeSlot()">+</button>
                     </div>
                     <div id="admin-time-list"></div>
@@ -7253,9 +7328,13 @@
         }
     }
     applyPromoBannerUI();
+    let channelsMutationEpoch = 0;
     let newsChannelUrl = localStorage.getItem('monkey_news_channel') || '';
     let reviewsChannelUrl = localStorage.getItem('monkey_reviews_channel') || '';
-    let supportUsername = localStorage.getItem('monkey_support_username') || '@warat_24';
+    let supportUsername = localStorage.getItem('monkey_support_username') ?? '@warat_24';
+    let showNewsChannelCard = localStorage.getItem('monkey_show_news_channel') !== '0';
+    let showReviewsChannelCard = localStorage.getItem('monkey_show_reviews_channel') !== '0';
+    let showSupportCard = localStorage.getItem('monkey_show_support_card') !== '0';
     function normalizeTelegramUrl(raw) {
         const v = (raw || '').trim();
         if (!v) return '';
@@ -7277,56 +7356,57 @@
         const container = document.getElementById('profile-links-container');
         if (!container) return;
         let html = '';
-        const hasNews = Boolean(newsChannelUrl);
-        const hasReviews = Boolean(reviewsChannelUrl);
+        const hasNews = Boolean(showNewsChannelCard);
+        const hasReviews = Boolean(showReviewsChannelCard);
         if (hasNews || hasReviews) {
             const gridClass = (hasNews && hasReviews) ? 'profile-social-grid' : 'profile-social-grid single';
             html += `<div class="${gridClass}">`;
             if (hasNews) {
                 const href = normalizeTelegramUrl(newsChannelUrl);
-                html += `
-                    ${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="profile-bento-card">
-                        <div class="profile-bento-top">
-                            <div class="profile-bento-icon">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M22 2L11 13"></path>
-                                    <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
-                                </svg>
-                            </div>
-                            <span class="profile-bento-arrow">↗</span>
+                const innerNews = `
+                    <div class="profile-bento-top">
+                        <div class="profile-bento-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 2L11 13"></path>
+                                <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+                            </svg>
                         </div>
-                        <div>
-                            <div class="profile-bento-title">Наш канал</div>
-                            <div class="profile-bento-sub">Новости, новинки и наличие</div>
-                        </div>
-                    </a>` : ''}
+                    </div>
+                    <div>
+                        <div class="profile-bento-title">Наш канал</div>
+                        <div class="profile-bento-sub">Новости, новинки и наличие</div>
+                    </div>
                 `;
+                html += href
+                    ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="profile-bento-card">${innerNews}</a>`
+                    : `<div class="profile-bento-card" style="cursor:pointer;" onclick="showToast('Ссылка на канал пока не указана')">${innerNews}</div>`;
             }
             if (hasReviews) {
                 const href = normalizeTelegramUrl(reviewsChannelUrl);
-                html += `
-                    ${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="profile-bento-card">
-                        <div class="profile-bento-top">
-                            <div class="profile-bento-icon">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                </svg>
-                            </div>
-                            <span class="profile-bento-arrow">↗</span>
+                const innerReviews = `
+                    <div class="profile-bento-top">
+                        <div class="profile-bento-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
                         </div>
-                        <div>
-                            <div class="profile-bento-title">Отзывы</div>
-                            <div class="profile-bento-sub">Отзывы наших покупателей</div>
-                        </div>
-                    </a>` : ''}
+                    </div>
+                    <div>
+                        <div class="profile-bento-title">Отзывы</div>
+                        <div class="profile-bento-sub">Отзывы наших покупателей</div>
+                    </div>
                 `;
+                html += href
+                    ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="profile-bento-card">${innerReviews}</a>`
+                    : `<div class="profile-bento-card" style="cursor:pointer;" onclick="showToast('Ссылка на отзывы пока не указана')">${innerReviews}</div>`;
             }
             html += `</div>`;
         }
-        const suppHref = normalizeTelegramUrl(supportUsername || '@warat_24');
-        const suppLabel = supportUsername || '@warat_24';
-        html += `
-            <a href="${escapeHtml(suppHref || 'https://t.me/')}" target="_blank" rel="noopener noreferrer" class="profile-support-card">
+        if (showSupportCard) {
+            const suppClean = (supportUsername || '').trim();
+            const suppHref = normalizeTelegramUrl(suppClean);
+            const suppLabel = suppClean || 'Написать';
+            const innerSupp = `
                 <div class="profile-support-left">
                     <div class="profile-support-icon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -7338,9 +7418,12 @@
                         <div class="profile-bento-sub">Поможем с выбором и заказом</div>
                     </div>
                 </div>
-                <span class="profile-support-pill">${escapeHtml(suppLabel)} ↗</span>
-            </a>
-        `;
+                <span class="profile-support-pill">${escapeHtml(suppLabel)}</span>
+            `;
+            html += suppHref
+                ? `<a href="${escapeHtml(suppHref)}" target="_blank" rel="noopener noreferrer" class="profile-support-card">${innerSupp}</a>`
+                : `<div class="profile-support-card" style="cursor:pointer;" onclick="showToast('Контакт поддержки пока не указан')">${innerSupp}</div>`;
+        }
         container.innerHTML = html;
         const nInp = document.getElementById('admin-news-channel-input');
         const rInp = document.getElementById('admin-reviews-channel-input');
@@ -8950,7 +9033,7 @@
         const autofillBox = document.getElementById('checkout-autofill-box');
         if (autofillBox) autofillBox.style.display = (isExactMode || deliveryMode === 'free_address') ? 'block' : 'none';
         if (addrCounter) addrCounter.style.display = ((isExactMode || deliveryMode === 'free_address') && showCounterAddress) ? 'inline' : 'none';
-        if (timeHeading) timeHeading.innerText = isExactMode ? 'Временной интервал' : 'Удобное время';
+        if (timeHeading) timeHeading.innerText = isExactMode ? 'Время доставки' : 'Удобное время';
         const cTitle = document.getElementById('checkout-method-title');
         const cDesc = document.getElementById('checkout-method-desc');
         const cHeading = document.getElementById('checkout-location-heading');
@@ -9623,7 +9706,7 @@
             return;
         }
         let html = `<button class="cat-chip ${activeCategory === 'all' ? 'active' : ''}" onclick="setCategory('all', this)">Все товары</button>`;
-        html += `<button class="cat-chip ${activeCategory === 'favorites' ? 'active' : ''}" onclick="setCategory('favorites', this)">❤️ Избранное${favCountLabel}</button>`;
+        html += `<button class="cat-chip ${activeCategory === 'favorites' ? 'active' : ''}" onclick="setCategory('favorites', this)">Избранное${favCountLabel}</button>`;
         shopCategories.forEach(c => {
             html += `<button class="cat-chip ${activeCategory === c.id ? 'active' : ''}" onclick="setCategory('${escapeJsAttr(c.id)}', this)">${escapeHtml(c.name)}</button>`;
         });
@@ -9742,6 +9825,7 @@
     }
     async function syncShopConfig() {
         const syncRegionEpoch = regionSettingsMutationEpoch;
+        const syncChannelsEpoch = channelsMutationEpoch;
         try {
             const res = await apiFetch(`/api/shop_config`);
             if (res.ok) {
@@ -10043,7 +10127,7 @@
                     }
                     applyPromoBannerUI();
                 }
-                if (!isChannelsDirty) {
+                if (!isChannelsDirty && syncChannelsEpoch === channelsMutationEpoch) {
                     if (cfg.news_channel_url !== undefined) {
                         newsChannelUrl = cfg.news_channel_url || '';
                         localStorage.setItem('monkey_news_channel', newsChannelUrl);
@@ -10053,8 +10137,20 @@
                         localStorage.setItem('monkey_reviews_channel', reviewsChannelUrl);
                     }
                     if (cfg.support_username !== undefined) {
-                        supportUsername = cfg.support_username || '@warat_24';
+                        supportUsername = cfg.support_username || '';
                         localStorage.setItem('monkey_support_username', supportUsername);
+                    }
+                    if (cfg.show_news_channel !== undefined) {
+                        showNewsChannelCard = Boolean(cfg.show_news_channel);
+                        localStorage.setItem('monkey_show_news_channel', showNewsChannelCard ? '1' : '0');
+                    }
+                    if (cfg.show_reviews_channel !== undefined) {
+                        showReviewsChannelCard = Boolean(cfg.show_reviews_channel);
+                        localStorage.setItem('monkey_show_reviews_channel', showReviewsChannelCard ? '1' : '0');
+                    }
+                    if (cfg.show_support_card !== undefined) {
+                        showSupportCard = Boolean(cfg.show_support_card);
+                        localStorage.setItem('monkey_show_support_card', showSupportCard ? '1' : '0');
                     }
                     if (cfg.channel_check_enabled !== undefined) {
                         channelCheckEnabled = Boolean(cfg.channel_check_enabled);
@@ -10311,7 +10407,7 @@
         const lowLabelText = '⚡ Мало';
         const card = document.createElement('div');
         card.className = `product-card ${!isAvail ? 'out-of-stock' : ''}`;
-        card.onclick = () => { if (isAvail) handleProductCardAction(p.id, null, false); };
+        card.onclick = () => { handleProductCardAction(p.id, null, false); };
         if (isHit && isAvail) {
             card.style.borderColor = hitHighlightColor;
             card.style.boxShadow = `0 0 16px ${hexToRgba(hitHighlightColor, 0.35)}`;
@@ -10425,14 +10521,15 @@
         if (typeof syncCatalogScrollArrowState === 'function') syncCatalogScrollArrowState();
     }
     async function subscribeWholeProduct(productId, title) {
-        if (!currentUserId) { alert("Откройте магазин внутри Telegram, чтобы получать уведомления."); return; }
+        if (!currentUserId) { showToast("Откройте магазин внутри Telegram, чтобы получать уведомления", true); return; }
         try {
             await apiFetch(`/api/subscribe_stock`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ user_id: Number(currentUserId), product_id: productId, option_name: '' })
             });
-            alert(`🔔 Вы подписались на поступление "${title}". Бот напишет вам, как только товар появится!`);
-        } catch (e) { alert("Не удалось оформить подписку."); }
+            triggerHaptic('success');
+            showToast(`🔔 Вы подписались на поступление «${title}»`);
+        } catch (e) { showToast("Не удалось оформить подписку", true); }
     }
     function copyCurrentProductShareLink() {
         if (!currentSelectedProduct || !currentSelectedProduct.id) return;
@@ -10530,7 +10627,12 @@
     }
     function handleProductCardAction(productId, evt = null, fromPromoTab = false) {
         const prod = products.find(p => Number(p.id) === Number(productId));
-        if (!prod || !getEffectiveProductStockInfo(prod).isAvail) return;
+        if (!prod) return;
+        const prodIsAvail = getEffectiveProductStockInfo(prod).isAvail;
+        if (!prodIsAvail) {
+            openProductModal(productId, fromPromoTab);
+            return;
+        }
         const promoCfg = getProductEffectivePromoConfig(prod, fromPromoTab);
         if (promoCfg.mode === 'instant') {
             addInstantProductToCart(productId, evt);
@@ -10539,10 +10641,11 @@
         openProductModal(productId, fromPromoTab);
     }
     function openProductModal(productId, fromPromoTab = false) {
-        const prod = products.find(p => p.id === productId);
-        if (!prod || !getEffectiveProductStockInfo(prod).isAvail) return;
+        const prod = products.find(p => Number(p.id) === Number(productId));
+        if (!prod) return;
+        const prodIsAvail = getEffectiveProductStockInfo(prod).isAvail;
         const promoCfg = getProductEffectivePromoConfig(prod, fromPromoTab);
-        if (promoCfg.mode === 'instant') {
+        if (prodIsAvail && promoCfg.mode === 'instant') {
             addInstantProductToCart(productId, null);
             return;
         }
@@ -10550,14 +10653,23 @@
         currentSelectedProduct = prod;
         const modalCard = document.getElementById('option-modal-card');
         const hitBadge = document.getElementById('modal-hit-badge');
+        const soldoutBadge = document.getElementById('modal-soldout-badge');
         const isHit = prod.tag === 'хит';
         if (modalCard) {
-            modalCard.style.borderColor = isHit ? hitHighlightColor : 'var(--border-color)';
-            modalCard.style.boxShadow = isHit ? `0 -4px 28px ${hexToRgba(hitHighlightColor, 0.35)}` : 'none';
+            if (!prodIsAvail) {
+                modalCard.style.borderColor = 'rgba(255, 51, 51, 0.52)';
+                modalCard.style.boxShadow = '0 -4px 28px rgba(255, 51, 51, 0.18)';
+            } else {
+                modalCard.style.borderColor = isHit ? hitHighlightColor : 'var(--border-color)';
+                modalCard.style.boxShadow = isHit ? `0 -4px 28px ${hexToRgba(hitHighlightColor, 0.35)}` : 'none';
+            }
         }
         if (hitBadge) {
-            hitBadge.style.display = isHit ? 'inline-block' : 'none';
-            if (isHit) hitBadge.style.color = hitHighlightColor;
+            hitBadge.style.display = (prodIsAvail && isHit) ? 'inline-block' : 'none';
+            if (prodIsAvail && isHit) hitBadge.style.color = hitHighlightColor;
+        }
+        if (soldoutBadge) {
+            soldoutBadge.style.display = !prodIsAvail ? 'inline-flex' : 'none';
         }
         const prodCatIds = getProductCategories(prod);
         const prodCatNames = prodCatIds
@@ -10570,8 +10682,9 @@
             const fallbackIcon = escapeHtml(prod.icon || '🛍');
             const mediaInner = hasPhoto ? buildProductImgTag(prod.image_url, prod.title, fallbackIcon) : `<span>${fallbackIcon}</span>`;
             const hasOldPr = Number(prod.old_price || 0) > Number(prod.price);
+            const soldoutMediaTag = !prodIsAvail ? `<div class="modal-media-soldout-badge">Нет в наличии</div>` : '';
             const pricePillHtml = `<div class="modal-product-price-pill">${hasOldPr ? `<span class="old">${formatMoney(prod.old_price)}</span>` : ''}<span class="cur">${formatMoney(prod.price)}</span></div>`;
-            modalMediaEl.innerHTML = `${mediaInner}${pricePillHtml}`;
+            modalMediaEl.innerHTML = `${soldoutMediaTag}${mediaInner}${pricePillHtml}`;
             if (hasPhoto) hydrateProtectedImages();
         }
         const modalTitleEl = document.getElementById('modal-product-title');
@@ -10584,7 +10697,7 @@
         const subtitle = document.getElementById('modal-subtitle-text');
         grid.innerHTML = '';
 
-        if (promoCfg.mode === 'combo' && promoCfg.groups.length > 0) {
+        if (prodIsAvail && promoCfg.mode === 'combo' && promoCfg.groups.length > 0) {
             activeModalComboGroups = promoCfg.groups;
             selectedComboOptions = {};
             grid.style.display = 'block';
@@ -10626,15 +10739,20 @@
         activeModalComboGroups = null;
         selectedComboOptions = {};
         grid.style.display = '';
-        subtitle.innerText = prod.category === 'pod'
-            ? 'Выберите цвет устройства:'
-            : (prod.category === 'accessory'
-                ? 'Выберите сопротивление:'
-                : ((prod.category === 'liquid' || prod.category === 'disposable') ? 'Выберите вкус:' : 'Выберите вариант:'));
+        if (!prodIsAvail) {
+            subtitle.innerText = 'Товара временно нет в наличии. Нажмите «Жду», и бот сразу сообщит о поступлении:';
+        } else {
+            subtitle.innerText = prod.category === 'pod'
+                ? 'Выберите цвет устройства:'
+                : (prod.category === 'accessory'
+                    ? 'Выберите сопротивление:'
+                    : ((prod.category === 'liquid' || prod.category === 'disposable') ? 'Выберите вкус:' : 'Выберите вариант:'));
+        }
         const opts = (Array.isArray(prod.options) && prod.options.length > 0)
             ? prod.options
             : (DEFAULT_OPTS[prod.category] || [{ name: 'Стандарт', available: true }]);
         const isOptionTrulyAvail = (o) => {
+            if (!prodIsAvail) return false;
             if (!o || o.available === false) return false;
             const osq = (o.stock_qty !== undefined && o.stock_qty !== null) ? Number(o.stock_qty) : -1;
             return osq < 0 || osq > 0;
@@ -10642,7 +10760,7 @@
         const firstAvailIdx = opts.findIndex(o => isOptionTrulyAvail(o));
         const defaultIdx = firstAvailIdx >= 0 ? firstAvailIdx : 0;
         chosenOptionValue = opts[defaultIdx].name;
-        chosenOptionAvailable = isOptionTrulyAvail(opts[defaultIdx]);
+        chosenOptionAvailable = prodIsAvail && isOptionTrulyAvail(opts[defaultIdx]);
         updateOptionModalButtons();
         opts.forEach((optObj, index) => {
             const isOptAvail = isOptionTrulyAvail(optObj);
@@ -10657,10 +10775,10 @@
             }
             btn.innerHTML = `<span>${escapeHtml(optObj.name)}</span>${subHint}`;
             btn.onclick = () => {
-                document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                document.querySelectorAll('#modal-options-grid .option-btn').forEach(b => b.classList.remove('selected'));
                 btn.classList.add('selected');
                 chosenOptionValue = optObj.name;
-                chosenOptionAvailable = isOptAvail;
+                chosenOptionAvailable = prodIsAvail && isOptAvail;
                 updateOptionModalButtons();
             };
             grid.appendChild(btn);
@@ -10671,18 +10789,31 @@
         const addBtn = document.getElementById('modal-add-cart-btn');
         const notifyBtn = document.getElementById('modal-notify-btn');
         if (addBtn) addBtn.style.display = chosenOptionAvailable ? 'block' : 'none';
-        if (notifyBtn) notifyBtn.style.display = chosenOptionAvailable ? 'none' : 'block';
+        if (notifyBtn) {
+            notifyBtn.style.display = chosenOptionAvailable ? 'none' : 'flex';
+            const wholeSoldOut = currentSelectedProduct && !getEffectiveProductStockInfo(currentSelectedProduct).isAvail;
+            notifyBtn.innerText = wholeSoldOut ? '🔔 Жду поступления' : '🔔 Жду — сообщить о поступлении';
+        }
     }
     async function subscribeToSelectedOption() {
-        if (!currentSelectedProduct || !currentUserId) return;
+        if (!currentSelectedProduct) return;
+        if (!currentUserId) {
+            showToast("Откройте магазин внутри Telegram, чтобы получать уведомления", true);
+            return;
+        }
+        const wholeSoldOut = !getEffectiveProductStockInfo(currentSelectedProduct).isAvail;
+        const optPayload = wholeSoldOut ? '' : (chosenOptionValue || '');
         try {
             await apiFetch(`/api/subscribe_stock`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: Number(currentUserId), product_id: currentSelectedProduct.id, option_name: chosenOptionValue })
+                body: JSON.stringify({ user_id: Number(currentUserId), product_id: currentSelectedProduct.id, option_name: optPayload })
             });
-            alert(`🔔 Вы подписались на вариант "${chosenOptionValue}" (${currentSelectedProduct.title}). Бот сообщит, когда он появится!`);
+            triggerHaptic('success');
+            showToast(optPayload
+                ? `🔔 Вы подписались на «${currentSelectedProduct.title} (${optPayload})»`
+                : `🔔 Вы подписались на поступление «${currentSelectedProduct.title}»`);
             closeModalDirect();
-        } catch (e) { alert("Ошибка подписки."); }
+        } catch (e) { showToast("Не удалось оформить подписку", true); }
     }
     function closeModal(e) { if (e.target.id === 'option-modal') document.getElementById('option-modal').classList.remove('active'); }
     function closeModalDirect() { document.getElementById('option-modal').classList.remove('active'); }
@@ -11318,7 +11449,7 @@
         }
         const dayDisabledTimes = getDisabledTimesForDay(finalDeliveryDate);
         if (!selectedTime || dayDisabledTimes.includes(selectedTime)) {
-            showToast(isExactDelivery ? `Выбранный интервал на ${formatDeliveryDateLabel(finalDeliveryDate).toLowerCase()} недоступен` : "Выбранное время недоступно", true);
+            showToast(isExactDelivery ? `Выбранное время на ${formatDeliveryDateLabel(finalDeliveryDate).toLowerCase()} недоступно` : "Выбранное время недоступно", true);
             return;
         }
         const subtotal = items.reduce((sum, i) => sum + (i.price * i.qty), 0);
@@ -11489,7 +11620,7 @@
     async function confirmTimeChangeFinal() {
         if (!changingOrderId) return;
         const dayDis = getDisabledTimesForDay(changingOrderDay);
-        if (!newSelectedTime || dayDis.includes(newSelectedTime)) { showToast("Этот временной интервал недоступен", true); return; }
+        if (!newSelectedTime || dayDis.includes(newSelectedTime)) { showToast("Это время недоступно", true); return; }
         activeOrders = activeOrders.map(o => String(o.id).trim() === changingOrderId ? { ...o, time: newSelectedTime, time_changed: true } : o);
         localStorage.setItem('monkey_orders', JSON.stringify(activeOrders)); renderOrders(); closeTimeModalDirect();
         try {
@@ -11564,7 +11695,7 @@
             let dateRowHtml = showDeliveryDate ? `<div class="order-meta-row"><span>📅 Дата доставки:</span> <b>${formatDeliveryDateLabel(ord.delivery_date)}</b></div>` : '';
             let paymentRowHtml = ord.payment_method ? `<div class="order-meta-row"><span>💳 Оплата:</span> <b>${escapeHtml(ord.payment_method)}</b></div>` : '';
             let cancelReasonRowHtml = (ord.status === 'cancelled' && ord.cancel_reason) ? `<div class="order-meta-row"><span>📝 Причина отмены:</span> <b style="color:var(--danger);">${escapeHtml(ord.cancel_reason)}</b></div>` : '';
-            let timeLabelTxt = showDeliveryDate ? '⏰ Интервал:' : '⏰ Время:';
+            let timeLabelTxt = '⏰ Время:';
             html += `
                 <div class="order-card">
                     <div class="order-card-header"><span class="order-id-label">Заказ #${escapeHtml(ord.id)}</span>${statusHtml}</div>
@@ -12836,6 +12967,16 @@
     function renderAdminChannelsTab() {
         const chkBtn = document.getElementById('admin-channel-check-toggle-btn');
         const reqInp = document.getElementById('admin-required-channel-input');
+        [
+            ['admin-show-news-btn', showNewsChannelCard],
+            ['admin-show-reviews-btn', showReviewsChannelCard],
+            ['admin-show-support-btn', showSupportCard]
+        ].forEach(([btnId, isOn]) => {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.className = `toggle-pill ${isOn ? 'on' : 'off'}`;
+            btn.innerText = isOn ? '🟢 Показана' : '🔴 Скрыта';
+        });
         if (chkBtn) {
             chkBtn.className = `toggle-pill ${channelCheckEnabled ? 'on' : 'off'}`;
             chkBtn.innerText = channelCheckEnabled ? '🟢 Включено' : '⚪ Выключено';
@@ -12844,18 +12985,37 @@
             reqInp.value = requiredChannel || '';
         }
     }
+    function adminToggleChannelVisibility(which) {
+        channelsMutationEpoch++;
+        isChannelsDirty = true;
+        if (which === 'news') {
+            showNewsChannelCard = !showNewsChannelCard;
+            try { localStorage.setItem('monkey_show_news_channel', showNewsChannelCard ? '1' : '0'); } catch (_) {}
+        } else if (which === 'reviews') {
+            showReviewsChannelCard = !showReviewsChannelCard;
+            try { localStorage.setItem('monkey_show_reviews_channel', showReviewsChannelCard ? '1' : '0'); } catch (_) {}
+        } else if (which === 'support') {
+            showSupportCard = !showSupportCard;
+            try { localStorage.setItem('monkey_show_support_card', showSupportCard ? '1' : '0'); } catch (_) {}
+        }
+        renderAdminChannelsTab();
+        renderProfileLinks();
+        adminSaveChannels(true);
+    }
     function adminToggleChannelCheck() {
+        channelsMutationEpoch++;
         isChannelsDirty = true;
         channelCheckEnabled = !channelCheckEnabled;
         localStorage.setItem('monkey_channel_check_enabled', channelCheckEnabled ? '1' : '0');
         renderAdminChannelsTab();
     }
-    async function adminSaveChannels() {
-        document.activeElement?.blur();
-        const newsRaw = (document.getElementById('admin-news-channel-input')?.value || '').trim();
-        const revRaw = (document.getElementById('admin-reviews-channel-input')?.value || '').trim();
-        const suppRaw = (document.getElementById('admin-support-input')?.value || '').trim() || '@warat_24';
-        const reqRaw = (document.getElementById('admin-required-channel-input')?.value || '').trim();
+    async function adminSaveChannels(silent = false) {
+        if (!silent) document.activeElement?.blur();
+        channelsMutationEpoch++;
+        const newsRaw = (document.getElementById('admin-news-channel-input')?.value ?? newsChannelUrl).trim();
+        const revRaw = (document.getElementById('admin-reviews-channel-input')?.value ?? reviewsChannelUrl).trim();
+        const suppRaw = (document.getElementById('admin-support-input')?.value ?? supportUsername).trim();
+        const reqRaw = (document.getElementById('admin-required-channel-input')?.value ?? requiredChannel).trim();
         try {
             const res = await apiFetch(`/api/admin/channels`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -12864,6 +13024,9 @@
                     news_channel_url: newsRaw,
                     reviews_channel_url: revRaw,
                     support_username: suppRaw,
+                    show_news_channel: showNewsChannelCard,
+                    show_reviews_channel: showReviewsChannelCard,
+                    show_support_card: showSupportCard,
                     channel_check_enabled: channelCheckEnabled,
                     required_channel: reqRaw
                 })
@@ -12885,17 +13048,23 @@
             }
             newsChannelUrl = data.news_channel_url || '';
             reviewsChannelUrl = data.reviews_channel_url || '';
-            supportUsername = data.support_username || '@warat_24';
+            supportUsername = data.support_username || '';
+            if (data.show_news_channel !== undefined) showNewsChannelCard = Boolean(data.show_news_channel);
+            if (data.show_reviews_channel !== undefined) showReviewsChannelCard = Boolean(data.show_reviews_channel);
+            if (data.show_support_card !== undefined) showSupportCard = Boolean(data.show_support_card);
             localStorage.setItem('monkey_news_channel', newsChannelUrl);
             localStorage.setItem('monkey_reviews_channel', reviewsChannelUrl);
             localStorage.setItem('monkey_support_username', supportUsername);
+            localStorage.setItem('monkey_show_news_channel', showNewsChannelCard ? '1' : '0');
+            localStorage.setItem('monkey_show_reviews_channel', showReviewsChannelCard ? '1' : '0');
+            localStorage.setItem('monkey_show_support_card', showSupportCard ? '1' : '0');
             localStorage.setItem('monkey_channel_check_enabled', channelCheckEnabled ? '1' : '0');
             localStorage.setItem('monkey_required_channel', requiredChannel);
             isChannelsDirty = false;
             renderAdminChannelsTab();
             renderProfileLinks();
-            showToast("✅ Настройки каналов и подписки сохранены!");
-        } catch (e) { showToast("Ошибка сохранения настроек каналов", true); }
+            if (!silent) showToast("✅ Настройки каналов и подписки сохранены!");
+        } catch (e) { if (!silent) showToast("Ошибка сохранения настроек каналов", true); }
     }
     async function adminSendBackup() {
         document.activeElement?.blur();
@@ -12998,7 +13167,7 @@
         } finally {
             if (btn) {
                 btn.disabled = false;
-                btn.innerText = "🗑 Полностью очистить базу клиентов и заказов (под передачу)";
+                btn.innerText = "🗑 Полностью очистить базу клиентов и заказов";
             }
         }
     }
@@ -14329,7 +14498,7 @@
             let dateCourierHtml = showDeliveryDateCourier ? `<div class="order-meta-row"><span>📅 Дата доставки:</span> <b>${formatDeliveryDateLabel(ord.delivery_date)}</b></div>` : '';
             let payCourierHtml = ord.payment_method ? `<div class="order-meta-row"><span>💳 Оплата:</span> <b>${escapeHtml(ord.payment_method)}</b></div>` : '';
             let cancelReasonCourierHtml = (ord.status === 'cancelled' && ord.cancel_reason) ? `<div class="order-meta-row"><span>📝 Причина отмены:</span> <b style="color:var(--danger);">${escapeHtml(ord.cancel_reason)}</b></div>` : '';
-            let timeCourierLabel = showDeliveryDateCourier ? '⏰ Интервал:' : '⏰ Время:';
+            let timeCourierLabel = '⏰ Время:';
             html += `
                 <div class="order-card">
                     <div class="order-card-header">
