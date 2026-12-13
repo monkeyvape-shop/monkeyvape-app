@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -733,12 +733,12 @@
             overflow-y: auto;
             overflow-x: hidden;
             padding: 18px 18px 102px 18px;
-            scroll-behavior: smooth;
+            scroll-behavior: auto;
+            overflow-anchor: none;
         }
         .screen { display: none; }
         .screen.active {
             display: block;
-            animation: screenReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes screenReveal {
             from { opacity: 0; transform: translateY(7px); }
@@ -4352,7 +4352,7 @@
                     <div class="shop-master-box">
                         <div style="font-size:12.5px; font-weight:700; color:var(--accent-green); margin-bottom:4px;">📝 Лимиты символов и счётчики полей:</div>
                         <div style="font-size:11px; color:var(--text-secondary); margin-bottom:10px; line-height:1.38;">
-                            Задайте максимум символов для каждого текстового поля и включите/отключите показ счётчика символов (напр. 180 / 250).
+                            Задайте минимум и максимум символов для каждого текстового поля и включите/отключите показ счётчика (напр. 180 / 250). Для комментария 0 = необязательно.
                         </div>
                         <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:10px;">
                             <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:11px; padding:9px 10px;">
@@ -4360,9 +4360,15 @@
                                     <span style="font-size:12px; font-weight:700;">Ваше имя</span>
                                     <button type="button" id="admin-counter-toggle-name" class="toggle-pill off" onclick="adminToggleFieldCounter('name')">Счётчик: Выкл</button>
                                 </div>
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                                    <span style="font-size:11px; color:var(--text-secondary);">Макс. символов (1–200):</span>
-                                    <input type="number" id="admin-name-max-input" class="promo-input" style="text-transform:none; width:86px; text-align:center; padding:6px 8px; font-size:12px;" min="1" max="200" step="1" placeholder="64" oninput="isRegionSettingsDirty=true">
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                                    <div>
+                                        <div style="font-size:10.5px; color:var(--text-secondary); margin-bottom:3px;">Минимум:</div>
+                                        <input type="number" id="admin-name-min-input" class="promo-input" style="text-transform:none; width:100%; font-size:12px; padding:6px 8px;" min="0" max="200" step="1" placeholder="1" oninput="isRegionSettingsDirty=true">
+                                    </div>
+                                    <div>
+                                        <div style="font-size:10.5px; color:var(--text-secondary); margin-bottom:3px;">Максимум:</div>
+                                        <input type="number" id="admin-name-max-input" class="promo-input" style="text-transform:none; width:100%; font-size:12px; padding:6px 8px;" min="1" max="200" step="1" placeholder="64" oninput="isRegionSettingsDirty=true">
+                                    </div>
                                 </div>
                             </div>
                             <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:11px; padding:9px 10px;">
@@ -4386,9 +4392,15 @@
                                     <span style="font-size:12px; font-weight:700;">Адрес доставки</span>
                                     <button type="button" id="admin-counter-toggle-address" class="toggle-pill on" onclick="adminToggleFieldCounter('address')">Счётчик: Вкл</button>
                                 </div>
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                                    <span style="font-size:11px; color:var(--text-secondary);">Макс. символов (1–500):</span>
-                                    <input type="number" id="admin-address-max-input" class="promo-input" style="text-transform:none; width:86px; text-align:center; padding:6px 8px; font-size:12px;" min="1" max="500" step="1" placeholder="180" oninput="isRegionSettingsDirty=true">
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                                    <div>
+                                        <div style="font-size:10.5px; color:var(--text-secondary); margin-bottom:3px;">Минимум:</div>
+                                        <input type="number" id="admin-address-min-input" class="promo-input" style="text-transform:none; width:100%; font-size:12px; padding:6px 8px;" min="0" max="500" step="1" placeholder="1" oninput="isRegionSettingsDirty=true">
+                                    </div>
+                                    <div>
+                                        <div style="font-size:10.5px; color:var(--text-secondary); margin-bottom:3px;">Максимум:</div>
+                                        <input type="number" id="admin-address-max-input" class="promo-input" style="text-transform:none; width:100%; font-size:12px; padding:6px 8px;" min="1" max="500" step="1" placeholder="180" oninput="isRegionSettingsDirty=true">
+                                    </div>
                                 </div>
                             </div>
                             <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:11px; padding:9px 10px;">
@@ -4396,9 +4408,15 @@
                                     <span style="font-size:12px; font-weight:700;">Комментарий курьеру</span>
                                     <button type="button" id="admin-counter-toggle-comment" class="toggle-pill on" onclick="adminToggleFieldCounter('comment')">Счётчик: Вкл</button>
                                 </div>
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                                    <span style="font-size:11px; color:var(--text-secondary);">Макс. символов (1–1000):</span>
-                                    <input type="number" id="admin-comment-max-input" class="promo-input" style="text-transform:none; width:86px; text-align:center; padding:6px 8px; font-size:12px;" min="1" max="1000" step="1" placeholder="250" oninput="isRegionSettingsDirty=true">
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                                    <div>
+                                        <div style="font-size:10.5px; color:var(--text-secondary); margin-bottom:3px;">Минимум (0 = необяз.):</div>
+                                        <input type="number" id="admin-comment-min-input" class="promo-input" style="text-transform:none; width:100%; font-size:12px; padding:6px 8px;" min="0" max="1000" step="1" placeholder="0" oninput="isRegionSettingsDirty=true">
+                                    </div>
+                                    <div>
+                                        <div style="font-size:10.5px; color:var(--text-secondary); margin-bottom:3px;">Максимум:</div>
+                                        <input type="number" id="admin-comment-max-input" class="promo-input" style="text-transform:none; width:100%; font-size:12px; padding:6px 8px;" min="1" max="1000" step="1" placeholder="250" oninput="isRegionSettingsDirty=true">
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -4697,7 +4715,7 @@
                     </div>
                     <div id="checkout-address-comment-box" style="display:none; margin-top: 12px;">
                         <div class="anketa-label-row">
-                            <label class="anketa-field-label" for="checkout-address-comment">Комментарий курьеру (необязательно)</label>
+                            <label class="anketa-field-label" id="checkout-comment-label" for="checkout-address-comment">Комментарий курьеру (необязательно)</label>
                             <span class="anketa-char-counter" id="checkout-comment-counter">0 / 250</span>
                         </div>
                         <input type="text" id="checkout-address-comment" class="promo-input" maxlength="250" style="text-transform:none; width:100%;" placeholder="Код домофона, ориентир, звонить заранее..." oninput="handleAddressCommentInput(this.value)">
@@ -4728,7 +4746,7 @@
                     </label>
                 </div>
             </div>
-            <button class="primary-btn" style="margin-top: 6px;" onclick="confirmOrderFinal()">Подтвердить и отправить заказ</button>
+            <button type="button" id="checkout-submit-btn" class="primary-btn" style="margin-top: 6px;" onclick="confirmOrderFinal()">Подтвердить и отправить заказ</button>
             <button onclick="exitCheckoutToCart()" style="background:none; border:none; color:var(--text-secondary); width:100%; margin-top:14px; font-size:13px; cursor:pointer;">← Вернуться в корзину</button>
         </div>
     </div>
@@ -8173,11 +8191,14 @@
     let deliveryDayTodayEnabled = localStorage.getItem('monkey_day_today_enabled') !== '0';
     let deliveryDayTomorrowEnabled = localStorage.getItem('monkey_day_tomorrow_enabled') !== '0';
     if (!deliveryDayTodayEnabled && !deliveryDayTomorrowEnabled) deliveryDayTodayEnabled = true;
-    let nameMaxLength = Math.max(1, Math.min(200, parseInt(localStorage.getItem('monkey_name_max_len') || '64', 10) || 64));
+    let nameMinLength = Math.max(0, Math.min(200, parseInt(localStorage.getItem('monkey_name_min_len') ?? '1', 10) || 0));
+    let nameMaxLength = Math.max(Math.max(1, nameMinLength), Math.min(200, parseInt(localStorage.getItem('monkey_name_max_len') || '64', 10) || 64));
     let phoneMinLength = Math.max(1, Math.min(30, parseInt(localStorage.getItem('monkey_phone_min_len') || '10', 10) || 10));
     let phoneMaxLength = Math.max(phoneMinLength, Math.min(30, parseInt(localStorage.getItem('monkey_phone_max_len') || '15', 10) || 15));
-    let addressMaxLength = Math.max(1, Math.min(500, parseInt(localStorage.getItem('monkey_address_max_len') || '180', 10) || 180));
-    let commentMaxLength = Math.max(1, Math.min(1000, parseInt(localStorage.getItem('monkey_comment_max_len') || '250', 10) || 250));
+    let addressMinLength = Math.max(0, Math.min(500, parseInt(localStorage.getItem('monkey_address_min_len') ?? '1', 10) || 0));
+    let addressMaxLength = Math.max(Math.max(1, addressMinLength), Math.min(500, parseInt(localStorage.getItem('monkey_address_max_len') || '180', 10) || 180));
+    let commentMinLength = Math.max(0, Math.min(1000, parseInt(localStorage.getItem('monkey_comment_min_len') ?? '0', 10) || 0));
+    let commentMaxLength = Math.max(Math.max(1, commentMinLength), Math.min(1000, parseInt(localStorage.getItem('monkey_comment_max_len') || '250', 10) || 250));
     let showCounterName = localStorage.getItem('monkey_show_counter_name') === '1';
     let showCounterPhone = localStorage.getItem('monkey_show_counter_phone') !== '0';
     let showCounterAddress = localStorage.getItem('monkey_show_counter_address') !== '0';
@@ -8290,7 +8311,7 @@
     function formatCharCounter(curLen, maxLen) {
         return `${curLen} / ${maxLen}`;
     }
-    function setCounterElementState(el, visible, curLen, maxLen, isPhoneField = false) {
+    function setCounterElementState(el, visible, curLen, maxLen) {
         if (!el) return;
         if (!visible) {
             el.style.display = 'none';
@@ -8299,27 +8320,19 @@
         }
         el.style.display = 'inline';
         el.textContent = formatCharCounter(curLen, maxLen);
-        if (isPhoneField) {
-            if (curLen > maxLen) el.style.color = 'var(--danger)';
-            else if (curLen >= phoneMinLength) el.style.color = 'var(--accent-green)';
-            else el.style.color = 'var(--text-secondary)';
-        } else {
-            if (curLen > maxLen) el.style.color = 'var(--danger)';
-            else if (curLen >= maxLen) el.style.color = '#ffaa00';
-            else el.style.color = 'var(--text-secondary)';
-        }
+        el.style.color = (maxLen > 0 && curLen >= maxLen) ? 'var(--accent-green)' : 'var(--text-secondary)';
     }
     function updateCheckoutCharCounters() {
         const isAddrTextMode = (deliveryMode === 'districts' || deliveryMode === 'free_address');
         const nInp = document.getElementById('checkout-customer-name');
         const nCnt = document.getElementById('checkout-name-counter');
         if (nInp) nInp.maxLength = nameMaxLength;
-        setCounterElementState(nCnt, showCounterName, (customerNameDraft || '').length, nameMaxLength, false);
+        setCounterElementState(nCnt, showCounterName, (customerNameDraft || '').length, nameMaxLength);
         const pCnt = document.getElementById('checkout-phone-counter');
         const pHint = document.getElementById('checkout-phone-hint');
         const pInp = document.getElementById('checkout-customer-phone');
         if (pInp) pInp.maxLength = phoneMaxLength;
-        setCounterElementState(pCnt, showCounterPhone, (customerPhoneDraft || '').length, phoneMaxLength, true);
+        setCounterElementState(pCnt, showCounterPhone, (customerPhoneDraft || '').length, phoneMaxLength);
         if (pHint) {
             pHint.textContent = phoneMinLength === phoneMaxLength
                 ? `Ровно ${phoneMinLength} символов (включая +)`
@@ -8330,13 +8343,19 @@
         if (aInp) aInp.maxLength = addressMaxLength;
         if (maInp) maInp.maxLength = addressMaxLength;
         const aCnt = document.getElementById('checkout-address-counter');
-        setCounterElementState(aCnt, isAddrTextMode && showCounterAddress, (freeAddressDraft || '').length, addressMaxLength, false);
+        setCounterElementState(aCnt, isAddrTextMode && showCounterAddress, (freeAddressDraft || '').length, addressMaxLength);
         const maCnt = document.getElementById('modal-address-counter');
-        setCounterElementState(maCnt, isAddrTextMode && showCounterAddress, (freeAddressDraft || '').length, addressMaxLength, false);
+        setCounterElementState(maCnt, isAddrTextMode && showCounterAddress, (freeAddressDraft || '').length, addressMaxLength);
         const cInp = document.getElementById('checkout-address-comment');
         const cCnt = document.getElementById('checkout-comment-counter');
+        const cLbl = document.getElementById('checkout-comment-label');
         if (cInp) cInp.maxLength = commentMaxLength;
-        setCounterElementState(cCnt, showCounterComment, (addressCommentDraft || '').length, commentMaxLength, false);
+        if (cLbl) {
+            cLbl.textContent = commentMinLength > 0
+                ? `Комментарий курьеру (минимум ${commentMinLength} симв.)`
+                : 'Комментарий курьеру (необязательно)';
+        }
+        setCounterElementState(cCnt, showCounterComment, (addressCommentDraft || '').length, commentMaxLength);
     }
     function adminToggleFieldCounter(field) {
         regionSettingsMutationEpoch++;
@@ -9619,8 +9638,13 @@
                 }
                 ensureValidSelectedDeliveryDay();
                 if (!isRegionSettingsDirty && syncRegionEpoch === regionSettingsMutationEpoch) {
+                    if (cfg.name_min_length !== undefined) {
+                        const nMin = parseInt(cfg.name_min_length, 10);
+                        nameMinLength = Math.max(0, Math.min(200, isNaN(nMin) ? 1 : nMin));
+                        try { localStorage.setItem('monkey_name_min_len', String(nameMinLength)); } catch (_) {}
+                    }
                     if (cfg.name_max_length !== undefined) {
-                        nameMaxLength = Math.max(1, Math.min(200, parseInt(cfg.name_max_length, 10) || 64));
+                        nameMaxLength = Math.max(Math.max(1, nameMinLength), Math.min(200, parseInt(cfg.name_max_length, 10) || 64));
                         try { localStorage.setItem('monkey_name_max_len', String(nameMaxLength)); } catch (_) {}
                     }
                     if (cfg.phone_min_length !== undefined) {
@@ -9631,12 +9655,22 @@
                         phoneMaxLength = Math.max(phoneMinLength, Math.min(30, parseInt(cfg.phone_max_length, 10) || 15));
                         try { localStorage.setItem('monkey_phone_max_len', String(phoneMaxLength)); } catch (_) {}
                     }
+                    if (cfg.address_min_length !== undefined) {
+                        const aMin = parseInt(cfg.address_min_length, 10);
+                        addressMinLength = Math.max(0, Math.min(500, isNaN(aMin) ? 1 : aMin));
+                        try { localStorage.setItem('monkey_address_min_len', String(addressMinLength)); } catch (_) {}
+                    }
                     if (cfg.address_max_length !== undefined) {
-                        addressMaxLength = Math.max(1, Math.min(500, parseInt(cfg.address_max_length, 10) || 180));
+                        addressMaxLength = Math.max(Math.max(1, addressMinLength), Math.min(500, parseInt(cfg.address_max_length, 10) || 180));
                         try { localStorage.setItem('monkey_address_max_len', String(addressMaxLength)); } catch (_) {}
                     }
+                    if (cfg.comment_min_length !== undefined) {
+                        const cMin = parseInt(cfg.comment_min_length, 10);
+                        commentMinLength = Math.max(0, Math.min(1000, isNaN(cMin) ? 0 : cMin));
+                        try { localStorage.setItem('monkey_comment_min_len', String(commentMinLength)); } catch (_) {}
+                    }
                     if (cfg.comment_max_length !== undefined) {
-                        commentMaxLength = Math.max(1, Math.min(1000, parseInt(cfg.comment_max_length, 10) || 250));
+                        commentMaxLength = Math.max(Math.max(1, commentMinLength), Math.min(1000, parseInt(cfg.comment_max_length, 10) || 250));
                         try { localStorage.setItem('monkey_comment_max_len', String(commentMaxLength)); } catch (_) {}
                     }
                     if (cfg.show_counter_name !== undefined) {
@@ -10083,7 +10117,7 @@
                 renderModalStations(modalCurrentLine); renderStations(currentLine);
                 renderCheckoutTimeSlots(); renderChangeTimeSlots();
                 const activeEl = document.activeElement;
-                const skipCartRender = activeEl && ['promo-input', 'admin-closed-msg-input', 'admin-open-time-input', 'admin-close-time-input', 'admin-logo-part1', 'admin-logo-part2', 'admin-splash-emoji', 'admin-welcome-text', 'admin-top-notice-text', 'admin-banner-interval', 'admin-banner-title', 'admin-banner-desc', 'admin-banner-badge', 'admin-news-channel-input', 'admin-reviews-channel-input', 'admin-support-input', 'admin-required-channel-input', 'admin-new-delivery-loc-input', 'admin-new-payment-method-input', 'admin-name-max-input', 'admin-phone-min-input', 'admin-phone-max-input', 'admin-address-max-input', 'admin-comment-max-input', 'admin-min-order-input', 'admin-delivery-fee-input', 'admin-free-delivery-input', 'checkout-free-address-input', 'modal-free-address-input', 'checkout-customer-name', 'checkout-customer-phone', 'checkout-address-comment'].includes(activeEl.id);
+                const skipCartRender = activeEl && ['promo-input', 'admin-closed-msg-input', 'admin-open-time-input', 'admin-close-time-input', 'admin-logo-part1', 'admin-logo-part2', 'admin-splash-emoji', 'admin-welcome-text', 'admin-top-notice-text', 'admin-banner-interval', 'admin-banner-title', 'admin-banner-desc', 'admin-banner-badge', 'admin-news-channel-input', 'admin-reviews-channel-input', 'admin-support-input', 'admin-required-channel-input', 'admin-new-delivery-loc-input', 'admin-new-payment-method-input', 'admin-name-min-input', 'admin-name-max-input', 'admin-phone-min-input', 'admin-phone-max-input', 'admin-address-min-input', 'admin-address-max-input', 'admin-comment-min-input', 'admin-comment-max-input', 'admin-min-order-input', 'admin-delivery-fee-input', 'admin-free-delivery-input', 'checkout-free-address-input', 'modal-free-address-input', 'checkout-customer-name', 'checkout-customer-phone', 'checkout-address-comment'].includes(activeEl.id);
                 if (!skipCartRender) renderCart();
                 showRoleTabsIfAllowed(false); updateProfileAvatarUI();
                 if (_scrollArea && _savedScrollTop > 0) {
@@ -10195,9 +10229,19 @@
         `;
         return card;
     }
-    function renderProducts(items) {
+    let lastProductsRenderSig = '';
+    function renderProducts(items, forceRender = false) {
         const grid = document.getElementById('products-grid');
         if (!grid) return;
+        const nextSig = JSON.stringify({
+            cat: activeCategory,
+            cur: shopCurrency,
+            hit: hitHighlightColor,
+            fav: favoriteProductIds,
+            items: items.map(p => [p.id, p.title, p.price, p.old_price, p.available, p.stock_qty, p.low_stock, p.has_discount, p.tag, p.image_url, p.icon, p.category, p.options])
+        });
+        if (!forceRender && nextSig === lastProductsRenderSig && grid.childNodes.length > 0) return;
+        lastProductsRenderSig = nextSig;
         grid.innerHTML = '';
         if (items.length === 0) {
             const emptyMsg = activeCategory === 'favorites'
@@ -11018,7 +11062,9 @@
             alert("🔔 Готово! Как только магазин снова откроется, бот пришлёт вам уведомление в личку.");
         } catch (e) { alert("Не удалось подписаться. Проверьте соединение."); }
     }
+    let isOrderSubmitting = false;
     async function confirmOrderFinal() {
+        if (isOrderSubmitting) return;
         if (!isShopOpen) { showToast(`🔴 ${shopClosedMessage}`, true); switchScreen('cart'); return; }
         const items = Object.values(cart);
         if (items.length === 0) { switchScreen('cart'); return; }
@@ -11040,6 +11086,11 @@
             const addrVal = (addrInp ? addrInp.value : freeAddressDraft).trim();
             if (!finalCustomerName) {
                 showToast("Укажите ваше имя", true);
+                nameInp?.focus();
+                return;
+            }
+            if (nameMinLength > 0 && finalCustomerName.length < nameMinLength) {
+                showToast(`Имя слишком короткое (минимум ${nameMinLength} символов)`, true);
                 nameInp?.focus();
                 return;
             }
@@ -11066,9 +11117,19 @@
                 addrInp?.focus();
                 return;
             }
+            if (addressMinLength > 0 && addrVal.length < addressMinLength) {
+                showToast(`Адрес слишком короткий (минимум ${addressMinLength} символов)`, true);
+                addrInp?.focus();
+                return;
+            }
             if (addrVal.length > addressMaxLength) {
                 showToast(`Адрес слишком длинный (максимум ${addressMaxLength} символов)`, true);
                 addrInp?.focus();
+                return;
+            }
+            if (commentMinLength > 0 && finalAddressComment.length < commentMinLength) {
+                showToast(`Комментарий слишком короткий (минимум ${commentMinLength} символов)`, true);
+                commentInp?.focus();
                 return;
             }
             if (finalAddressComment.length > commentMaxLength) {
@@ -11089,6 +11150,11 @@
             const addrVal = (addrInp ? addrInp.value : freeAddressDraft).trim();
             if (!addrVal) {
                 showToast("Введите адрес доставки", true);
+                addrInp?.focus();
+                return;
+            }
+            if (addressMinLength > 0 && addrVal.length < addressMinLength) {
+                showToast(`Адрес слишком короткий (минимум ${addressMinLength} символов)`, true);
                 addrInp?.focus();
                 return;
             }
@@ -11151,6 +11217,12 @@
             delivery_fee: appliedDeliveryFee, created_at: createdAt,
             cancelled_by: '', claimed_by_id: 0, claimed_by_name: ''
         };
+        isOrderSubmitting = true;
+        const submitBtn = document.getElementById('checkout-submit-btn');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerText = '⏳ Отправка заказа...';
+        }
         try {
             const res = await apiFetch(`/api/create_order`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderData)
@@ -11176,7 +11248,16 @@
                 return;
             }
             showToast(detail ? `⚠️ ${detail}` : "⚠️ Заказ не отправлен! Проверьте связь или сумму заказа.", true);
+            if (e?.status === 400 || e?.status === 409) {
+                syncShopConfig();
+            }
             return;
+        } finally {
+            isOrderSubmitting = false;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'Подтвердить и отправить заказ';
+            }
         }
         activeOrders = deduplicateOrdersList([orderData, ...activeOrders]);
         localStorage.setItem('monkey_orders', JSON.stringify(activeOrders));
@@ -12036,15 +12117,21 @@
         if (distWrapper) {
             distWrapper.style.display = enabledDeliveryModes.includes('districts') ? 'block' : 'none';
         }
+        const nMinInp = document.getElementById('admin-name-min-input');
         const nMaxInp = document.getElementById('admin-name-max-input');
         const pMinInp = document.getElementById('admin-phone-min-input');
         const pMaxInp = document.getElementById('admin-phone-max-input');
+        const aMinInp = document.getElementById('admin-address-min-input');
         const aMaxInp = document.getElementById('admin-address-max-input');
+        const cMinInp = document.getElementById('admin-comment-min-input');
         const cMaxInp = document.getElementById('admin-comment-max-input');
+        if (nMinInp && document.activeElement !== nMinInp) nMinInp.value = nameMinLength;
         if (nMaxInp && document.activeElement !== nMaxInp) nMaxInp.value = nameMaxLength;
         if (pMinInp && document.activeElement !== pMinInp) pMinInp.value = phoneMinLength;
         if (pMaxInp && document.activeElement !== pMaxInp) pMaxInp.value = phoneMaxLength;
+        if (aMinInp && document.activeElement !== aMinInp) aMinInp.value = addressMinLength;
         if (aMaxInp && document.activeElement !== aMaxInp) aMaxInp.value = addressMaxLength;
+        if (cMinInp && document.activeElement !== cMinInp) cMinInp.value = commentMinLength;
         if (cMaxInp && document.activeElement !== cMaxInp) cMaxInp.value = commentMaxLength;
         [
             ['admin-counter-toggle-name', showCounterName],
@@ -12316,22 +12403,31 @@
         regionSettingsMutationEpoch++;
         const primaryMode = enabledDeliveryModes[0] || 'metro';
         const compatLocations = primaryMode === 'pickup' ? pickupLocations : [];
+        const nMinRaw = parseInt(document.getElementById('admin-name-min-input')?.value ?? String(nameMinLength), 10);
         const nMaxRaw = parseInt(document.getElementById('admin-name-max-input')?.value ?? String(nameMaxLength), 10);
         const pMinRaw = parseInt(document.getElementById('admin-phone-min-input')?.value ?? String(phoneMinLength), 10);
         const pMaxRaw = parseInt(document.getElementById('admin-phone-max-input')?.value ?? String(phoneMaxLength), 10);
+        const aMinRaw = parseInt(document.getElementById('admin-address-min-input')?.value ?? String(addressMinLength), 10);
         const aMaxRaw = parseInt(document.getElementById('admin-address-max-input')?.value ?? String(addressMaxLength), 10);
+        const cMinRaw = parseInt(document.getElementById('admin-comment-min-input')?.value ?? String(commentMinLength), 10);
         const cMaxRaw = parseInt(document.getElementById('admin-comment-max-input')?.value ?? String(commentMaxLength), 10);
-        nameMaxLength = Math.max(1, Math.min(200, isNaN(nMaxRaw) ? 64 : nMaxRaw));
+        nameMinLength = Math.max(0, Math.min(200, isNaN(nMinRaw) ? 1 : nMinRaw));
+        nameMaxLength = Math.max(Math.max(1, nameMinLength), Math.min(200, isNaN(nMaxRaw) ? 64 : nMaxRaw));
         phoneMinLength = Math.max(1, Math.min(30, isNaN(pMinRaw) ? 10 : pMinRaw));
         phoneMaxLength = Math.max(phoneMinLength, Math.min(30, isNaN(pMaxRaw) ? 15 : pMaxRaw));
-        addressMaxLength = Math.max(1, Math.min(500, isNaN(aMaxRaw) ? 180 : aMaxRaw));
-        commentMaxLength = Math.max(1, Math.min(1000, isNaN(cMaxRaw) ? 250 : cMaxRaw));
+        addressMinLength = Math.max(0, Math.min(500, isNaN(aMinRaw) ? 1 : aMinRaw));
+        addressMaxLength = Math.max(Math.max(1, addressMinLength), Math.min(500, isNaN(aMaxRaw) ? 180 : aMaxRaw));
+        commentMinLength = Math.max(0, Math.min(1000, isNaN(cMinRaw) ? 0 : cMinRaw));
+        commentMaxLength = Math.max(Math.max(1, commentMinLength), Math.min(1000, isNaN(cMaxRaw) ? 250 : cMaxRaw));
         const cleanPayMethods = (Array.isArray(paymentMethods) && paymentMethods.length > 0) ? paymentMethods : [...DEFAULT_PAYMENT_METHODS_CLIENT];
         try {
+            localStorage.setItem('monkey_name_min_len', String(nameMinLength));
             localStorage.setItem('monkey_name_max_len', String(nameMaxLength));
             localStorage.setItem('monkey_phone_min_len', String(phoneMinLength));
             localStorage.setItem('monkey_phone_max_len', String(phoneMaxLength));
+            localStorage.setItem('monkey_address_min_len', String(addressMinLength));
             localStorage.setItem('monkey_address_max_len', String(addressMaxLength));
+            localStorage.setItem('monkey_comment_min_len', String(commentMinLength));
             localStorage.setItem('monkey_comment_max_len', String(commentMaxLength));
             localStorage.setItem('monkey_show_counter_name', showCounterName ? '1' : '0');
             localStorage.setItem('monkey_show_counter_phone', showCounterPhone ? '1' : '0');
@@ -12355,10 +12451,13 @@
                     min_order_amount: minOrderAmount,
                     delivery_fee: deliveryFee,
                     free_delivery_threshold: freeDeliveryThreshold,
+                    name_min_length: nameMinLength,
                     name_max_length: nameMaxLength,
                     phone_min_length: phoneMinLength,
                     phone_max_length: phoneMaxLength,
+                    address_min_length: addressMinLength,
                     address_max_length: addressMaxLength,
+                    comment_min_length: commentMinLength,
                     comment_max_length: commentMaxLength,
                     show_counter_name: showCounterName,
                     show_counter_phone: showCounterPhone,
@@ -12378,8 +12477,13 @@
                 localStorage.setItem('monkey_pickup_locations', JSON.stringify(pickupLocations));
                 localStorage.setItem('monkey_delivery_locations', JSON.stringify(deliveryLocations));
             }
+            if (data?.name_min_length !== undefined) {
+                const nMin = parseInt(data.name_min_length, 10);
+                nameMinLength = Math.max(0, Math.min(200, isNaN(nMin) ? 1 : nMin));
+                localStorage.setItem('monkey_name_min_len', String(nameMinLength));
+            }
             if (data?.name_max_length !== undefined) {
-                nameMaxLength = Math.max(1, Math.min(200, parseInt(data.name_max_length, 10) || 64));
+                nameMaxLength = Math.max(Math.max(1, nameMinLength), Math.min(200, parseInt(data.name_max_length, 10) || 64));
                 localStorage.setItem('monkey_name_max_len', String(nameMaxLength));
             }
             if (data?.phone_min_length !== undefined) {
@@ -12390,12 +12494,22 @@
                 phoneMaxLength = Math.max(phoneMinLength, Math.min(30, parseInt(data.phone_max_length, 10) || 15));
                 localStorage.setItem('monkey_phone_max_len', String(phoneMaxLength));
             }
+            if (data?.address_min_length !== undefined) {
+                const aMin = parseInt(data.address_min_length, 10);
+                addressMinLength = Math.max(0, Math.min(500, isNaN(aMin) ? 1 : aMin));
+                localStorage.setItem('monkey_address_min_len', String(addressMinLength));
+            }
             if (data?.address_max_length !== undefined) {
-                addressMaxLength = Math.max(1, Math.min(500, parseInt(data.address_max_length, 10) || 180));
+                addressMaxLength = Math.max(Math.max(1, addressMinLength), Math.min(500, parseInt(data.address_max_length, 10) || 180));
                 localStorage.setItem('monkey_address_max_len', String(addressMaxLength));
             }
+            if (data?.comment_min_length !== undefined) {
+                const cMin = parseInt(data.comment_min_length, 10);
+                commentMinLength = Math.max(0, Math.min(1000, isNaN(cMin) ? 0 : cMin));
+                localStorage.setItem('monkey_comment_min_len', String(commentMinLength));
+            }
             if (data?.comment_max_length !== undefined) {
-                commentMaxLength = Math.max(1, Math.min(1000, parseInt(data.comment_max_length, 10) || 250));
+                commentMaxLength = Math.max(Math.max(1, commentMinLength), Math.min(1000, parseInt(data.comment_max_length, 10) || 250));
                 localStorage.setItem('monkey_comment_max_len', String(commentMaxLength));
             }
             if (data?.show_counter_name !== undefined) {
@@ -13862,8 +13976,11 @@
         } finally { btn.disabled = false; btn.innerText = "📢 Отправить всем"; }
     }
     // ----- ПАНЕЛЬ КУРЬЕРА -----
+    const claimingOrderIds = new Set();
     async function claimOrderByCourier(orderId) {
         const key = String(orderId).trim();
+        if (claimingOrderIds.has(key)) return;
+        claimingOrderIds.add(key);
         try {
             const res = await apiFetch(`/api/courier/claim_order`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -13883,6 +14000,8 @@
         } catch (e) {
             showToast(e?.detail ? e.detail : "Заказ уже взял другой курьер", true);
             loadCourierOrders();
+        } finally {
+            claimingOrderIds.delete(key);
         }
     }
     async function notifyClientCourierArrived(orderId) {
@@ -14534,10 +14653,9 @@
         const navItems = document.querySelectorAll('.nav-item');
         const mapIdx = { catalog: 0, cart: 1, checkout: 1, orders: 2, promos: 3, profile: 4, courier: 5 };
         if (navItems[mapIdx[targetScreen]]) navItems[mapIdx[targetScreen]].classList.add('active');
-        syncShopConfig();
-        if (targetScreen === 'orders') { syncClientOrdersStatus(); renderOrders(); }
-        if (targetScreen === 'promos') { syncUserRewards(); renderPromosScreen(); }
-        if (targetScreen === 'cart') { syncUserRewards(); renderCart(); }
+        if (targetScreen === 'orders') { renderOrders(); syncClientOrdersStatus(); }
+        if (targetScreen === 'promos') { renderPromosScreen(); syncUserRewards(); }
+        if (targetScreen === 'cart') { renderCart(); syncUserRewards(); }
         if (targetScreen === 'checkout') { updateLocationModeUI(); renderCheckoutTimeSlots(); }
         if (targetScreen === 'profile') {
             updateProfileAvatarUI();
@@ -14551,16 +14669,10 @@
         if (targetScreen === 'courier') loadCourierOrders();
         const savedScroll = screenScrollPositions[targetScreen] || 0;
         if (contentArea) {
+            contentArea.style.scrollBehavior = 'auto';
             contentArea.scrollTop = savedScroll;
-            requestAnimationFrame(() => {
-                if (currentActiveScreen === targetScreen) {
-                    contentArea.scrollTop = savedScroll;
-                }
-                if (typeof syncCatalogScrollArrowState === 'function') syncCatalogScrollArrowState();
-            });
-        } else if (typeof syncCatalogScrollArrowState === 'function') {
-            syncCatalogScrollArrowState();
         }
+        if (typeof syncCatalogScrollArrowState === 'function') syncCatalogScrollArrowState();
     }
     renderCatalogCategories();
     populateCategorySelects();
