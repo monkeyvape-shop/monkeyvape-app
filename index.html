@@ -1318,9 +1318,15 @@
             position: relative;
             width: 100%;
             margin-bottom: 20px;
-            border-radius: 20px;
-            overflow: hidden;
+            border-radius: 0;
+            overflow: visible;
             touch-action: pan-y;
+        }
+        .promo-banner-viewport {
+            position: relative;
+            width: 100%;
+            border-radius: 22px;
+            overflow: hidden;
         }
         .promo-banner-track {
             display: flex;
@@ -4239,18 +4245,19 @@
         body.fx-enhanced .nav-item.active .nav-icon {
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 18px var(--icon-color), 0 0 8px var(--icon-glow);
         }
-        /* Карточки товаров каталога с бликами и солнечными зайчиками в режиме Макси-блики */
+        /* Карточки товаров каталога с бликами и солнечными зайчиками по всей карточке */
         body.fx-enhanced .product-card {
             background:
-                radial-gradient(85% 65% at 15% 0%, var(--accent-soft-16) 0%, transparent 72%),
-                radial-gradient(75% 60% at 90% 100%, var(--icon-soft-12) 0%, transparent 72%),
-                linear-gradient(168deg, var(--card-bg-glass) 0%, var(--card-bg-glass) 100%);
-            border-color: var(--accent-soft-36);
+                radial-gradient(95% 48% at 15% 4%, var(--accent-soft-24) 0%, transparent 74%),
+                radial-gradient(85% 45% at 92% 54%, var(--icon-soft-12) 0%, transparent 72%),
+                radial-gradient(90% 48% at 22% 98%, var(--accent-soft-16) 0%, transparent 74%),
+                linear-gradient(168deg, var(--card-bg-glass) 0%, var(--bg-color-glass) 100%);
+            border-color: var(--accent-soft-45);
             box-shadow:
-                inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
-                inset 0 0 16px var(--accent-soft-12),
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
+                inset 0 0 22px var(--accent-soft-16),
                 0 12px 26px -8px rgba(0, 0, 0, 0.52),
-                0 0 14px var(--accent-soft-12);
+                0 0 16px var(--accent-soft-16);
         }
         body.fx-enhanced .product-card::before {
             content: '';
@@ -4258,10 +4265,10 @@
             top: 0;
             bottom: 0;
             left: 0;
-            width: 48%;
-            background: linear-gradient(110deg, transparent 10%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0.22) 50%, var(--accent-soft-24) 62%, transparent 90%);
-            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-            mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+            width: 52%;
+            background: linear-gradient(110deg, transparent 8%, rgba(255, 255, 255, 0.08) 36%, rgba(255, 255, 255, 0.24) 50%, var(--accent-soft-28) 64%, transparent 92%);
+            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
             animation: fxCardGlintSweep 6.8s ease-in-out infinite;
             pointer-events: none;
             z-index: 2;
@@ -4276,23 +4283,30 @@
             content: '';
             position: absolute;
             top: 0;
-            left: 16%;
-            right: 16%;
+            left: 14%;
+            right: 14%;
             height: 1.5px;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), var(--accent-green), rgba(255, 255, 255, 0.55), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), var(--accent-green), rgba(255, 255, 255, 0.6), transparent);
             pointer-events: none;
             z-index: 3;
-            opacity: 0.78;
+            opacity: 0.82;
+        }
+        body.fx-enhanced .product-footer {
+            background:
+                radial-gradient(85% 120% at 18% 0%, var(--accent-soft-16) 0%, transparent 72%),
+                var(--bg-color-glass-soft);
+            border-color: var(--accent-soft-36);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 12px var(--accent-soft-12);
         }
         body.fx-enhanced .product-img-container::before {
             content: '';
             position: absolute;
             top: 10%;
             left: -15%;
-            width: 96px;
-            height: 62px;
+            width: 108px;
+            height: 68px;
             border-radius: 50%;
-            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.26) 0%, var(--accent-soft-28) 42%, transparent 74%);
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.28) 0%, var(--accent-soft-28) 42%, transparent 74%);
             filter: blur(11px);
             animation: fxCardFlareDrift 8.6s ease-in-out infinite alternate;
             pointer-events: none;
@@ -4304,22 +4318,25 @@
         body.fx-enhanced .product-card:hover {
             box-shadow:
                 inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
-                inset 0 0 20px var(--accent-soft-16),
+                inset 0 0 24px var(--accent-soft-24),
                 0 16px 32px -8px rgba(0, 0, 0, 0.58),
-                0 0 20px var(--accent-soft-36);
+                0 0 22px var(--accent-soft-36);
         }
-        /* Модальная карточка товара (и другие модальные карточки) с бликами и солнечными зайчиками */
+        /* Модальная карточка товара (и другие модальные карточки) — блики, оттенки и солнечные зайчики по ВСЕЙ площади карточки */
+        @keyframes fxModalFlareBottom {
+            0% { transform: translate(60%, 0%) scale(0.92); opacity: 0.34; }
+            50% { transform: translate(-10%, -18%) scale(1.16); opacity: 0.78; }
+            100% { transform: translate(-75%, 10%) scale(0.94); opacity: 0.32; }
+        }
         .fx-modal-glare-layer {
             display: none;
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 220px;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
             pointer-events: none;
-            border-top-left-radius: inherit;
-            border-top-right-radius: inherit;
+            border-radius: inherit;
             z-index: 0;
         }
         body.fx-enhanced .fx-modal-glare-layer {
@@ -4328,26 +4345,37 @@
         body.fx-enhanced .fx-modal-glare-layer::before {
             content: '';
             position: absolute;
-            top: -10px;
-            bottom: 10px;
+            top: 0;
+            bottom: 0;
             left: 0;
-            width: 42%;
-            background: linear-gradient(108deg, transparent 10%, rgba(255, 255, 255, 0.08) 36%, rgba(255, 255, 255, 0.22) 50%, var(--accent-soft-28) 62%, transparent 90%);
-            -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
-            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
-            animation: fxTopBarGlint 6.4s ease-in-out infinite;
+            width: 48%;
+            background: linear-gradient(112deg, transparent 6%, rgba(255, 255, 255, 0.06) 32%, rgba(255, 255, 255, 0.22) 50%, var(--accent-soft-36) 64%, transparent 92%);
+            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+            animation: fxTopBarGlint 6.6s ease-in-out infinite;
         }
         body.fx-enhanced .fx-modal-glare-layer::after {
             content: '';
             position: absolute;
-            top: 56px;
-            left: -10px;
-            width: 190px;
-            height: 78px;
+            top: 16%;
+            left: -20px;
+            width: 240px;
+            height: 120px;
             border-radius: 50%;
-            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.24) 0%, var(--accent-soft-36) 40%, transparent 74%);
-            filter: blur(16px);
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.24) 0%, var(--accent-soft-36) 42%, transparent 74%);
+            filter: blur(20px);
             animation: fxSunFlareDrift 9.4s ease-in-out infinite alternate;
+        }
+        body.fx-enhanced .fx-modal-glare-layer .fx-modal-flare-2 {
+            position: absolute;
+            bottom: 18%;
+            right: -20px;
+            width: 250px;
+            height: 135px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.20) 0%, var(--icon-soft-25) 44%, transparent 74%);
+            filter: blur(22px);
+            animation: fxModalFlareBottom 10.6s ease-in-out infinite alternate;
         }
         body.fx-enhanced .modal-card > *:not(.fx-modal-glare-layer) {
             position: relative;
@@ -4355,15 +4383,21 @@
         }
         body.fx-enhanced .modal-card {
             background:
-                radial-gradient(85% 160px at 20% 0%, var(--accent-soft-24) 0%, transparent 72%),
-                radial-gradient(75% 140px at 85% 6%, var(--icon-soft-12) 0%, transparent 72%),
-                var(--card-bg-glass-strong);
+                radial-gradient(96% 42% at 14% 4%, var(--accent-soft-28) 0%, transparent 72%),
+                radial-gradient(88% 42% at 92% 34%, var(--icon-soft-25) 0%, transparent 70%),
+                radial-gradient(92% 44% at 10% 70%, var(--accent-soft-24) 0%, transparent 72%),
+                radial-gradient(96% 42% at 86% 96%, var(--accent-soft-28) 0%, transparent 72%),
+                linear-gradient(168deg, var(--card-bg-glass-strong) 0%, var(--bg-color-glass) 52%, var(--card-bg-glass-strong) 100%);
             border-color: var(--accent-soft-48);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 -18px 48px rgba(0, 0, 0, 0.62), 0 0 28px var(--accent-soft-24);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.30),
+                inset 0 0 42px var(--accent-soft-16),
+                0 -18px 48px rgba(0, 0, 0, 0.62),
+                0 0 30px var(--accent-soft-24);
         }
         body.fx-enhanced .modal-product-media {
-            border-color: var(--accent-soft-45);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 12px 28px -8px rgba(0, 0, 0, 0.55), 0 0 20px var(--accent-soft-16);
+            border-color: var(--accent-soft-48);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.30), 0 12px 28px -8px rgba(0, 0, 0, 0.55), 0 0 22px var(--accent-soft-24);
         }
         body.fx-enhanced .modal-product-media::before {
             content: '';
@@ -4380,8 +4414,8 @@
             position: absolute;
             top: 12%;
             left: -10%;
-            width: 140px;
-            height: 76px;
+            width: 148px;
+            height: 78px;
             border-radius: 50%;
             background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.26) 0%, var(--accent-soft-28) 44%, transparent 74%);
             filter: blur(14px);
@@ -4390,19 +4424,68 @@
             z-index: 2;
         }
         body.fx-enhanced .modal-icon-btn {
+            background:
+                radial-gradient(100% 100% at 20% 0%, var(--accent-soft-24) 0%, transparent 75%),
+                rgba(255, 255, 255, 0.07);
+            border-color: var(--accent-soft-45);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 14px var(--accent-soft-16);
+        }
+        body.fx-enhanced .modal-select-counter {
+            background:
+                radial-gradient(110% 100% at 20% 0%, var(--accent-soft-24) 0%, transparent 74%),
+                var(--bg-color-glass);
             border-color: var(--accent-soft-36);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 0 12px var(--accent-soft-12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 12px var(--accent-soft-12);
         }
-        body.fx-enhanced .option-btn {
-            border-color: rgba(255, 255, 255, 0.16);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.24);
+        body.fx-enhanced .combo-group-block {
+            background:
+                radial-gradient(95% 85% at 15% 0%, var(--accent-soft-16) 0%, transparent 72%),
+                var(--bg-color-glass-soft);
+            border-color: var(--accent-soft-36);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 14px var(--accent-soft-12);
         }
-        body.fx-enhanced .option-btn.selected {
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.36), 0 0 18px var(--accent-soft-45);
+        body.fx-enhanced .option-btn,
+        body.fx-enhanced .station-item,
+        body.fx-enhanced .checkout-mode-btn {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(115% 110% at 14% 0%, var(--accent-soft-16) 0%, transparent 72%),
+                radial-gradient(95% 100% at 92% 100%, var(--icon-soft-12) 0%, transparent 74%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, var(--bg-color-glass) 100%);
+            border-color: var(--accent-soft-36);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 0 14px var(--accent-soft-12), 0 5px 14px rgba(0, 0, 0, 0.26);
         }
-        /* Переносим внешнее свечение баннера и плашки на внешний контейнер, чтобы не обрезалось overflow:hidden */
-        body.fx-enhanced .promo-banner-carousel {
-            box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.55), 0 0 22px var(--accent-soft-24);
+        body.fx-enhanced .option-btn::before,
+        body.fx-enhanced .station-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 45%;
+            background: linear-gradient(110deg, transparent 10%, rgba(255, 255, 255, 0.14) 50%, transparent 90%);
+            animation: fxCardGlintSweep 7.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        body.fx-enhanced .option-btn:nth-child(2n)::before {
+            animation-delay: 1.8s;
+        }
+        body.fx-enhanced .option-btn:nth-child(3n)::before {
+            animation-delay: 3.4s;
+        }
+        body.fx-enhanced .option-btn.selected,
+        body.fx-enhanced .station-item.selected,
+        body.fx-enhanced .checkout-mode-btn.active {
+            background:
+                radial-gradient(115% 110% at 20% 0%, var(--accent-soft-36) 0%, transparent 74%),
+                linear-gradient(180deg, var(--accent-soft-28) 0%, var(--accent-soft-16) 100%);
+            border-color: var(--accent-green);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.42), 0 0 20px var(--accent-soft-48);
+        }
+        /* Переносим внешнее свечение баннера на внутренний viewport (без точек пагинации), чтобы под баннером не было тёмной рамки/ямки */
+        body.fx-enhanced .promo-banner-viewport {
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.52), 0 0 22px var(--accent-soft-24);
         }
         body.fx-enhanced .promo-banner {
             border-color: var(--accent-soft-62);
@@ -4628,7 +4711,7 @@
     <!-- Выбор локации / адреса доставки -->
     <div class="modal-overlay" id="metro-modal" onclick="closeMetroModal(event)">
         <div class="modal-card" onclick="event.stopPropagation()">
-            <div class="fx-modal-glare-layer" aria-hidden="true"></div>
+            <div class="fx-modal-glare-layer" aria-hidden="true"><span class="fx-modal-flare-2"></span></div>
             <div class="sheet-handle"></div>
             <div class="modal-title" id="metro-modal-title">Выбрать локацию</div>
             <div class="modal-subtitle" id="metro-modal-subtitle">Выберите удобное место для получения заказа</div>
@@ -4654,7 +4737,7 @@
     <!-- Выбор вкуса/опции товара или подписка на поступление -->
     <div class="modal-overlay" id="option-modal" onclick="closeModal(event)">
         <div class="modal-card" id="option-modal-card" style="position:relative;" onclick="event.stopPropagation()">
-            <div class="fx-modal-glare-layer" aria-hidden="true"></div>
+            <div class="fx-modal-glare-layer" aria-hidden="true"><span class="fx-modal-flare-2"></span></div>
             <div class="sheet-handle"></div>
             <div class="modal-header-bar">
                 <div id="modal-hit-badge" class="modal-hit-pill" style="display:none;">🔥 ХИТ ПРОДАЖ</div>
@@ -4688,6 +4771,7 @@
     <!-- Окно выбора цвета обводки и подсветки ХИТ -->
     <div class="modal-overlay" id="hit-color-modal" onclick="if(event.target.id==='hit-color-modal') closeHitColorModal()">
         <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="fx-modal-glare-layer" aria-hidden="true"><span class="fx-modal-flare-2"></span></div>
             <div class="sheet-handle"></div>
             <div class="modal-title">🎨 Цвет подсветки «ХИТ»</div>
             <div class="modal-subtitle">Выберите цвет обводки и свечения для хитов продаж</div>
@@ -4778,6 +4862,7 @@
     <!-- Выбор приза и активация личного купона -->
     <div class="modal-overlay" id="coupon-prize-modal" onclick="if(event.target.id==='coupon-prize-modal') closeCouponPrizeModal()">
         <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="fx-modal-glare-layer" aria-hidden="true"><span class="fx-modal-flare-2"></span></div>
             <div class="sheet-handle"></div>
             <div class="modal-title" id="coupon-prize-modal-title">🎁 Выбор подарка по купону</div>
             <div class="modal-subtitle" id="coupon-prize-modal-sub">Выберите товар и вкус/цвет, затем нажмите «Активировать купон»</div>
@@ -4793,6 +4878,7 @@
     <!-- Изменение времени встречи покупателем -->
     <div class="modal-overlay" id="time-modal" onclick="closeTimeModal(event)">
         <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="fx-modal-glare-layer" aria-hidden="true"><span class="fx-modal-flare-2"></span></div>
             <div class="sheet-handle"></div>
             <div class="modal-title">Перенос времени встречи</div>
             <div class="modal-subtitle">Выберите новое удобное время для заказа #<span id="time-modal-order-id"></span></div>
@@ -4859,13 +4945,15 @@
                 </div>
             </div>
             <div class="promo-banner-carousel" id="promo-banner">
-                <div class="promo-banner-track" id="promo-banner-track">
-                    <div class="promo-banner banner-style-emerald">
-                        <div class="promo-banner-text">
-                            <h3 id="promo-banner-title">СКИДКА НЕДЕЛИ -20%</h3>
-                            <p id="promo-banner-desc">Популярные товары и новинки уже в каталоге</p>
+                <div class="promo-banner-viewport">
+                    <div class="promo-banner-track" id="promo-banner-track">
+                        <div class="promo-banner banner-style-emerald">
+                            <div class="promo-banner-text">
+                                <h3 id="promo-banner-title">СКИДКА НЕДЕЛИ -20%</h3>
+                                <p id="promo-banner-desc">Популярные товары и новинки уже в каталоге</p>
+                            </div>
+                            <button type="button" class="promo-copy-btn" id="promo-banner-badge" onclick="copyBannerPromoCode(0, this)">Скопировать</button>
                         </div>
-                        <button type="button" class="promo-copy-btn" id="promo-banner-badge" onclick="copyBannerPromoCode(0, this)">Скопировать</button>
                     </div>
                 </div>
                 <div class="promo-banner-dots" id="promo-banner-dots" style="display: none;"></div>
