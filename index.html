@@ -5576,6 +5576,14 @@
                                         <input type="number" id="admin-phone-max-input" class="promo-input" style="text-transform:none; width:100%; font-size:12px; padding:6px 8px;" min="1" max="30" step="1" placeholder="15" oninput="isRegionSettingsDirty=true">
                                     </div>
                                 </div>
+                                <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-color);">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                                        <span style="font-size:11.5px; font-weight:700;">Обязательный префикс:</span>
+                                        <button type="button" id="admin-phone-prefix-toggle" class="toggle-pill off" onclick="adminTogglePhonePrefix()">Префикс: Выкл</button>
+                                    </div>
+                                    <input type="text" id="admin-phone-prefixes-input" class="promo-input" style="text-transform:none; width:100%; font-size:12px; padding:6px 8px;" placeholder="+375, +7" value="+375, +7" oninput="isRegionSettingsDirty=true">
+                                    <div style="font-size:10px; color:var(--text-secondary); margin-top:4px;">Допустимые начала номера через запятую (напр. +375, +7)</div>
+                                </div>
                             </div>
                             <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:11px; padding:9px 10px;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
@@ -5754,6 +5762,20 @@
                             При включении у курьеров появляется кнопка «Стать анонимным». При выключении покупателям сразу снова показывается их @username.
                         </div>
                     </div>
+                    <div class="shop-master-box" style="margin-bottom:14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                            <span style="font-size:12.5px; font-weight:700;">⏱ Таймер после возврата заказа:</span>
+                            <button type="button" id="admin-courier-cooldown-toggle-btn" class="toggle-pill off" onclick="adminToggleCourierCooldown()">⚪ Выключен</button>
+                        </div>
+                        <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px; line-height:1.35;">
+                            После нажатия «Вернуть в активные заказы» курьер не сможет брать новые заказы, пока не истечёт таймер.
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span style="font-size:11.5px; color:var(--text-secondary); white-space:nowrap;">Блокировка (мин.):</span>
+                            <input type="number" id="admin-courier-cooldown-minutes" class="promo-input" style="text-transform:none; width:76px; text-align:center; padding:7px 8px; font-size:12px;" min="1" max="1440" value="7" oninput="isCourierCooldownDirty=true">
+                            <button type="button" class="promo-apply-btn" style="padding:8px 12px; font-size:12px; margin-left:auto;" onclick="adminSaveCourierCooldown()">Ок</button>
+                        </div>
+                    </div>
                     <div style="margin-bottom:14px;">
                         <div style="font-size:12px; font-weight:700; color:var(--accent-green); margin-bottom:6px;">👑 Админы / Владельцы (Telegram ID)</div>
                         <div style="display:flex; gap:6px; margin-bottom:8px;">
@@ -5814,6 +5836,7 @@
                 </span>
             </div>
             <div id="courier-anonymity-bar" style="display:none; margin-bottom:12px;"></div>
+            <div id="courier-cooldown-bar" class="closed-shop-banner" style="display:none; margin-bottom:12px;"></div>
             <div class="orders-tabs">
                 <button class="orders-tab-btn active" id="courier-tab-active" onclick="switchCourierSubTab('active')">
                     Активные <span class="tab-count-badge" id="courier-active-count">0</span>
@@ -9656,6 +9679,34 @@
     let nameMaxLength = Math.max(Math.max(1, nameMinLength), Math.min(200, parseInt(localStorage.getItem('monkey_name_max_len') || '64', 10) || 64));
     let phoneMinLength = Math.max(1, Math.min(30, parseInt(localStorage.getItem('monkey_phone_min_len') || '10', 10) || 10));
     let phoneMaxLength = Math.max(phoneMinLength, Math.min(30, parseInt(localStorage.getItem('monkey_phone_max_len') || '15', 10) || 15));
+    let phonePrefixEnabled = localStorage.getItem('monkey_phone_prefix_enabled') === '1';
+    let phonePrefixesStr = localStorage.getItem('monkey_phone_prefixes') || '+375, +7';
+    let courierCooldownEnabled = localStorage.getItem('monkey_courier_cooldown_enabled') === '1';
+    let courierCooldownMinutes = Math.max(1, Math.min(1440, parseInt(localStorage.getItem('monkey_courier_cooldown_minutes') || '7', 10) || 7));
+    let courierCooldownUntil = 0;
+    let courierCooldownTimerId = null;
+    let isCourierCooldownDirty = false;
+    function parsePhonePrefixesClient(raw) {
+        return String(raw || '')
+            .split(/[,;\s]+/)
+            .map(s => s.trim())
+            .filter(Boolean)
+            .map(s => (!s.startsWith('+') && /^\d+$/.test(s)) ? ('+' + s) : s)
+            .filter(s => /^\+\d{1,6}$/.test(s));
+    }
+    function validatePhonePrefixClient(rawPhone) {
+        const cleaned = String(rawPhone || '').replace(/[\s\-\(\)]/g, '');
+        if (!/^\+?\d+$/.test(cleaned)) {
+            return 'Номер телефона должен содержать только цифры и знак +';
+        }
+        if (phonePrefixEnabled) {
+            const prefixes = parsePhonePrefixesClient(phonePrefixesStr);
+            if (prefixes.length > 0 && !prefixes.some(p => cleaned.startsWith(p))) {
+                return `Номер телефона должен начинаться с ${prefixes.join(' или ')}`;
+            }
+        }
+        return '';
+    }
     let addressMinLength = Math.max(0, Math.min(500, parseInt(localStorage.getItem('monkey_address_min_len') ?? '1', 10) || 0));
     let addressMaxLength = Math.max(Math.max(1, addressMinLength), Math.min(500, parseInt(localStorage.getItem('monkey_address_max_len') || '180', 10) || 180));
     let commentMinLength = Math.max(0, Math.min(1000, parseInt(localStorage.getItem('monkey_comment_min_len') ?? '0', 10) || 0));
@@ -9795,9 +9846,13 @@
         if (pInp) pInp.maxLength = phoneMaxLength;
         setCounterElementState(pCnt, showCounterPhone, (customerPhoneDraft || '').length, phoneMaxLength);
         if (pHint) {
-            pHint.textContent = phoneMinLength === phoneMaxLength
+            const lenText = phoneMinLength === phoneMaxLength
                 ? `Ровно ${phoneMinLength} символов (включая +)`
                 : `От ${phoneMinLength} до ${phoneMaxLength} символов (включая +)`;
+            const prefList = parsePhonePrefixesClient(phonePrefixesStr);
+            pHint.textContent = (phonePrefixEnabled && prefList.length > 0)
+                ? `${lenText} • Начало: ${prefList.join(', ')}`
+                : lenText;
         }
         const aInp = document.getElementById('checkout-free-address-input');
         const maInp = document.getElementById('modal-free-address-input');
@@ -9834,6 +9889,23 @@
             showCounterComment = !showCounterComment;
             try { localStorage.setItem('monkey_show_counter_comment', showCounterComment ? '1' : '0'); } catch (_) {}
         }
+        renderAdminRegionTab();
+        updateCheckoutCharCounters();
+        adminSaveLocalization(true);
+    }
+    function adminTogglePhonePrefix() {
+        regionSettingsMutationEpoch++;
+        isRegionSettingsDirty = true;
+        phonePrefixEnabled = !phonePrefixEnabled;
+        const prefInp = document.getElementById('admin-phone-prefixes-input');
+        if (prefInp) {
+            const parsedPrefs = parsePhonePrefixesClient(prefInp.value);
+            if (parsedPrefs.length > 0) phonePrefixesStr = parsedPrefs.join(', ');
+        }
+        try {
+            localStorage.setItem('monkey_phone_prefix_enabled', phonePrefixEnabled ? '1' : '0');
+            localStorage.setItem('monkey_phone_prefixes', phonePrefixesStr);
+        } catch (_) {}
         renderAdminRegionTab();
         updateCheckoutCharCounters();
         adminSaveLocalization(true);
@@ -11229,6 +11301,14 @@
                         paymentMethods = cfg.payment_methods.map(x => String(x || '').trim()).filter(Boolean);
                         try { localStorage.setItem('monkey_payment_methods', JSON.stringify(paymentMethods)); } catch (_) {}
                     }
+                    if (cfg.phone_prefix_enabled !== undefined) {
+                        phonePrefixEnabled = Boolean(cfg.phone_prefix_enabled);
+                        try { localStorage.setItem('monkey_phone_prefix_enabled', phonePrefixEnabled ? '1' : '0'); } catch (_) {}
+                    }
+                    if (cfg.phone_prefixes !== undefined) {
+                        phonePrefixesStr = String(cfg.phone_prefixes || '+375, +7').trim() || '+375, +7';
+                        try { localStorage.setItem('monkey_phone_prefixes', phonePrefixesStr); } catch (_) {}
+                    }
                 }
                 if (isCurrentUserOwner() && cfg.promocodes && typeof cfg.promocodes === 'object') {
                     promoCodes = cfg.promocodes;
@@ -11294,6 +11374,20 @@
                 }
                 if (typeof renderAdminCourierAnonymity === 'function') renderAdminCourierAnonymity();
                 if (typeof renderCourierAnonymityBar === 'function') renderCourierAnonymityBar();
+                if (!isCourierCooldownDirty) {
+                    if (cfg.courier_cooldown_enabled !== undefined) {
+                        courierCooldownEnabled = Boolean(cfg.courier_cooldown_enabled);
+                        try { localStorage.setItem('monkey_courier_cooldown_enabled', courierCooldownEnabled ? '1' : '0'); } catch (_) {}
+                    }
+                    if (cfg.courier_cooldown_minutes !== undefined) {
+                        courierCooldownMinutes = Math.max(1, Math.min(1440, parseInt(cfg.courier_cooldown_minutes, 10) || 7));
+                        try { localStorage.setItem('monkey_courier_cooldown_minutes', String(courierCooldownMinutes)); } catch (_) {}
+                    }
+                    if (typeof renderAdminCourierCooldown === 'function') renderAdminCourierCooldown();
+                }
+                if (typeof syncCourierCooldownFromServer === 'function') {
+                    syncCourierCooldownFromServer(cfg.courier_cooldown_remaining, cfg.courier_cooldown_enabled);
+                }
 
                 if (cfg.logo_part1 !== undefined || cfg.logo_part2 !== undefined || cfg.logo_image !== undefined || cfg.logo_display_mode !== undefined || cfg.splash_title_1 !== undefined || cfg.splash_title_2 !== undefined || cfg.splash_style !== undefined || cfg.splash_emoji !== undefined || cfg.splash_image !== undefined || cfg.welcome_text !== undefined || cfg.welcome_message !== undefined) {
                     if (!isLogoTextDirty) {
@@ -11702,7 +11796,7 @@
                 renderCheckoutTimeSlots(); renderChangeTimeSlots();
                 const activeEl = document.activeElement;
                 const isAnyFormFocused = activeEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName);
-                const skipCartRender = isAnyFormFocused || (activeEl && ['promo-input', 'admin-closed-msg-input', 'admin-open-time-input', 'admin-close-time-input', 'admin-logo-part1', 'admin-logo-part2', 'admin-splash-emoji', 'admin-welcome-text', 'admin-top-notice-text', 'admin-banner-interval', 'admin-banner-title', 'admin-banner-desc', 'admin-banner-badge', 'admin-news-channel-input', 'admin-reviews-channel-input', 'admin-support-input', 'admin-required-channel-input', 'admin-new-delivery-loc-input', 'admin-new-payment-method-input', 'admin-name-min-input', 'admin-name-max-input', 'admin-phone-min-input', 'admin-phone-max-input', 'admin-address-min-input', 'admin-address-max-input', 'admin-comment-min-input', 'admin-comment-max-input', 'admin-min-order-input', 'admin-delivery-fee-input', 'admin-free-delivery-input', 'checkout-free-address-input', 'modal-free-address-input', 'checkout-customer-name', 'checkout-customer-phone', 'checkout-address-comment'].includes(activeEl.id));
+                const skipCartRender = isAnyFormFocused || (activeEl && ['promo-input', 'admin-closed-msg-input', 'admin-open-time-input', 'admin-close-time-input', 'admin-logo-part1', 'admin-logo-part2', 'admin-splash-emoji', 'admin-welcome-text', 'admin-top-notice-text', 'admin-banner-interval', 'admin-banner-title', 'admin-banner-desc', 'admin-banner-badge', 'admin-news-channel-input', 'admin-reviews-channel-input', 'admin-support-input', 'admin-required-channel-input', 'admin-new-delivery-loc-input', 'admin-new-payment-method-input', 'admin-name-min-input', 'admin-name-max-input', 'admin-phone-min-input', 'admin-phone-max-input', 'admin-phone-prefixes-input', 'admin-courier-cooldown-minutes', 'admin-address-min-input', 'admin-address-max-input', 'admin-comment-min-input', 'admin-comment-max-input', 'admin-min-order-input', 'admin-delivery-fee-input', 'admin-free-delivery-input', 'checkout-free-address-input', 'modal-free-address-input', 'checkout-customer-name', 'checkout-customer-phone', 'checkout-address-comment'].includes(activeEl.id));
                 if (!skipCartRender) renderCart();
                 showRoleTabsIfAllowed(false); updateProfileAvatarUI();
                 if (_scrollArea && _savedScrollTop > 0) {
@@ -12853,6 +12947,12 @@
                 phoneInp?.focus();
                 return;
             }
+            const phonePrefixErr = validatePhonePrefixClient(finalCustomerPhone);
+            if (phonePrefixErr) {
+                showToast(phonePrefixErr, true);
+                phoneInp?.focus();
+                return;
+            }
             if (!addrVal) {
                 showToast("Укажите точный адрес доставки", true);
                 addrInp?.focus();
@@ -13889,6 +13989,12 @@
             btn.className = `toggle-pill ${isOn ? 'on' : 'off'}`;
             btn.innerText = isOn ? 'Счётчик: Вкл' : 'Счётчик: Выкл';
         });
+        const prefBtn = document.getElementById('admin-phone-prefix-toggle');
+        if (prefBtn) {
+            prefBtn.className = `toggle-pill ${phonePrefixEnabled ? 'on' : 'off'}`;
+            prefBtn.innerText = phonePrefixEnabled ? 'Префикс: Вкл' : 'Префикс: Выкл';
+        }
+        setInputValueSafe(document.getElementById('admin-phone-prefixes-input'), phonePrefixesStr || '+375, +7');
         const payListEl = document.getElementById('admin-payment-methods-list');
         if (payListEl) {
             const pms = (Array.isArray(paymentMethods) && paymentMethods.length > 0) ? paymentMethods : DEFAULT_PAYMENT_METHODS_CLIENT;
@@ -14177,6 +14283,9 @@
             addressMaxLength = Math.max(Math.max(1, addressMinLength), Math.min(500, isNaN(aMaxRaw) ? 180 : aMaxRaw));
             commentMinLength = Math.max(0, Math.min(1000, isNaN(cMinRaw) ? 0 : cMinRaw));
             commentMaxLength = Math.max(Math.max(1, commentMinLength), Math.min(1000, isNaN(cMaxRaw) ? 250 : cMaxRaw));
+            const rawPrefVal = (document.getElementById('admin-phone-prefixes-input')?.value ?? phonePrefixesStr).trim();
+            const parsedPrefs = parsePhonePrefixesClient(rawPrefVal);
+            phonePrefixesStr = parsedPrefs.length > 0 ? parsedPrefs.join(', ') : '+375, +7';
         }
         const cleanPayMethods = (Array.isArray(paymentMethods) && paymentMethods.length > 0) ? paymentMethods : [...DEFAULT_PAYMENT_METHODS_CLIENT];
         try {
@@ -14192,6 +14301,8 @@
             localStorage.setItem('monkey_show_counter_phone', showCounterPhone ? '1' : '0');
             localStorage.setItem('monkey_show_counter_address', showCounterAddress ? '1' : '0');
             localStorage.setItem('monkey_show_counter_comment', showCounterComment ? '1' : '0');
+            localStorage.setItem('monkey_phone_prefix_enabled', phonePrefixEnabled ? '1' : '0');
+            localStorage.setItem('monkey_phone_prefixes', phonePrefixesStr);
             localStorage.setItem('monkey_payment_methods', JSON.stringify(cleanPayMethods));
         } catch (_) {}
         try {
@@ -14222,6 +14333,8 @@
                     show_counter_phone: showCounterPhone,
                     show_counter_address: showCounterAddress,
                     show_counter_comment: showCounterComment,
+                    phone_prefix_enabled: phonePrefixEnabled,
+                    phone_prefixes: phonePrefixesStr,
                     payment_methods: cleanPayMethods
                 })
             });
@@ -14291,10 +14404,19 @@
                 paymentMethods = data.payment_methods;
                 localStorage.setItem('monkey_payment_methods', JSON.stringify(paymentMethods));
             }
+            if (data?.phone_prefix_enabled !== undefined) {
+                phonePrefixEnabled = Boolean(data.phone_prefix_enabled);
+                localStorage.setItem('monkey_phone_prefix_enabled', phonePrefixEnabled ? '1' : '0');
+            }
+            if (data?.phone_prefixes !== undefined) {
+                phonePrefixesStr = String(data.phone_prefixes || '+375, +7').trim() || '+375, +7';
+                localStorage.setItem('monkey_phone_prefixes', phonePrefixesStr);
+            }
             if (!silent) {
                 clearDirtyInputs([
                     'admin-name-min-input', 'admin-name-max-input',
                     'admin-phone-min-input', 'admin-phone-max-input',
+                    'admin-phone-prefixes-input',
                     'admin-address-min-input', 'admin-address-max-input',
                     'admin-comment-min-input', 'admin-comment-max-input'
                 ]);
@@ -14937,8 +15059,7 @@
         try {
             const st = await (await apiFetch(`/api/admin/stats/${currentUserId}`)).json();
             const topItemsHtml = st.top_items?.length ? st.top_items.map((it, idx) => `<div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--border-color);"><span>${idx + 1}. ${escapeHtml(it.title)}</span><b style="color:var(--accent-green);">${it.qty} шт.</b></div>`).join('') : '<div style="color:var(--text-secondary);">Пока нет выданных заказов</div>';
-            const meta = getDeliveryMeta(deliveryMode);
-            const topStationsHtml = st.top_stations?.length ? st.top_stations.map((s, idx) => `<div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--border-color);"><span>${idx + 1}. ${meta.formatLocation(s.station)}</span><b>${s.count} зак.</b></div>`).join('') : '<div style="color:var(--text-secondary);">Нет данных</div>';
+            const topStationsHtml = st.top_stations?.length ? st.top_stations.map((s, idx) => `<div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--border-color);"><span>${idx + 1}. ${escapeHtml(s.station)}</span><b>${s.count} зак.</b></div>`).join('') : '<div style="color:var(--text-secondary);">Нет данных</div>';
             const couriersHtml = st.courier_stats?.length ? st.courier_stats.map(c => `<div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--border-color);"><span>🛵 ${escapeHtml(c.name)} (${c.count} зак.)</span><b style="color:var(--accent-green);">${formatMoney(c.revenue)}</b></div>`).join('') : '<div style="color:var(--text-secondary);">Нет данных</div>';
             box.innerHTML = `
                 <div class="stat-grid">
@@ -15696,6 +15817,8 @@
         } catch (_) {}
     }
     function renderAdminRoles() {
+        renderAdminCourierAnonymity();
+        renderAdminCourierCooldown();
         const oBox = document.getElementById('admin-owners-list');
         const cBox = document.getElementById('admin-couriers-list'), bBox = document.getElementById('admin-banned-list');
         if (oBox) {
@@ -15798,6 +15921,12 @@
     // ----- ПАНЕЛЬ КУРЬЕРА -----
     const claimingOrderIds = new Set();
     async function claimOrderByCourier(orderId) {
+        const cdRem = getCourierCooldownRemainingSec();
+        if (cdRem > 0) {
+            triggerHaptic('error');
+            showToast(`⏳ Брать новые заказы можно через ${formatCooldownClock(cdRem)}`, true);
+            return;
+        }
         const key = String(orderId).trim();
         if (claimingOrderIds.has(key)) return;
         claimingOrderIds.add(key);
@@ -15914,8 +16043,158 @@
             showToast(e?.detail ? e.detail : 'Не удалось сменить режим анонимности', true);
         }
     }
+    function getCourierCooldownRemainingSec() {
+        if (!courierCooldownEnabled || !courierCooldownUntil) return 0;
+        return Math.max(0, courierCooldownUntil - Math.floor(Date.now() / 1000));
+    }
+    function formatCooldownClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function updateCourierCooldownUI() {
+        const bar = document.getElementById('courier-cooldown-bar');
+        const rem = getCourierCooldownRemainingSec();
+        const claimBtns = document.querySelectorAll('.courier-claim-btn');
+        if (rem <= 0) {
+            if (bar) {
+                bar.style.display = 'none';
+                bar.innerText = '';
+            }
+            claimBtns.forEach(btn => {
+                btn.disabled = false;
+                btn.style.opacity = '';
+                btn.style.cursor = 'pointer';
+            });
+            if (courierCooldownTimerId) {
+                clearInterval(courierCooldownTimerId);
+                courierCooldownTimerId = null;
+            }
+            return;
+        }
+        const clock = formatCooldownClock(rem);
+        if (bar) {
+            bar.style.display = 'block';
+            bar.innerText = `⏳ Вы вернули заказ в активные. Новые заказы можно брать через ${clock}`;
+        }
+        claimBtns.forEach(btn => {
+            btn.disabled = true;
+            btn.style.opacity = '0.45';
+            btn.style.cursor = 'not-allowed';
+        });
+    }
+    function startCourierCooldownCountdown(secondsLeft) {
+        if (courierCooldownTimerId) {
+            clearInterval(courierCooldownTimerId);
+            courierCooldownTimerId = null;
+        }
+        const sec = Math.max(0, parseInt(secondsLeft || 0, 10) || 0);
+        courierCooldownUntil = sec > 0 ? (Math.floor(Date.now() / 1000) + sec) : 0;
+        updateCourierCooldownUI();
+        if (sec > 0) {
+            courierCooldownTimerId = setInterval(updateCourierCooldownUI, 1000);
+        }
+    }
+    function syncCourierCooldownFromServer(remainingSec, enabledFlag) {
+        if (enabledFlag === false) {
+            startCourierCooldownCountdown(0);
+            return;
+        }
+        const srvRem = Math.max(0, parseInt(remainingSec || 0, 10) || 0);
+        const locRem = getCourierCooldownRemainingSec();
+        if (srvRem === 0 && locRem > 0) {
+            startCourierCooldownCountdown(0);
+        } else if (srvRem > 0 && Math.abs(srvRem - locRem) > 3) {
+            startCourierCooldownCountdown(srvRem);
+        }
+    }
+    function renderAdminCourierCooldown() {
+        const btn = document.getElementById('admin-courier-cooldown-toggle-btn');
+        if (btn) {
+            btn.className = `toggle-pill ${courierCooldownEnabled ? 'on' : 'off'}`;
+            btn.innerText = courierCooldownEnabled ? '🟢 Включён' : '⚪ Выключен';
+        }
+        setInputValueSafe(document.getElementById('admin-courier-cooldown-minutes'), courierCooldownMinutes);
+    }
+    async function adminToggleCourierCooldown() {
+        document.activeElement?.blur();
+        isCourierCooldownDirty = true;
+        courierCooldownEnabled = !courierCooldownEnabled;
+        try { localStorage.setItem('monkey_courier_cooldown_enabled', courierCooldownEnabled ? '1' : '0'); } catch (_) {}
+        renderAdminCourierCooldown();
+        await adminSaveCourierCooldown(true);
+    }
+    async function adminSaveCourierCooldown(fromToggle = false) {
+        document.activeElement?.blur();
+        const inp = document.getElementById('admin-courier-cooldown-minutes');
+        const mins = Math.max(1, Math.min(1440, parseInt(inp?.value || String(courierCooldownMinutes), 10) || 7));
+        courierCooldownMinutes = mins;
+        try {
+            localStorage.setItem('monkey_courier_cooldown_enabled', courierCooldownEnabled ? '1' : '0');
+            localStorage.setItem('monkey_courier_cooldown_minutes', String(mins));
+        } catch (_) {}
+        try {
+            const res = await apiFetch('/api/admin/courier_cooldown', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: Number(currentUserId),
+                    enabled: Boolean(courierCooldownEnabled),
+                    minutes: mins
+                })
+            });
+            const data = await res.json();
+            if (data?.courier_cooldown_minutes) courierCooldownMinutes = Number(data.courier_cooldown_minutes);
+            if (data?.courier_cooldown_enabled !== undefined) courierCooldownEnabled = Boolean(data.courier_cooldown_enabled);
+            clearDirtyInputs(['admin-courier-cooldown-minutes']);
+            isCourierCooldownDirty = false;
+            renderAdminCourierCooldown();
+            if (!courierCooldownEnabled) startCourierCooldownCountdown(0);
+            showToast(courierCooldownEnabled
+                ? `⏱ Таймер курьеров включён: ${courierCooldownMinutes} мин.`
+                : '⚪ Таймер курьеров отключён');
+        } catch (e) {
+            showToast(e?.detail ? `⚠️ ${e.detail}` : 'Ошибка сохранения таймера', true);
+        }
+    }
+    const releasingOrderIds = new Set();
+    async function releaseOrderByCourier(orderId) {
+        const key = String(orderId).trim();
+        if (releasingOrderIds.has(key)) return;
+        const confirmText = courierCooldownEnabled
+            ? `Вернуть заказ #${key} обратно в активные? После возврата вы не сможете брать новые заказы ${courierCooldownMinutes} мин.`
+            : `Вернуть заказ #${key} обратно в активные заказы?`;
+        const ok = await showCustomConfirm(confirmText, 'Возврат заказа', true);
+        if (!ok) return;
+        releasingOrderIds.add(key);
+        try {
+            const res = await apiFetch('/api/courier/release_order', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ order_id: key, courier_id: Number(currentUserId) })
+            });
+            const data = await res.json();
+            triggerHaptic('warning');
+            cachedCourierOrders = cachedCourierOrders.map(o =>
+                String(o.id).trim() === key
+                    ? { ...o, claimed_by_id: 0, claimed_by_name: '' }
+                    : o
+            );
+            if (Number(data?.cooldown_seconds || 0) > 0) {
+                startCourierCooldownCountdown(Number(data.cooldown_seconds));
+            }
+            renderCourierCards(cachedCourierOrders);
+            showToast(Number(data?.cooldown_seconds || 0) > 0
+                ? `↩️ Заказ #${key} возвращён. Блокировка на ${courierCooldownMinutes} мин.`
+                : `↩️ Заказ #${key} возвращён в активные заказы`);
+            loadCourierOrders();
+        } catch (e) {
+            showToast(e?.detail ? `⚠️ ${e.detail}` : 'Не удалось вернуть заказ', true);
+            loadCourierOrders();
+        } finally {
+            releasingOrderIds.delete(key);
+        }
+    }
     function renderCourierCards(orders) {
         renderCourierAnonymityBar();
+        updateCourierCooldownUI();
         const container = document.getElementById('courier-orders-list');
         if (!container) return;
         cachedCourierOrders = deduplicateOrdersList(orders || []);
@@ -15969,7 +16248,7 @@
             if (ord.status === 'active') {
                 if (!claimedId) {
                     courierActions = `
-                        <button onclick="claimOrderByCourier('${safeOidAttr}')" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; background:var(--icon-glow); border:1.5px solid var(--icon-color); color:var(--icon-color); padding:11px; border-radius:12px; font-size:12.5px; font-weight:800; cursor:pointer;">
+                        <button class="courier-claim-btn" onclick="claimOrderByCourier('${safeOidAttr}')" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; background:var(--icon-glow); border:1.5px solid var(--icon-color); color:var(--icon-color); padding:11px; border-radius:12px; font-size:12.5px; font-weight:800; cursor:pointer;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
                             <span>Взять заказ в работу</span>
                         </button>
@@ -15994,6 +16273,11 @@
                             <button onclick="updateOrderStatusByCourier('${safeOidAttr}', 'cancelled')" style="flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; background-color:transparent; color:var(--danger); border:1px solid var(--danger); padding:11px; border-radius:12px; font-weight:800; cursor:pointer;">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                                 <span>Отменить</span>
+                            </button>
+                        </div>
+                        <div class="order-actions-row">
+                            <button type="button" class="order-btn-secondary" style="border-color:#ffaa00; color:#ffaa00;" onclick="releaseOrderByCourier('${safeOidAttr}')">
+                                ↩️ Вернуть в активные заказы
                             </button>
                         </div>
                     `;
@@ -16030,6 +16314,7 @@
             `;
         });
         container.innerHTML = html;
+        updateCourierCooldownUI();
     }
     async function loadCourierOrders() {
         try { renderCourierCards(await (await apiFetch(`/api/orders?courier_id=${Number(currentUserId || 0)}`)).json()); }
